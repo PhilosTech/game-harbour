@@ -15,11 +15,16 @@ import {
   traitIdentityKey,
   type HeroSlotSetup,
 } from "@/types/hero-slot-setup";
+import { ValidationIssueList } from "@/ecosystems/living-chronicles/components/editor/validation-issue-list";
+import type { ValidationIssueDto } from "@/ecosystems/living-chronicles/types/game-state-dto";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
 export type SetupLabel = {
+  /** Absent until saved; sent back so the trait keeps its id and key. */
+  id?: string;
+  key?: string;
   labelRu: string;
   labelEn: string;
 };
@@ -38,6 +43,10 @@ function newId() {
 }
 
 type SlotRow = HeroSlotSetup & { clientId: string };
+
+function pickIdentity(row: { id: string; key: string } | undefined) {
+  return row ? { id: row.id, key: row.key } : {};
+}
 type TraitRow = SetupLabel & { clientId: string };
 
 function validateHeroSlots(
@@ -89,6 +98,7 @@ export function GameSetupEditor({
   initialDefaultWeaknessValue = 3,
 }: GameSetupEditorProps) {
   const t = useTranslations("bridge");
+  const te = useTranslations("gameEditor");
   const locale = useLocale();
   const router = useRouter();
   const [heroSlots, setHeroSlots] = useState<SlotRow[]>(
@@ -109,6 +119,7 @@ export function GameSetupEditor({
   const [customHero, setCustomHero] = useState("");
   const [customTrait, setCustomTrait] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [issues, setIssues] = useState<ValidationIssueDto[]>([]);
   const [success, setSuccess] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -179,6 +190,7 @@ export function GameSetupEditor({
 
   const saveSetup = async () => {
     setError(null);
+    setIssues([]);
     setSuccess(false);
 
     if (traits.length < 3) {
@@ -206,6 +218,7 @@ export function GameSetupEditor({
           defaultWeaknessValue,
           heroSlots: heroSlots.map(
             ({
+              id,
               labelRu,
               labelEn,
               strengthTraitRu,
@@ -215,6 +228,7 @@ export function GameSetupEditor({
               weaknessTraitEn,
               weaknessValue,
             }) => ({
+              id,
               labelRu,
               labelEn,
               strengthTraitRu,
@@ -225,7 +239,11 @@ export function GameSetupEditor({
               weaknessValue,
             }),
           ),
-          traits: traits.map(({ labelRu, labelEn }) => ({ labelRu, labelEn })),
+          traits: traits.map(({ id, labelRu, labelEn }) => ({
+            id,
+            labelRu,
+            labelEn,
+          })),
         }),
       });
 
@@ -233,6 +251,7 @@ export function GameSetupEditor({
         const data = (await response.json()) as {
           error?: string;
           code?: string;
+          issues?: ValidationIssueDto[];
         };
         const code = data.code;
         if (code === "DUPLICATE_STRENGTH") {
@@ -247,10 +266,26 @@ export function GameSetupEditor({
           setError(t("strengthWeaknessSame"));
           return;
         }
+        if (code === "STATE_INVALID") {
+          setIssues(data.issues ?? []);
+          setError(te("errors.SETUP_BREAKS_CHECKS"));
+          return;
+        }
         setError(data.error ?? t("saveFailed"));
         return;
       }
 
+      // Rows come back in order; keeping their ids makes the next save an update.
+      const saved = (await response.json()) as {
+        heroSlots: { id: string; key: string }[];
+        traits: { id: string; key: string }[];
+      };
+      setHeroSlots((rows) =>
+        rows.map((row, index) => ({ ...row, ...pickIdentity(saved.heroSlots[index]) })),
+      );
+      setTraits((rows) =>
+        rows.map((row, index) => ({ ...row, ...pickIdentity(saved.traits[index]) })),
+      );
       setSuccess(true);
       router.refresh();
     } catch {
@@ -387,7 +422,12 @@ export function GameSetupEditor({
                         onClick={() =>
                           setHeroSlots((rows) => [
                             ...rows,
-                            { ...slot, clientId: newId() },
+                            {
+                              ...slot,
+                              id: undefined,
+                              key: undefined,
+                              clientId: newId(),
+                            },
                           ])
                         }
                         className="text-xs text-muted hover:text-foreground"
@@ -678,6 +718,7 @@ export function GameSetupEditor({
           {error}
         </p>
       ) : null}
+      <ValidationIssueList issues={issues} tone="error" />
       {success ? (
         <p className="text-sm text-emerald-300" role="status">
           {t("saveSuccess")}

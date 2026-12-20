@@ -1,4 +1,4 @@
-import { GameStatus, GameVisibility, SceneType } from "@prisma/client";
+import { GameStatus, GameVisibility, Prisma, SceneType } from "@prisma/client";
 import { z } from "zod";
 import {
   bilingualGameContentSchema,
@@ -8,8 +8,35 @@ import {
 import { db } from "@/lib/db";
 import { sceneKeySchema } from "@/lib/scene-key";
 import { createUniqueGameSlug } from "@/lib/slug";
-import { createSetupKeys } from "@/lib/setup-key";
+import { assignStableKeys } from "@/lib/setup-key";
 import { importedSceneSchema } from "@/lib/ai-scene-import";
+import {
+  gameStateInputSchema,
+  sceneCheckInputSchema,
+  sceneOutcomeInputSchema,
+} from "@/ecosystems/living-chronicles/server/game-state-schemas";
+import {
+  getGameState,
+  saveGameState,
+  saveGenerationSettings,
+  syncSceneChecksAndOutcomes,
+  validateStateWith,
+} from "@/ecosystems/living-chronicles/server/game-state-service";
+import {
+  toCheckDto,
+  toEditorSceneDto,
+  toOutcomeDto,
+} from "@/ecosystems/living-chronicles/server/game-state-mappers";
+import type { ValidationIssueDto } from "@/ecosystems/living-chronicles/types/game-state-dto";
+import {
+  generationSettingsSchema,
+  readGenerationSettings,
+} from "@/ecosystems/living-chronicles/lib/generation-settings";
+import { syncById } from "@/ecosystems/living-chronicles/server/sync-by-id";
+import {
+  copyGameStateRows,
+  copySceneStateRows,
+} from "@/ecosystems/living-chronicles/server/game-state-copy";
 
 export class GameError extends Error {
   constructor(
@@ -43,6 +70,7 @@ export const createSceneSchema = z
 const sceneTaskInputSchema = z.object({
   textRu: z.string().trim().max(2000),
   textEn: z.string().trim().max(2000),
+  heroSlotId: z.string().max(64).nullable().optional().default(null),
 });
 
 const sceneIllustrationInputSchema = z.object({
@@ -56,6 +84,9 @@ export const updateSceneSchema = z
     imageUrl: z.string().trim().max(2000).optional().default(""),
     tasks: z.array(sceneTaskInputSchema).max(20).default([]),
     illustrations: z.array(sceneIllustrationInputSchema).max(20).default([]),
+    // Omitted = left as stored.
+    checks: z.array(sceneCheckInputSchema).max(8).optional(),
+    outcomes: z.array(sceneOutcomeInputSchema).max(24).optional(),
   })
   .merge(bilingualSceneBodySchema);
 
@@ -119,11 +150,15 @@ export async function duplicateGameForHost(
     include: {
       heroSlots: { orderBy: { order: "asc" } },
       traits: { orderBy: { order: "asc" } },
+      variables: { orderBy: { order: "asc" } },
+      endings: { orderBy: { order: "asc" } },
       scenes: {
         orderBy: { order: "asc" },
         include: {
           tasks: { orderBy: { order: "asc" } },
           illustrations: { orderBy: { order: "asc" } },
+          checks: { orderBy: { order: "asc" } },
+          outcomes: { orderBy: { order: "asc" } },
         },
       },
     },
@@ -159,26 +194,30 @@ export async function duplicateGameForHost(
         traitPointsPerStat: source.traitPointsPerStat,
         defaultStrengthValue: source.defaultStrengthValue,
         defaultWeaknessValue: source.defaultWeaknessValue,
+        generationSettings: source.generationSettings ?? Prisma.DbNull,
       },
     });
 
-    if (source.heroSlots.length > 0) {
-      await tx.gameHeroSlot.createMany({
-        data: source.heroSlots.map((slot) => ({
-          gameId: game.id,
-          order: slot.order,
-          key: slot.key,
-          labelRu: slot.labelRu,
-          labelEn: slot.labelEn,
-          strengthTraitRu: slot.strengthTraitRu,
-          strengthTraitEn: slot.strengthTraitEn,
-          strengthValue: slot.strengthValue,
-          weaknessTraitRu: slot.weaknessTraitRu,
-          weaknessTraitEn: slot.weaknessTraitEn,
-          weaknessValue: slot.weaknessValue,
-        })),
-      });
-    }
+    const copiedSlots = await tx.gameHeroSlot.createManyAndReturn({
+      data: source.heroSlots.map((slot) => ({
+        gameId: game.id,
+        order: slot.order,
+        key: slot.key,
+        labelRu: slot.labelRu,
+        labelEn: slot.labelEn,
+        strengthTraitRu: slot.strengthTraitRu,
+        strengthTraitEn: slot.strengthTraitEn,
+        strengthValue: slot.strengthValue,
+        weaknessTraitRu: slot.weaknessTraitRu,
+        weaknessTraitEn: slot.weaknessTraitEn,
+        weaknessValue: slot.weaknessValue,
+      })),
+      select: { id: true, key: true },
+    });
+    const slotIdByKey = new Map(copiedSlots.map((slot) => [slot.key, slot.id]));
+    const sourceSlotKeys = new Map(source.heroSlots.map((slot) => [slot.id, slot.key]));
+    const remapSlot = (slotId: string | null) =>
+      slotId ? (slotIdByKey.get(sourceSlotKeys.get(slotId) ?? "") ?? null) : null;
 
     if (source.traits.length > 0) {
       await tx.gameTrait.createMany({
@@ -191,6 +230,8 @@ export async function duplicateGameForHost(
         })),
       });
     }
+
+    await copyGameStateRows(tx, source, game.id);
 
     for (const scene of source.scenes) {
       const created = await tx.gameScene.create({
@@ -215,6 +256,7 @@ export async function duplicateGameForHost(
             order: task.order,
             textRu: task.textRu,
             textEn: task.textEn,
+            heroSlotId: remapSlot(task.heroSlotId),
           })),
         });
       }
@@ -228,6 +270,8 @@ export async function duplicateGameForHost(
           })),
         });
       }
+
+      await copySceneStateRows(tx, scene, created.id, remapSlot);
     }
 
     return game;
@@ -245,7 +289,7 @@ export async function assertGameHasScenes(gameId: string) {
 export async function getEditableHostGame(hostId: string, gameId: string) {
   await assertGameIsEditable(hostId, gameId);
 
-  return db.gameTemplate.findUniqueOrThrow({
+  const game = await db.gameTemplate.findUniqueOrThrow({
     where: { id: gameId },
     include: {
       heroSlots: { orderBy: { order: "asc" } },
@@ -255,15 +299,43 @@ export async function getEditableHostGame(hostId: string, gameId: string) {
         include: {
           tasks: { orderBy: { order: "asc" } },
           illustrations: { orderBy: { order: "asc" } },
+          checks: { orderBy: { order: "asc" } },
+          outcomes: { orderBy: { order: "asc" } },
         },
       },
       _count: { select: { scenes: true } },
     },
   });
+
+  return {
+    ...game,
+    scenes: game.scenes.map(toEditorSceneDto),
+    gameState: await getGameState(gameId),
+    generationSettings: readGenerationSettings(game.generationSettings),
+  };
+}
+
+export async function updateGameState(
+  hostId: string,
+  gameId: string,
+  input: z.infer<typeof gameStateInputSchema>,
+) {
+  await assertGameIsEditable(hostId, gameId);
+  return saveGameState(gameId, gameStateInputSchema.parse(input));
+}
+
+export async function updateGenerationSettings(
+  hostId: string,
+  gameId: string,
+  input: z.infer<typeof generationSettingsSchema>,
+) {
+  await assertGameIsEditable(hostId, gameId);
+  return saveGenerationSettings(gameId, generationSettingsSchema.parse(input));
 }
 
 const setupLabelSchema = z
   .object({
+    id: z.string().max(64).optional(),
     labelRu: z.string().trim().max(80),
     labelEn: z.string().trim().max(80),
   })
@@ -367,40 +439,58 @@ export async function updateGameSetup(
 ) {
   await assertGameIsEditable(hostId, gameId);
   const data = updateGameSetupSchema.parse(input);
-  const heroSlotKeys = createSetupKeys(data.heroSlots, "role");
-  const traitKeys = createSetupKeys(data.traits, "trait");
 
   return db.$transaction(async (tx) => {
-    await tx.gameHeroSlot.deleteMany({ where: { gameId } });
-    await tx.gameTrait.deleteMany({ where: { gameId } });
+    const existing = await tx.gameTemplate.findUniqueOrThrow({
+      where: { id: gameId },
+      select: {
+        heroSlots: { select: { id: true, key: true } },
+        traits: { select: { id: true, key: true } },
+      },
+    });
+    const heroSlots = assignStableKeys(data.heroSlots, existing.heroSlots, "role");
+    const traits = assignStableKeys(data.traits, existing.traits, "trait");
 
-    if (data.heroSlots.length > 0) {
-      await tx.gameHeroSlot.createMany({
-        data: data.heroSlots.map((slot, index) => ({
-          gameId,
-          order: index + 1,
-          key: heroSlotKeys[index],
-          labelRu: slot.labelRu,
-          labelEn: slot.labelEn,
-          strengthTraitRu: slot.strengthTraitRu,
-          strengthTraitEn: slot.strengthTraitEn,
-          strengthValue: slot.strengthValue,
-          weaknessTraitRu: slot.weaknessTraitRu,
-          weaknessTraitEn: slot.weaknessTraitEn,
-          weaknessValue: slot.weaknessValue,
-        })),
-      });
-    }
-
-    await tx.gameTrait.createMany({
-      data: data.traits.map((trait, index) => ({
-        gameId,
-        order: index + 1,
-        key: traitKeys[index],
-        labelRu: trait.labelRu,
-        labelEn: trait.labelEn,
+    await validateStateWith(tx, gameId, {
+      traitKeys: traits.map((trait) => trait.key),
+      heroSlots: heroSlots.map((slot, index) => ({
+        id: slot.id ?? `new-slot-${index}`,
+        key: slot.key,
       })),
     });
+
+    await syncById(
+      existing.heroSlots.map((slot) => slot.id),
+      heroSlots,
+      {
+        remove: (ids) =>
+          tx.gameHeroSlot.deleteMany({ where: { gameId, id: { in: ids } } }),
+        update: (id, slot, index) =>
+          tx.gameHeroSlot.update({
+            where: { id },
+            data: heroSlotData(slot, index),
+          }),
+        create: (slot, index) =>
+          tx.gameHeroSlot.create({
+            data: { gameId, ...heroSlotData(slot, index) },
+          }),
+      },
+    );
+    await syncById(
+      existing.traits.map((trait) => trait.id),
+      traits,
+      {
+        remove: (ids) =>
+          tx.gameTrait.deleteMany({ where: { gameId, id: { in: ids } } }),
+        update: (id, trait, index) =>
+          tx.gameTrait.update({
+            where: { id },
+            data: traitData(trait, index),
+          }),
+        create: (trait, index) =>
+          tx.gameTrait.create({ data: { gameId, ...traitData(trait, index) } }),
+      },
+    );
 
     return tx.gameTemplate.update({
       where: { id: gameId },
@@ -412,10 +502,38 @@ export async function updateGameSetup(
       include: {
         heroSlots: { orderBy: { order: "asc" } },
         traits: { orderBy: { order: "asc" } },
-        scenes: { orderBy: { order: "asc" } },
       },
     });
   });
+}
+
+type SetupRow = z.infer<typeof setupLabelSchema>;
+
+function heroSlotData(
+  slot: z.infer<typeof heroSlotSetupSchema> & { key: string },
+  index: number,
+) {
+  return {
+    order: index + 1,
+    key: slot.key,
+    labelRu: slot.labelRu,
+    labelEn: slot.labelEn,
+    strengthTraitRu: slot.strengthTraitRu,
+    strengthTraitEn: slot.strengthTraitEn,
+    strengthValue: slot.strengthValue,
+    weaknessTraitRu: slot.weaknessTraitRu,
+    weaknessTraitEn: slot.weaknessTraitEn,
+    weaknessValue: slot.weaknessValue,
+  };
+}
+
+function traitData(trait: SetupRow & { key: string }, index: number) {
+  return {
+    order: index + 1,
+    key: trait.key,
+    labelRu: trait.labelRu,
+    labelEn: trait.labelEn,
+  };
 }
 
 export async function importGameScenes(
@@ -575,6 +693,32 @@ export async function updateGameScene(
   }
 
   return db.$transaction(async (tx) => {
+    const heroSlotIds = new Set(
+      (
+        await tx.gameHeroSlot.findMany({
+          where: { gameId },
+          select: { id: true },
+        })
+      ).map((slot) => slot.id),
+    );
+    let warnings: ValidationIssueDto[] = [];
+
+    if (data.checks || data.outcomes) {
+      const stored = await tx.gameScene.findUniqueOrThrow({
+        where: { id: sceneId },
+        select: {
+          checks: { orderBy: { order: "asc" } },
+          outcomes: { orderBy: { order: "asc" } },
+        },
+      });
+      const checks = data.checks ?? stored.checks.map(toCheckDto);
+      const outcomes = data.outcomes ?? stored.outcomes.map(toOutcomeDto);
+      warnings = await validateStateWith(tx, gameId, {
+        scene: { id: sceneId, checks, outcomes },
+      });
+      await syncSceneChecksAndOutcomes(tx, sceneId, checks, outcomes);
+    }
+
     await tx.gameSceneTask.deleteMany({ where: { sceneId } });
     await tx.gameSceneIllustration.deleteMany({ where: { sceneId } });
 
@@ -585,6 +729,10 @@ export async function updateGameScene(
           order: index + 1,
           textRu: task.textRu,
           textEn: task.textEn,
+          heroSlotId:
+            task.heroSlotId && heroSlotIds.has(task.heroSlotId)
+              ? task.heroSlotId
+              : null,
         })),
       });
     }
@@ -601,7 +749,7 @@ export async function updateGameScene(
       });
     }
 
-    return tx.gameScene.update({
+    const updated = await tx.gameScene.update({
       where: { id: sceneId },
       data: {
         type: data.type,
@@ -615,8 +763,12 @@ export async function updateGameScene(
       include: {
         tasks: { orderBy: { order: "asc" } },
         illustrations: { orderBy: { order: "asc" } },
+        checks: { orderBy: { order: "asc" } },
+        outcomes: { orderBy: { order: "asc" } },
       },
     });
+
+    return { scene: toEditorSceneDto(updated), warnings };
   });
 }
 

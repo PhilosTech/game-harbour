@@ -1,0 +1,92 @@
+"use client";
+
+import { ImageUploadField } from "@/components/bridge/image-upload-field";
+import { useSceneEditForm } from "@/ecosystems/living-chronicles/hooks/use-scene-edit-form";
+import type { EditorSceneDto, SceneEditorContext } from "@/ecosystems/living-chronicles/types/game-state-dto";
+import { SceneType } from "@prisma/client";
+import { useTranslations } from "next-intl";
+import { inputClass, textareaClass } from "./editor-styles";
+import { SaveFeedback } from "./save-feedback";
+import { SceneChecksEditor } from "./scene-checks-editor";
+import { SceneContentFields } from "./scene-content-fields";
+import { SceneIllustrationsEditor } from "./scene-illustrations-editor";
+import { SceneOutcomesEditor } from "./scene-outcomes-editor";
+import { SceneTasksEditor } from "./scene-tasks-editor";
+
+type SceneEditFormProps = {
+  gameId: string;
+  scene: EditorSceneDto;
+  context: SceneEditorContext;
+  onSaved: (scene: EditorSceneDto) => void;
+};
+
+export function SceneEditForm({ gameId, scene, context, onSaved }: SceneEditFormProps) {
+  const t = useTranslations("bridge");
+  const form = useSceneEditForm(gameId, scene, onSaved);
+  const focusSlotIds = form.tasks.map((task) => task.heroSlotId).filter((id): id is string => id !== null);
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        void form.save(event.currentTarget);
+      }}
+      className="mt-4 space-y-4 border-t border-border pt-4"
+    >
+      <label className="block space-y-2">
+        <span className="text-sm text-muted">{t("sceneType")}</span>
+        <select name="type" defaultValue={scene.type} className={inputClass}>
+          <option value={SceneType.STORY}>{t("sceneTypes.STORY")}</option>
+          <option value={SceneType.CHECK}>{t("sceneTypes.CHECK")}</option>
+        </select>
+      </label>
+      <SceneContentFields
+        languages={form.languages}
+        onToggle={form.toggleLanguage}
+        contentRu={scene.contentRu}
+        contentEn={scene.contentEn}
+      />
+      <label className="block space-y-2">
+        <span className="text-sm text-muted">{t("hostOnlyNotes")}</span>
+        <textarea name="hostOnlyNotes" defaultValue={scene.hostOnlyNotes ?? ""} rows={4} className={textareaClass} />
+      </label>
+      <ImageUploadField
+        gameId={gameId}
+        sceneId={scene.id}
+        kind="background"
+        title={t("sceneBackground")}
+        hint={t("sceneBackgroundHint")}
+        value={form.backgroundUrl}
+        onChange={form.setBackgroundUrl}
+      />
+      <SceneIllustrationsEditor
+        gameId={gameId}
+        sceneId={scene.id}
+        illustrations={form.illustrations}
+        onChange={form.setIllustrations}
+      />
+      <SceneTasksEditor
+        tasks={form.tasks}
+        heroSlots={context.heroSlots}
+        languages={form.languages}
+        onChange={form.setTasks}
+      />
+      <SceneChecksEditor checks={form.checks} context={context} focusSlotIds={focusSlotIds} onChange={form.setChecks} />
+      <SceneOutcomesEditor
+        outcomes={form.outcomes}
+        checks={form.checks}
+        variables={context.variables}
+        languages={form.languages}
+        onChange={form.setOutcomes}
+      />
+      <SaveFeedback error={form.error} issues={form.issues} warnings={form.warnings} isSaved={form.isSaved} />
+      <button
+        type="submit"
+        disabled={form.isSaving}
+        className="inline-flex min-h-11 items-center justify-center rounded-xl bg-accent px-5 text-sm font-semibold text-background disabled:opacity-60"
+      >
+        {form.isSaving ? "..." : t("saveScene")}
+      </button>
+    </form>
+  );
+}

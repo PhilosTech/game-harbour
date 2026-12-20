@@ -7,12 +7,15 @@ import { SessionScenePanel } from "@/components/bridge/session-scene-panel";
 import { StartGameConfirm } from "@/components/bridge/start-game-confirm";
 import { DiceRollButton } from "@/components/shared/dice-roll-button";
 import { DiceRollOverlay } from "@/components/shared/dice-roll-overlay";
-import { useHostPlayerNotes } from "@/hooks/use-host-player-notes";
+import {
+  useHostPlayerNotes,
+  type HostPlayerNotesState,
+} from "@/hooks/use-host-player-notes";
 import { useRoomSocket } from "@/hooks/use-room-socket";
 import type { SessionSceneData } from "@/types/session-scene";
 import { useLocale, useTranslations } from "next-intl";
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 type SessionConsoleProps = {
   sessionId: string;
@@ -77,18 +80,18 @@ export function SessionConsole({
     () => (roomState?.players ?? []).map((player) => player.id),
     [roomState?.players],
   );
-  const { notesByPlayer, setCell, clearNotes } = useHostPlayerNotes(
-    sessionId,
-    playerIds,
-    scenes.length,
+  const saveNotes = useCallback(
+    (notes: HostPlayerNotesState) =>
+      emitHostAction({ type: "host_notes_updated", notes }),
+    [emitHostAction],
   );
+  const { notesByPlayer, setCell } = useHostPlayerNotes({
+    savedNotes: roomState?.hostNotes,
+    playerIds,
+    sceneCount: scenes.length,
+    saveNotes,
+  });
   const showPlayerNotes = phase === "ACTIVE" && scenes.length > 0;
-
-  useEffect(() => {
-    if (phase === "ENDED") {
-      clearNotes();
-    }
-  }, [phase, clearNotes]);
 
   return (
     <div className="space-y-6">
