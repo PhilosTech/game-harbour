@@ -110,6 +110,7 @@ describe("sanitizeStateForPlayers", () => {
     expect(sanitized.forecast).toBeNull();
     expect(sanitized.declaredEndingKey).toBeNull();
     expect(sanitized.autoShowTransition).toBe(false);
+    expect(sanitized.skippedGroups).toEqual([]);
     expect(sanitized.hostNotes).toEqual({});
     expect(sanitized.hostPrivateNotes).toEqual([]);
     for (const secret of ["Epilogue", "suspects Boris", "secret epilogue", "out-success", "exposed", "private"]) {

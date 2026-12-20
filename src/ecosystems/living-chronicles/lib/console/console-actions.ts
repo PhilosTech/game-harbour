@@ -1,6 +1,9 @@
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
 import type { NarrationKind, RoomState } from "@/session-engine/room-events";
-import type { RoomOutcomeDefinition } from "@/session-engine/room-game";
+import {
+  transitionNarrationId as engineTransitionNarrationId,
+  type RoomOutcomeDefinition,
+} from "@/session-engine/room-game";
 import type { HostAction } from "@/session-engine/room-host-action-schema";
 import type { SessionSceneData } from "@/types/session-scene";
 
@@ -39,7 +42,7 @@ export function buildNarrationAction(
 }
 
 export function transitionNarrationId(sceneKey: string, outcome: RoomOutcomeDefinition): string {
-  return narrationIdFor("transition", sceneKey, outcome.id);
+  return engineTransitionNarrationId(sceneKey, outcome.id);
 }
 
 export function hasTransitionText(outcome: RoomOutcomeDefinition): boolean {
@@ -60,20 +63,13 @@ export function buildTransitionAction(
   );
 }
 
-/** The server does not auto-show transitions, so the console sends the narration itself. */
-export function buildApplyOutcomeActions(
+/** The server shows the transition itself when the host has auto-show on. */
+export function buildApplyOutcomeAction(
   sceneKey: string,
   outcome: RoomOutcomeDefinition,
   checkEventId: string | undefined,
-  autoShowTransition: boolean,
-): HostAction[] {
-  const actions: HostAction[] = [
-    { type: "outcome_applied", sceneKey, outcomeId: outcome.id, ...(checkEventId ? { checkEventId } : {}) },
-  ];
-  if (autoShowTransition && hasTransitionText(outcome)) {
-    actions.push(buildTransitionAction(sceneKey, outcome, true));
-  }
-  return actions;
+): HostAction {
+  return { type: "outcome_applied", sceneKey, outcomeId: outcome.id, ...(checkEventId ? { checkEventId } : {}) };
 }
 
 /** Hides scene text, tasks, pictures and narrations; the background stays. */

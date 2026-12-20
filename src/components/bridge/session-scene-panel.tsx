@@ -1,6 +1,7 @@
 "use client";
 
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
+import type { LobbyHeroSlotSnapshot } from "@/types/character";
 import type { ActiveSceneState } from "@/types/scene-play-state";
 import type { HostAction } from "@/session-engine/room-host-action-schema";
 import type {
@@ -16,6 +17,7 @@ type SessionScenePanelProps = {
   scenes: SessionSceneData[];
   phase: "LOBBY" | "ACTIVE" | "ENDED";
   activeScene: ActiveSceneState | null;
+  heroSlots?: LobbyHeroSlotSnapshot[];
   onHostAction: (event: HostAction) => Promise<unknown>;
 };
 
@@ -23,6 +25,7 @@ export function SessionScenePanel({
   scenes,
   phase,
   activeScene,
+  heroSlots = [],
   onHostAction,
 }: SessionScenePanelProps) {
   const t = useTranslations("session");
@@ -240,6 +243,7 @@ export function SessionScenePanel({
                         <TaskToggleRow
                           key={task.id}
                           task={task}
+                          roleLabel={roleLabelFor(heroSlots, task.heroSlotId, locale)}
                           index={index}
                           locale={locale}
                           isVisible={isTaskVisible(task.id)}
@@ -318,6 +322,7 @@ export function SessionScenePanel({
 
 type TaskToggleRowProps = {
   task: SessionSceneTaskData;
+  roleLabel: string | null;
   index: number;
   locale: string;
   isVisible: boolean;
@@ -370,8 +375,18 @@ function IllustrationToggleRow({
   );
 }
 
+function roleLabelFor(
+  heroSlots: LobbyHeroSlotSnapshot[],
+  heroSlotId: string | null,
+  locale: string,
+): string | null {
+  const slot = heroSlots.find((item) => item.id === heroSlotId);
+  return slot ? pickLocalizedGameText(locale, slot.labelRu, slot.labelEn) : null;
+}
+
 function TaskToggleRow({
   task,
+  roleLabel,
   locale,
   isVisible,
   isBusy,
@@ -386,6 +401,11 @@ function TaskToggleRow({
     <li className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 text-xs">
       <span className="min-w-0 flex-1 text-muted">
         <span className="font-medium text-foreground">{taskLabel}:</span>{" "}
+        {roleLabel ? (
+          <span className="mr-1 rounded bg-accent/15 px-1.5 py-0.5 font-medium text-accent">
+            {roleLabel}
+          </span>
+        ) : null}
         {preview}
       </span>
       <button

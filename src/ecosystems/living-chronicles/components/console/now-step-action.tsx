@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { buildApplyOutcomeActions } from "@/ecosystems/living-chronicles/lib/console/console-actions";
+import { buildApplyOutcomeAction } from "@/ecosystems/living-chronicles/lib/console/console-actions";
 import { findSuggestedOutcome, type NowStepId } from "@/ecosystems/living-chronicles/lib/console/console-scene";
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
 import type { SessionSceneData } from "@/types/session-scene";
@@ -44,11 +44,10 @@ export function NowStepAction({ stepId, onStartScene }: NowStepActionProps) {
         disabled={isBusy}
         onClick={() =>
           void run(
-            ...buildApplyOutcomeActions(
+            buildApplyOutcomeAction(
               scene.scene.sceneKey,
               suggested.outcome,
               suggested.checkEventId,
-              room.autoShowTransition,
             ),
           )
         }

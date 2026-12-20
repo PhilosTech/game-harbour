@@ -154,6 +154,37 @@ describe("buildRoomState: game state", () => {
     expect(nextScene.lastVerdict).toBeNull();
   });
 
+  it("hides the previous scene's transitions when the next scene starts", () => {
+    const state = build(
+      persisted([
+        sceneStarted,
+        { type: "narration_visibility", narrationId: "t1", kind: "transition", textRu: "т", textEn: "t", visible: true },
+        { type: "narration_visibility", narrationId: "a1", kind: "alternative", textRu: "а", textEn: "a", visible: true },
+        { ...sceneStarted, sceneKey: "next", sceneOrder: 2 } as RoomEventPayload,
+      ]),
+    );
+    expect(state.narrations.map((item) => [item.narrationId, item.visible])).toEqual([
+      ["t1", false],
+      ["a1", true],
+    ]);
+  });
+
+  it("keeps skipped groups for the active scene and clears them on the next one", () => {
+    const skip = (group: string, skipped: boolean): RoomEventPayload => ({
+      type: "group_skipped",
+      sceneKey: "terminal",
+      group,
+      skipped,
+    });
+    const state = build(persisted([sceneStarted, skip("roll", true), skip("talk", true), skip("talk", false)]));
+    expect(state.skippedGroups).toEqual(["roll"]);
+
+    const next = build(
+      persisted([sceneStarted, skip("roll", true), { ...sceneStarted, sceneKey: "next", sceneOrder: 2 } as RoomEventPayload]),
+    );
+    expect(next.skippedGroups).toEqual([]);
+  });
+
   it("does not show a phone prompt when the host rolls", () => {
     const state = build(
       persisted([sceneStarted, { type: "check_requested", request: { ...request, rolledByHost: true } }]),

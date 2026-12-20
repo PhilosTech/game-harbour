@@ -135,6 +135,11 @@ export function applyGameStateEvent(
       );
     case "host_preferences_updated":
       return { ...state, autoShowTransition: event.autoShowTransition };
+    case "group_skipped": {
+      if (state.activeScene?.sceneKey !== event.sceneKey) return state;
+      const rest = state.skippedGroups.filter((group) => group !== event.group);
+      return { ...state, skippedGroups: event.skipped ? [...rest, event.group] : rest };
+    }
     case "host_notes_updated":
       return { ...state, hostNotes: event.notes };
     default:
@@ -149,6 +154,7 @@ export function resetSceneCheckState(state: RoomState): RoomState {
     lastCheck: null,
     lastCheckEventId: null,
     lastVerdict: null,
+    skippedGroups: [],
   };
 }
 

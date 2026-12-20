@@ -118,6 +118,7 @@ export type RoomEventPayload =
     }
   | { type: "ending_declared"; endingKey: string; manual: boolean }
   | { type: "host_preferences_updated"; autoShowTransition: boolean }
+  | { type: "group_skipped"; sceneKey: string; group: string; skipped: boolean }
   | { type: "host_notes_updated"; notes: HostNotesState };
 
 export type NarrationKind = "transition" | "ending" | "alternative";
@@ -200,6 +201,8 @@ export type RoomState = {
   narrations: Narration[];
   declaredEndingKey: string | null;
   autoShowTransition: boolean;
+  /** Outcome groups and checks the host skipped in the active scene. */
+  skippedGroups: string[];
   hostNotes: HostNotesState;
   forecast: EndingForecast | null;
 };
@@ -215,6 +218,7 @@ export const HOST_ONLY_EVENT_TYPES = new Set<RoomEventPayload["type"]>([
   "variable_adjusted",
   "ending_declared",
   "host_preferences_updated",
+  "group_skipped",
   "host_notes_updated",
 ]);
 
@@ -252,6 +256,7 @@ export function createInitialRoomState(
     narrations: [],
     declaredEndingKey: null,
     autoShowTransition: false,
+    skippedGroups: [],
     hostNotes: {},
     forecast: null,
   };
