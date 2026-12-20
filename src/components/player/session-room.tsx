@@ -5,6 +5,10 @@ import { PlayerLobby } from "@/components/player/player-lobby";
 import { PlayerSceneStage } from "@/components/player/player-scene-stage";
 import { DiceRollButton } from "@/components/shared/dice-roll-button";
 import { DiceRollOverlay } from "@/components/shared/dice-roll-overlay";
+import { CheckPromptCard } from "@/ecosystems/living-chronicles/components/player/check-prompt-card";
+import { CheckVerdictLayer } from "@/ecosystems/living-chronicles/components/player/check-verdict-layer";
+import { PlayerVariablesStrip } from "@/ecosystems/living-chronicles/components/player/player-variables-strip";
+import { usePlayerStageContent } from "@/ecosystems/living-chronicles/components/player/use-player-stage-content";
 import { clearPlayerSession } from "@/lib/player-session-storage";
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
 import { useRoomSocket } from "@/hooks/use-room-socket";
@@ -35,6 +39,7 @@ export function SessionRoom({
     roomState,
     isConnected,
     error,
+    submitCheckRoll,
     submitDiceRoll,
     submitLobbyAction,
   } = useRoomSocket({
@@ -43,6 +48,7 @@ export function SessionRoom({
     playerId,
   });
   const [isCardOpen, setIsCardOpen] = useState(false);
+  const stageContent = usePlayerStageContent(roomState, playerId, locale);
 
   const self = roomState?.players.find((player) => player.id === playerId);
   const myCharacter = self?.character;
@@ -67,7 +73,9 @@ export function SessionRoom({
   const activeScene = roomState?.activeScene ?? null;
   const activeDiceRoll = roomState?.activeDiceRoll ?? null;
   const isActivePhase = roomState?.phase === "ACTIVE";
-  const canRollDice = isActivePhase && isConnected && !activeDiceRoll;
+  const canRollDice =
+    isActivePhase && isConnected && !activeDiceRoll && !stageContent.ownPrompt;
+  const hasBackground = Boolean(activeScene?.imageUrl);
 
   useEffect(() => {
     if (roomState?.phase === "ENDED") {
@@ -101,6 +109,23 @@ export function SessionRoom({
           gameTitle={gameTitle ?? undefined}
           isConnected={isConnected}
           activeScene={activeScene}
+          mainText={stageContent.mainText}
+          stateStrip={
+            <PlayerVariablesStrip
+              definitions={stageContent.variableDefinitions}
+              values={stageContent.variableValues}
+              isOnImage={hasBackground}
+            />
+          }
+          checkCard={
+            stageContent.ownPrompt ? (
+              <CheckPromptCard
+                key={stageContent.ownPrompt.requestId}
+                prompt={stageContent.ownPrompt}
+                onRoll={submitCheckRoll}
+              />
+            ) : null
+          }
           canOpenCharacter={Boolean(canShowCard)}
           characterButtonLabel={tp("myCharacterCard")}
           characterButtonShortLabel={tp("myCharacterCardShort")}
@@ -128,6 +153,11 @@ export function SessionRoom({
         ) : null}
 
         <DiceRollOverlay activeRoll={activeDiceRoll} isHost={false} />
+
+        <CheckVerdictLayer
+          verdict={stageContent.verdict}
+          rollerName={stageContent.rollerName}
+        />
 
         {myCharacter && canShowCard ? (
           <MyCharacterModal
