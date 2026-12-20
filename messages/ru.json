@@ -4,7 +4,8 @@
     "masterBridge": "Master Bridge",
     "language": "Язык",
     "ru": "Русский",
-    "en": "English"
+    "en": "English",
+    "breadcrumbs": "Навигация"
   },
   "portal": {
     "heroTitle": "Игры, в которые играют вместе",
@@ -165,7 +166,6 @@
     "aiPlayerCount": "Игроков за столом",
     "aiPlayerCountHint": "2–8. Если героев нет — ориентир для сюжета; слоты можно добавить позже.",
     "aiPlayerCountFromHeroes": "{count} (из слотов героев)",
-    "noteSceneDraftHint": "NOTE: пустой текст для игроков — норма. Содержание только в заметках ведущего (hostOnlyNotes).",
     "aiStoryBrief": "Сюжет и акценты",
     "aiStoryBriefPlaceholder": "Например: три акта, главный конфликт — конкуренты-старатели, финал открытый, акцент на моральный выбор",
     "aiHostNotes": "Пожелания к генерации",
@@ -186,9 +186,7 @@
       "INVALID_JSON": "Не удалось прочитать JSON. Проверьте формат.",
       "INVALID_FORMAT": "JSON не подходит под формат сцен.",
       "DUPLICATE_SCENE_KEY": "В ответе два одинаковых sceneKey.",
-      "EMPTY_SCENES": "Нет сцен в ответе.",
-      "NOTE_EMPTY_NOTES": "Сцена NOTE без hostOnlyNotes. Заметка ведущему не должна быть пустой.",
-      "NOTE_NOT_LAST": "Сцена NOTE должна быть последней в массиве scenes."
+      "EMPTY_SCENES": "Нет сцен в ответе."
     },
     "noScenesYet": "Сцен пока нет. Добавьте первую ниже.",
     "addScene": "Добавить сцену",
@@ -401,11 +399,5 @@
     "sceneUnavailable": "3D-кубик недоступен",
     "dismissRoll": "Убрать",
     "waitingHostDismiss": "Ждём, пока ведущий уберёт результат"
-  },
-  "games": {
-    "el-dorado": {
-      "title": "В поисках Эльдорадо",
-      "description": "Экспедиция в джунгли Амазонки за сокровищами. Реализм, без мистики."
-    }
   }
 }

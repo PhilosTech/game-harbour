@@ -10,7 +10,7 @@ What the portal is, which game ecosystems it hosts, and the shared roles. Techni
 
 An ecosystem is a self-contained game with its own rules, screens, content and documentation. Shared by all ecosystems: the host account, the portal header and styling, file storage, the realtime server and infrastructure (see [adding-ecosystem.md](./adding-ecosystem.md)).
 
-Current state: the portal home page is not built yet; the home page goes straight into Living Chronicles.
+Routes: `/[locale]` is the portal home, `/[locale]/chronicles` is the Living Chronicles landing, `/[locale]/account/...` is the shared host account. The header shows the brand (link to the portal home) and, inside an ecosystem, the ecosystem name as a second crumb.
 
 Brand and language:
 

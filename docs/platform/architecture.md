@@ -40,9 +40,9 @@ Coding rules are in `CLAUDE.md` at the repo root (SOLID, DRY, YAGNI, KISS, layer
 | API | `src/app/api/**` | HTTP boundary: parse input -> service -> JSON |
 | Infra | `src/lib/**` | `db.ts`, `storage.ts`, `auth.ts`, realtime client |
 
-Today all game code (Living Chronicles) sits directly in these folders. The rule for multiple ecosystems: an ecosystem's code lives in `src/ecosystems/<slug>/` with the same layers inside, while portal-wide code stays in `src/`.
+An ecosystem's code lives in `src/ecosystems/<slug>/` with the same layers inside, while portal-wide code stays in `src/`. The ecosystem registry `src/ecosystems/registry.ts` lists every ecosystem (slug, i18n keys, route, status, icon); the portal home cards and the header crumb are built from it. Most Living Chronicles code still sits in the shared folders; its landing components are already in `src/ecosystems/living-chronicles/`.
 
-`components/shared/` holds shared components (header `app-locale-bar.tsx`, PWA and others).
+`components/shared/` holds shared components (header `app-locale-bar.tsx` with the ecosystem crumb, locale switcher, PWA and others).
 
 Forbidden: Prisma and business rules in components; React, fetch and Prisma in the engine.
 
@@ -62,7 +62,11 @@ How realtime and API are split between ecosystems: [adding-ecosystem.md](./addin
 
 - All pages live under `src/app/[locale]/`; the locale prefix is mandatory (`/ru/...`, `/en/...`).
 - Middleware is next-intl only; each host page checks authorisation itself via `auth()`.
-- Target layout: `/[locale]` is the portal home, `/[locale]/account/...` is the shared host account, and `/[locale]/<ecosystem segment>/...` belongs to the ecosystem.
+- Every in-app URL is built through the route helper `src/lib/routes.ts`; never hardcode paths.
+- `/[locale]` is the portal home (ecosystem cards from the registry).
+- `/[locale]/account/login`, `/register`, `/reset-password` - the shared host account.
+- `/[locale]/chronicles` - Living Chronicles landing (player join form, host entry); `/[locale]/chronicles/play/...` - player area; `/[locale]/chronicles/bridge/...` - Master Bridge.
+- Legacy paths (`/[locale]/play`, `/[locale]/bridge`, ...) redirect to the new ones in `next.config.ts`.
 - API (`/api/*`) and realtime have no locale prefix and, for now, no ecosystem prefix.
 
 ---
@@ -100,7 +104,7 @@ npm run dev           # Next.js :3000 + Socket.io :3001 + prisma generate --watc
 ```
 
 - App: http://localhost:3000/ru (or `/en`)
-- Hosts register themselves at `/ru/bridge/register` (no email). Disable registration with `ALLOW_HOST_REGISTRATION=false`.
+- Hosts register themselves at `/ru/account/register` (no email). Disable registration with `ALLOW_HOST_REGISTRATION=false`.
 - MinIO console: http://localhost:19001 (credentials in `docker-compose.yml`).
 - UI only, without live rooms: `npm run dev:next`.
 - Reset the local database and re-apply migrations: `npm run db:reset`.
@@ -141,9 +145,7 @@ npx prisma migrate deploy
 
 ## 7. Technical debt
 
-- **Hardcoded paths**: about 30 `` `/${locale}/bridge...` `` and `` `/${locale}/play...` `` strings in components and pages; there is no route helper yet.
-- **Single-game branding**: `metadata` in `src/app/layout.tsx` (with a hardcoded `BASE_URL`), `public/manifest.json` and the `harbour.*` strings describe one game rather than the portal.
-- **Dead i18n keys**: `games.el-dorado`, `noteSceneDraftHint`, `NOTE_EMPTY_NOTES`, `NOTE_NOT_LAST` in `messages/*.json`.
+- **Hardcoded `BASE_URL`** in `src/app/layout.tsx` metadata.
 - **No tests**: there is no test runner.
-- **Ecosystem code not separated**: Living Chronicles code sits in the shared `src/` folders; moving it to `src/ecosystems/living-chronicles/` is a separate task.
+- **Ecosystem code not fully separated**: apart from the landing, Living Chronicles code sits in the shared `src/` folders; moving it to `src/ecosystems/living-chronicles/` is a separate task.
 - **Legacy realtime events**: `scene_broadcast`, `roll_requested`, `roll_result` and the `player:roll` message remain in the engine and server but the UI no longer sends them. `SceneType.NOTE` remains in the schema for compatibility only.

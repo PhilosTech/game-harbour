@@ -4,7 +4,8 @@
     "masterBridge": "Master Bridge",
     "language": "Language",
     "ru": "Русский",
-    "en": "English (UK)"
+    "en": "English (UK)",
+    "breadcrumbs": "Breadcrumbs"
   },
   "portal": {
     "heroTitle": "Games you play together",
@@ -165,7 +166,6 @@
     "aiPlayerCount": "Players at the table",
     "aiPlayerCountHint": "2–8. If no heroes yet, pacing target; slots can be added later.",
     "aiPlayerCountFromHeroes": "{count} (from hero slots)",
-    "noteSceneDraftHint": "NOTE: empty player text is expected. Content lives in hostOnlyNotes only.",
     "aiStoryBrief": "Story focus",
     "aiStoryBriefPlaceholder": "E.g. three acts, rivals are prospectors, open ending, moral choice at the climax",
     "aiHostNotes": "Generation wishes",
@@ -186,9 +186,7 @@
       "INVALID_JSON": "Could not parse JSON. Check the format.",
       "INVALID_FORMAT": "JSON does not match the scene format.",
       "DUPLICATE_SCENE_KEY": "Duplicate sceneKey in the response.",
-      "EMPTY_SCENES": "No scenes in the response.",
-      "NOTE_EMPTY_NOTES": "NOTE scene has empty hostOnlyNotes. Host notes must not be empty.",
-      "NOTE_NOT_LAST": "NOTE scene must be the last item in the scenes array."
+      "EMPTY_SCENES": "No scenes in the response."
     },
     "noScenesYet": "No scenes yet. Add the first one below.",
     "addScene": "Add scene",
@@ -401,11 +399,5 @@
     "sceneUnavailable": "3D dice unavailable",
     "dismissRoll": "Dismiss",
     "waitingHostDismiss": "Waiting for the host to dismiss the result"
-  },
-  "games": {
-    "el-dorado": {
-      "title": "In Search of El Dorado",
-      "description": "An Amazon jungle expedition for treasure. Grounded realism, no supernatural."
-    }
   }
 }

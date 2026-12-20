@@ -18,8 +18,8 @@ npm run db:migrate    # apply Prisma migrations
 npm run dev           # Next.js :3000 + Socket.io :3001
 ```
 
-- App: http://localhost:3000/en (or `/ru`)
-- The seed is empty: register a host at `/en/bridge/register` (no email needed).
+- Portal home: http://localhost:3000/en (or `/ru`); Living Chronicles: `/en/chronicles`, Master Bridge: `/en/chronicles/bridge`.
+- The seed is empty: register a host at `/en/account/register` (no email needed).
 - Reset the local database: `npm run db:reset`.
 
 ## Documentation

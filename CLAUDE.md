@@ -8,7 +8,8 @@ Read `docs/README.md` before large changes. Platform docs are in `docs/platform/
 - A portal for several game ecosystems. The first is **Living Chronicles** (slug `living-chronicles`): a narrative tabletop game with a human host and players on phones.
 - **Master Bridge** (host area): auth required; game library, game editor, running sessions. Host uses a laptop or tablet, sometimes a phone.
 - **Player** area: mobile-first, no auth, join by room code.
-- Routes are built via the route helper (`src/lib/routes.ts`) once it exists; never hardcode paths.
+- Routes: `/[locale]` portal home, `/[locale]/chronicles/...` Living Chronicles (landing, `play/...`, `bridge/...`), `/[locale]/account/...` host account. Build every path via the route helper `src/lib/routes.ts`; never hardcode paths.
+- Ecosystems are listed in `src/ecosystems/registry.ts`; the portal home cards and the header crumb come from it.
 - Ecosystem-owned code goes in `src/ecosystems/<slug>/`, its pages in `src/app/[locale]/<route>/`. Accounts, layout, header, storage, route helper and i18n are shared. New Living Chronicles code goes in `src/ecosystems/living-chronicles/`. Adding an ecosystem: `docs/platform/adding-ecosystem.md`.
 - i18n: `next-intl`, locales `ru` (default) and `en` (British English); never hardcode user-facing strings.
 - Game content: grounded realism, no supernatural.
