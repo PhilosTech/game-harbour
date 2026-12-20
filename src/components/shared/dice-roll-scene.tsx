@@ -109,22 +109,29 @@ export function DiceRollScene({
     };
   }, [containerId]);
 
-  // A started roll is never cancelled: effect re-runs (Strict Mode, Fast
-  // Refresh) skip it via rolledIdsRef, so cancelling would leave it hanging.
+  // Before the roll starts, a cleanup (Strict Mode, Fast Refresh, remount)
+  // releases it so the re-run plays it; once started it always completes.
   useEffect(() => {
     if (!rollId || !notation || rolledIdsRef.current.has(rollId)) {
       return;
     }
 
+    let cancelled = false;
+    let hasStarted = false;
     const currentRollId = rollId;
     const currentNotation = notation;
-    rolledIdsRef.current.add(currentRollId);
+    const rolledIds = rolledIdsRef.current;
+    rolledIds.add(currentRollId);
 
     async function performRoll() {
       try {
         await readyRef.current;
-        const box = boxRef.current;
+        if (cancelled) {
+          return;
+        }
 
+        hasStarted = true;
+        const box = boxRef.current;
         if (box) {
           const rollStartedAt = Date.now();
           await box.roll(currentNotation);
@@ -147,6 +154,13 @@ export function DiceRollScene({
     }
 
     void performRoll();
+
+    return () => {
+      if (!hasStarted) {
+        cancelled = true;
+        rolledIds.delete(currentRollId);
+      }
+    };
   }, [rollId, notation]);
 
   if (hasFailed) {
