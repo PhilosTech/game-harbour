@@ -29,7 +29,7 @@ There is no test runner yet (see [Technical debt](#7-technical-debt)).
 
 ## 2. Layers
 
-Rules are in `.cursor/rules/architecture.mdc` (SOLID, DRY, YAGNI, KISS).
+Coding rules are in `CLAUDE.md` at the repo root (SOLID, DRY, YAGNI, KISS, layer map).
 
 | Layer | Path | Responsibility |
 | --- | --- | --- |

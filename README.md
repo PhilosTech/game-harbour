@@ -32,4 +32,4 @@ Start with [docs/README.md](docs/README.md).
 | [docs/platform/architecture.md](docs/platform/architecture.md) | Stack, layers, realtime, data, local setup, deployment |
 | [docs/platform/adding-ecosystem.md](docs/platform/adding-ecosystem.md) | Checklist for adding a new ecosystem |
 | [docs/ecosystems/living-chronicles/README.md](docs/ecosystems/living-chronicles/README.md) | Living Chronicles from a host's and player's point of view |
-| [.cursor/rules/](.cursor/rules/) | AI coding rules |
+| [CLAUDE.md](CLAUDE.md) | Coding rules for Claude Code |

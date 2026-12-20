@@ -55,3 +55,6 @@ prisma/*.db-journal
 
 # private design docs, local only
 /docs/internal/
+
+# Claude Code agent worktrees
+/.claude/worktrees/
