@@ -23,7 +23,7 @@ export function SceneTaskSheet({ tasks, ownHeroSlotId }: SceneTaskSheetProps) {
   return (
     <section
       aria-label={t("tasksTitle")}
-      className="relative z-20 mx-4 mb-2 shrink-0 overflow-hidden rounded-2xl border border-accent/40 bg-card/95 shadow-2xl backdrop-blur-sm"
+      className="relative z-20 mx-4 mb-6 shrink-0 overflow-hidden rounded-2xl border border-accent/40 bg-card/95 shadow-2xl backdrop-blur-sm"
     >
       <button
         type="button"
