@@ -76,8 +76,8 @@ export function collectUsedWeaknessKeys(
 export function createEmptyHeroSlot(
   labelRu: string,
   labelEn: string,
-  strengthValue = 35,
-  weaknessValue = 8,
+  strengthValue = 5,
+  weaknessValue = 3,
 ): HeroSlotSetup {
   return {
     labelRu,
