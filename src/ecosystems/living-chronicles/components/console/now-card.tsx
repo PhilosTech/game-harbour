@@ -1,0 +1,84 @@
+"use client";
+
+import { SceneType } from "@prisma/client";
+import { useTranslations } from "next-intl";
+import { buildSceneStartedAction } from "@/ecosystems/living-chronicles/lib/console/console-actions";
+import { computeNowSteps } from "@/ecosystems/living-chronicles/lib/console/console-scene";
+import type { SessionSceneData } from "@/types/session-scene";
+import { useHostConsole } from "./console-context";
+import { ConsolePanel } from "./console-panel";
+import { primaryButtonClass } from "./console-styles";
+import { NowStepAction } from "./now-step-action";
+import { PlayersSeeLine } from "./players-see-line";
+
+export function NowCard() {
+  const t = useTranslations("hostConsole.now");
+  const { room, scenes, scene, locale, run, isBusy, skippedGroups } = useHostConsole();
+
+  const startScene = (target: SessionSceneData) => {
+    const action = buildSceneStartedAction(target, locale);
+    if (action) void run(action);
+  };
+
+  if (!scene) {
+    const first = scenes.find((item) => item.type !== SceneType.NOTE && !room.completedSceneKeys.includes(item.sceneKey));
+    return (
+      <ConsolePanel id="console-now" title={t("title")}>
+        <p className="text-sm text-muted">{t("noScene")}</p>
+        {first ? (
+          <button type="button" className={primaryButtonClass} disabled={isBusy} onClick={() => startScene(first)}>
+            {t("startScene", { order: first.order })}
+          </button>
+        ) : null}
+        <PlayersSeeLine />
+      </ConsolePanel>
+    );
+  }
+
+  const steps = computeNowSteps(scene, room, skippedGroups);
+  const nextId = steps.find((step) => !step.done)?.id;
+
+  return (
+    <ConsolePanel id="console-now" title={t("title")}>
+      <p className="text-sm text-muted">
+        {t("currentScene", { order: scene.scene.order })} · <span className="font-mono">{scene.scene.sceneKey}</span>
+      </p>
+      <ol className="space-y-2">
+        {steps.map((step, index) => {
+          const isNext = step.id === nextId;
+          return (
+            <li
+              key={step.id}
+              aria-current={isNext ? "step" : undefined}
+              className={`flex flex-wrap items-center gap-2 rounded-xl border p-2 text-sm ${
+                isNext ? "border-accent bg-accent/10" : "border-border"
+              }`}
+            >
+              <span aria-hidden className={step.done ? "text-emerald-300" : "text-muted"}>
+                {step.done ? "✓" : index + 1}
+              </span>
+              <span className={`min-w-0 flex-1 ${step.done ? "text-muted" : ""}`}>
+                {t(`steps.${step.id}`)}
+                {step.done ? <span className="sr-only"> ({t("done")})</span> : null}
+              </span>
+              <NowStepAction stepId={step.id} onStartScene={startScene} />
+            </li>
+          );
+        })}
+      </ol>
+      <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+        <input
+          type="checkbox"
+          className="h-5 w-5 accent-[var(--accent)]"
+          checked={room.autoShowTransition}
+          disabled={isBusy}
+          onChange={(event) =>
+            void run({ type: "host_preferences_updated", autoShowTransition: event.target.checked })
+          }
+        />
+        {t("autoShow")}
+      </label>
+      <PlayersSeeLine />
+    </ConsolePanel>
+  );
+}

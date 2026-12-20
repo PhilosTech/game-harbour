@@ -3,8 +3,8 @@
 import { PlayerStageHeader } from "@/components/player/player-stage-header";
 import { SceneMainContent } from "@/components/player/scene-main-content";
 import { SceneTaskSheet } from "@/components/player/scene-task-sheet";
+import type { MainTextItem } from "@/ecosystems/living-chronicles/components/player/main-text-slot";
 import type { ActiveSceneState } from "@/types/scene-play-state";
-import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 type PlayerSceneStageProps = {
@@ -14,6 +14,11 @@ type PlayerSceneStageProps = {
   gameTitle?: string;
   isConnected: boolean;
   activeScene: ActiveSceneState | null;
+  mainText: MainTextItem | null;
+  /** Visible game variables, right under the header. */
+  stateStrip?: ReactNode;
+  /** Roll request card, above the task sheet. */
+  checkCard?: ReactNode;
   onOpenCharacter?: () => void;
   canOpenCharacter?: boolean;
   characterButtonLabel?: string;
@@ -21,7 +26,7 @@ type PlayerSceneStageProps = {
   bottomActions?: ReactNode;
 };
 
-// Layers bottom to top: background, header + scene column, task sheet, bottom bar.
+// Layers bottom to top: background, header + state strip + scene column, check card, task sheet, bottom bar.
 // Overlays (character modal, dice) are rendered by the caller above this stage.
 export function PlayerSceneStage({
   displayName,
@@ -30,13 +35,15 @@ export function PlayerSceneStage({
   gameTitle,
   isConnected,
   activeScene,
+  mainText,
+  stateStrip,
+  checkCard,
   onOpenCharacter,
   canOpenCharacter,
   characterButtonLabel,
   characterButtonShortLabel,
   bottomActions,
 }: PlayerSceneStageProps) {
-  const t = useTranslations("session");
   const hasBackground = Boolean(activeScene?.imageUrl);
   const visibleTasks = activeScene?.visibleTasks ?? [];
   const hasCharacterButton = Boolean(
@@ -70,19 +77,16 @@ export function PlayerSceneStage({
         isOnImage={hasBackground}
       />
 
+      {stateStrip}
+
       <div className="relative flex min-h-0 flex-1 flex-col">
-        {activeScene ? (
-          <SceneMainContent
-            activeScene={activeScene}
-            isOnImage={hasBackground}
-          />
-        ) : (
-          <div className="relative z-10 flex flex-1 items-center justify-center px-6">
-            <p className="text-center text-lg leading-relaxed text-muted">
-              {t("gameStartedWaiting")}
-            </p>
-          </div>
-        )}
+        <SceneMainContent
+          activeScene={activeScene}
+          mainText={mainText}
+          isOnImage={hasBackground}
+        />
+
+        {checkCard}
 
         {visibleTasks.length > 0 ? (
           <SceneTaskSheet tasks={visibleTasks} ownHeroSlotId={heroSlotId} />

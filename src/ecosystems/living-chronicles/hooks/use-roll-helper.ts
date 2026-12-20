@@ -1,0 +1,129 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import {
+  HELP_BONUS,
+  resolveTraitValue,
+  SKILL_DIE_SIDES,
+  type CheckDefinition,
+} from "@/ecosystems/living-chronicles/game-state";
+import { buildHeroTraits } from "@/session-engine/room-checks";
+import type { RoomState } from "@/session-engine/room-events";
+import type { CheckRequestDraft } from "@/session-engine/room-host-action-schema";
+
+export const FREE_CHECK = "free";
+
+export type RollPreview = {
+  traitValue: number;
+  helpBonus: number;
+  weaknessPenalty: number;
+  modifier: number;
+};
+
+type Choice = {
+  checkId: string;
+  playerId: string | null;
+  helperIds: string[];
+  isGroupRoll: boolean;
+  weaknessActive: boolean;
+  freeTraitKey: string | null;
+  freeDc: number | null;
+};
+
+function rollerFor(check: CheckDefinition | undefined, room: RoomState): string | null {
+  const bound = check?.heroSlotId
+    ? room.players.find((player) => player.character?.heroSlotId === check.heroSlotId)
+    : undefined;
+  return bound?.id ?? null;
+}
+
+/** Roll helper form: prefilled from the scene check, every field still editable by the host. */
+export function useRollHelper(room: RoomState, sceneKey: string, checks: CheckDefinition[]) {
+  const firstCheckId = checks[0]?.id ?? FREE_CHECK;
+  const [choice, setChoice] = useState<Choice>(() => ({
+    checkId: firstCheckId,
+    playerId: null,
+    helperIds: [],
+    isGroupRoll: false,
+    weaknessActive: false,
+    freeTraitKey: null,
+    freeDc: 12,
+  }));
+
+  // A new scene brings new checks: fall back to the first one when the old id is gone.
+  const checkId =
+    choice.checkId === FREE_CHECK || checks.some((check) => check.id === choice.checkId)
+      ? choice.checkId
+      : firstCheckId;
+  const check = checks.find((item) => item.id === checkId);
+  const boundRollerId = rollerFor(check, room);
+  const isUnclaimedRole = Boolean(check?.heroSlotId) && boundRollerId === null;
+  const playerId =
+    choice.playerId && room.players.some((player) => player.id === choice.playerId)
+      ? choice.playerId
+      : (boundRollerId ?? room.players[0]?.id ?? null);
+  const helperIds = choice.helperIds.filter((id) => id !== playerId);
+  const traitKey = check ? check.traitKey : choice.freeTraitKey;
+  const sides = check?.die ?? SKILL_DIE_SIDES;
+  const isSkill = sides === SKILL_DIE_SIDES;
+  const dc = check ? check.dc : choice.freeDc;
+
+  const preview = useMemo<RollPreview | null>(() => {
+    const player = room.players.find((item) => item.id === playerId);
+    if (!player || !isSkill) return null;
+    const traitValue = resolveTraitValue(traitKey, buildHeroTraits(player, room.game));
+    const helpBonus = helperIds.length > 0 ? HELP_BONUS : 0;
+    const weaknessPenalty = choice.weaknessActive ? (player.character?.weaknessValue ?? 0) : 0;
+    return { traitValue, helpBonus, weaknessPenalty, modifier: traitValue + helpBonus - weaknessPenalty };
+  }, [room.players, room.game, playerId, isSkill, traitKey, helperIds.length, choice.weaknessActive]);
+
+  const update = (patch: Partial<Choice>) => setChoice((current) => ({ ...current, checkId, ...patch }));
+
+  const buildDraft = (traitLabel: string | null, rolledByHost: boolean): CheckRequestDraft | null => {
+    if (!playerId) return null;
+    return {
+      sceneKey,
+      checkId: check?.id ?? null,
+      group: check?.group ?? null,
+      playerId,
+      isGroupRoll: isSkill && choice.isGroupRoll,
+      helperPlayerIds: isSkill ? helperIds : [],
+      traitKey: isSkill ? traitKey : null,
+      traitLabel: isSkill ? traitLabel : null,
+      sides,
+      dc: isSkill ? dc : null,
+      weaknessActive: isSkill && choice.weaknessActive,
+      rolledByHost,
+    };
+  };
+
+  return {
+    checkId,
+    check,
+    playerId,
+    helperIds,
+    isGroupRoll: choice.isGroupRoll,
+    weaknessActive: choice.weaknessActive,
+    traitKey,
+    sides,
+    isSkill,
+    dc,
+    isUnclaimedRole,
+    preview,
+    selectCheck: (id: string) => setChoice((current) => ({ ...current, checkId: id, playerId: null, helperIds: [], weaknessActive: false })),
+    setPlayerId: (id: string) => update({ playerId: id }),
+    toggleHelper: (id: string) =>
+      update({ helperIds: helperIds.includes(id) ? helperIds.filter((item) => item !== id) : [...helperIds, id] }),
+    setGroupRoll: (value: boolean) =>
+      update({
+        isGroupRoll: value,
+        helperIds: value ? room.players.map((player) => player.id).filter((id) => id !== playerId) : [],
+      }),
+    setWeaknessActive: (value: boolean) => update({ weaknessActive: value }),
+    setFreeTraitKey: (key: string | null) => update({ freeTraitKey: key }),
+    setFreeDc: (value: number | null) => update({ freeDc: value }),
+    buildDraft,
+  };
+}
+
+export type RollHelperState = ReturnType<typeof useRollHelper>;

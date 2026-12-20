@@ -33,7 +33,7 @@ export default async function BridgeSessionPage({ params }: Props) {
     ]);
 
     return (
-      <main className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-6 px-4 pb-8">
+      <main className="mx-auto flex min-h-dvh max-w-[1600px] flex-col gap-4 px-3 pb-[calc(2rem+env(safe-area-inset-bottom))] sm:px-4">
         <header className="space-y-3">
           <BridgeBackLink
             href={routes.chronicles.bridge(locale)}
@@ -45,7 +45,7 @@ export default async function BridgeSessionPage({ params }: Props) {
             </p>
             <h1 className="text-2xl font-bold">{t("consoleTitle")}</h1>
           </div>
-        </header>{" "}
+        </header>
         <SessionConsole
           sessionId={liveSession.id}
           hostId={authSession.user.id}

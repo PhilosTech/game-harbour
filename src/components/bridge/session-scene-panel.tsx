@@ -194,7 +194,7 @@ export function SessionScenePanel({
                           ).trim(),
                         ))
                     }
-                    className="min-h-9 shrink-0 rounded-lg bg-accent px-3 text-xs font-semibold text-background disabled:opacity-50"
+                    className="min-h-11 shrink-0 rounded-lg bg-accent px-3 text-xs font-semibold text-background disabled:opacity-50"
                   >
                     {t("startScene")}
                   </button>
@@ -213,7 +213,7 @@ export function SessionScenePanel({
                           visible: !activeScene?.textVisible,
                         })
                       }
-                      className="min-h-9 rounded-lg border border-border px-3 text-xs hover:border-accent disabled:opacity-50"
+                      className="min-h-11 rounded-lg border border-border px-3 text-xs hover:border-accent disabled:opacity-50"
                     >
                       {activeScene?.textVisible
                         ? t("hideSceneText")
@@ -228,7 +228,7 @@ export function SessionScenePanel({
                           sceneKey: scene.sceneKey,
                         })
                       }
-                      className="min-h-9 rounded-lg border border-border px-3 text-xs hover:border-accent disabled:opacity-50"
+                      className="min-h-11 rounded-lg border border-border px-3 text-xs hover:border-accent disabled:opacity-50"
                     >
                       {t("endScene")}
                     </button>
@@ -362,7 +362,7 @@ function IllustrationToggleRow({
         type="button"
         disabled={isBusy || !illustration.imageUrl.trim()}
         onClick={() => onToggle(!isVisible)}
-        className="min-h-8 shrink-0 rounded-lg border border-border px-2.5 hover:border-accent disabled:opacity-50"
+        className="min-h-11 shrink-0 rounded-lg border border-border px-2.5 hover:border-accent disabled:opacity-50"
       >
         {isVisible ? hideLabel : showLabel}
       </button>
@@ -392,7 +392,7 @@ function TaskToggleRow({
         type="button"
         disabled={isBusy || !preview.trim()}
         onClick={() => onToggle(!isVisible)}
-        className="min-h-8 shrink-0 rounded-lg border border-border px-2.5 hover:border-accent disabled:opacity-50"
+        className="min-h-11 shrink-0 rounded-lg border border-border px-2.5 hover:border-accent disabled:opacity-50"
       >
         {isVisible ? hideLabel : showLabel}
       </button>
