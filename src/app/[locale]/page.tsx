@@ -1,31 +1,31 @@
 import { getTranslations } from "next-intl/server";
-import { HarbourHostCard } from "@/components/harbour/harbour-host-card";
-import { PlayJoinForm } from "@/components/player/play-join-form";
+import { EcosystemCard } from "@/components/portal/ecosystem-card";
+import { ecosystems } from "@/ecosystems/registry";
 
 type Props = {
   params: Promise<{ locale: string }>;
 };
 
-export default async function HarbourPage({ params }: Props) {
+export default async function PortalPage({ params }: Props) {
   const { locale } = await params;
-  const t = await getTranslations("harbour");
+  const t = await getTranslations("portal");
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-lg flex-col gap-8 px-4 pb-[max(2rem,env(safe-area-inset-bottom))]">
-      <header className="space-y-2">
+    <main className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-8 px-4 pb-[max(2rem,env(safe-area-inset-bottom))]">
+      <header className="max-w-lg space-y-2">
         <h1 className="text-3xl font-bold leading-tight">{t("heroTitle")}</h1>
         <p className="text-sm leading-relaxed text-muted">{t("tagline")}</p>
       </header>
 
-      <section className="space-y-4 rounded-2xl border border-accent/30 bg-card p-5">
-        <div className="space-y-1">
-          <h2 className="text-lg font-semibold">{t("playerTitle")}</h2>
-          <p className="text-sm text-muted">{t("playerHint")}</p>
-        </div>
-        <PlayJoinForm />
+      <section aria-label={t("ecosystemsLabel")}>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {ecosystems.map((ecosystem) => (
+            <li key={ecosystem.slug} className="flex">
+              <EcosystemCard ecosystem={ecosystem} locale={locale} />
+            </li>
+          ))}
+        </ul>
       </section>
-
-      <HarbourHostCard locale={locale} />
     </main>
   );
 }

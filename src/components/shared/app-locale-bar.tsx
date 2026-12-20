@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { LocaleSwitcher } from "@/components/harbour/locale-switcher";
+import { LocaleSwitcher } from "@/components/shared/locale-switcher";
 import { routes } from "@/lib/routes";
 
 type AppLocaleBarProps = {

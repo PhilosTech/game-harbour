@@ -2,12 +2,12 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { routes } from "@/lib/routes";
 
-type HarbourHostCardProps = {
+type HostEntryCardProps = {
   locale: string;
 };
 
-export async function HarbourHostCard({ locale }: HarbourHostCardProps) {
-  const t = await getTranslations("harbour");
+export async function HostEntryCard({ locale }: HostEntryCardProps) {
+  const t = await getTranslations("chronicles");
 
   return (
     <section className="space-y-4 rounded-2xl border border-border bg-card/60 p-5">

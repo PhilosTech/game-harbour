@@ -6,9 +6,16 @@
     "ru": "Русский",
     "en": "English (UK)"
   },
-  "harbour": {
-    "heroTitle": "Join your game",
-    "tagline": "The host starts a session in Master Bridge and shares a room code. Players join with the code - no catalogue, no sign-up.",
+  "portal": {
+    "heroTitle": "Games you play together",
+    "tagline": "Game Harbour hosts games for one room: a host leads, players join from their phones.",
+    "ecosystemsLabel": "Games",
+    "enter": "Open",
+    "comingSoon": "Coming soon"
+  },
+  "chronicles": {
+    "name": "Living Chronicles",
+    "description": "A narrative tabletop game with a live host: players join with a room code.",
     "playerTitle": "I'm a player",
     "playerHint": "Enter the room code from your host and your name",
     "hostTitle": "I'm a host",
@@ -287,7 +294,7 @@
     },
     "sessionEndedTitle": "Game over",
     "sessionEndedHint": "This session has ended. Player data was cleared - you cannot rejoin.",
-    "backToHome": "Back to home",
+    "backToChronicles": "Back to Living Chronicles",
     "errors": {
       "SESSION_NOT_FOUND": "Room not found. Check the code.",
       "SESSION_ENDED": "This game has already ended. You cannot join.",
