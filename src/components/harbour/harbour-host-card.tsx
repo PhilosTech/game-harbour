@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { routes } from "@/lib/routes";
 
 type HarbourHostCardProps = {
   locale: string;
@@ -16,13 +17,13 @@ export async function HarbourHostCard({ locale }: HarbourHostCardProps) {
       </div>
       <div className="flex flex-col gap-3">
         <Link
-          href={`/${locale}/bridge`}
+          href={routes.chronicles.bridge(locale)}
           className="inline-flex min-h-11 items-center justify-center rounded-xl bg-accent px-5 text-sm font-semibold text-background hover:bg-accent-hover"
         >
           {t("hostLogin")}
         </Link>
         <Link
-          href={`/${locale}/bridge/register`}
+          href={routes.account.register(locale)}
           className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border px-5 text-sm text-muted hover:border-accent hover:text-foreground"
         >
           {t("hostRegister")}

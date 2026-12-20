@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, useState } from "react";
+import { routes } from "@/lib/routes";
 
 export function LoginForm() {
   const t = useTranslations("bridge");
@@ -37,7 +38,7 @@ export function LoginForm() {
       return;
     }
 
-    router.push(`/${locale}/bridge`);
+    router.push(routes.chronicles.bridge(locale));
     router.refresh();
   };
 
@@ -91,7 +92,7 @@ export function LoginForm() {
       <div className="space-y-2 text-center text-sm text-muted">
         <p>
           <Link
-            href={`/${locale}/bridge/reset-password`}
+            href={routes.account.resetPassword(locale)}
             className="underline hover:text-foreground"
           >
             {t("forgotPassword")}
@@ -99,7 +100,7 @@ export function LoginForm() {
         </p>
         <p>
           <Link
-            href={`/${locale}/bridge/register`}
+            href={routes.account.register(locale)}
             className="underline hover:text-foreground"
           >
             {t("createAccount")}

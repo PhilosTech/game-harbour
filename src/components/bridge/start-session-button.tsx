@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { routes } from "@/lib/routes";
 
 type StartSessionButtonProps = {
   gameId: string;
@@ -44,7 +45,7 @@ export function StartSessionButton({
       }
 
       const data = (await response.json()) as { id: string };
-      router.push(`/${locale}/bridge/session/${data.id}`);
+      router.push(routes.chronicles.session(locale, data.id));
     } catch {
       setError(t("startSessionFailed"));
     } finally {

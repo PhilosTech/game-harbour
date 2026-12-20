@@ -1,0 +1,31 @@
+// Single source of truth for app URLs. Every in-app link, redirect and router.push must go through here.
+
+type LoginOptions = {
+  isAfterPasswordReset?: boolean;
+};
+
+const chroniclesBase = (locale: string) => `/${locale}`;
+
+export const routes = {
+  home: (locale: string) => `/${locale}`,
+
+  account: {
+    login: (locale: string, opts?: LoginOptions) =>
+      `/${locale}/bridge/login${opts?.isAfterPasswordReset ? "?reset=1" : ""}`,
+    register: (locale: string) => `/${locale}/bridge/register`,
+    resetPassword: (locale: string) => `/${locale}/bridge/reset-password`,
+  },
+
+  chronicles: {
+    landing: (locale: string) => chroniclesBase(locale),
+    play: (locale: string) => `${chroniclesBase(locale)}/play`,
+    playRoom: (locale: string, sessionId: string) =>
+      `${chroniclesBase(locale)}/play/room/${sessionId}`,
+    bridge: (locale: string) => `${chroniclesBase(locale)}/bridge`,
+    newGame: (locale: string) => `${chroniclesBase(locale)}/bridge/games/new`,
+    editGame: (locale: string, gameId: string) =>
+      `${chroniclesBase(locale)}/bridge/games/${gameId}/edit`,
+    session: (locale: string, sessionId: string) =>
+      `${chroniclesBase(locale)}/bridge/session/${sessionId}`,
+  },
+} as const;

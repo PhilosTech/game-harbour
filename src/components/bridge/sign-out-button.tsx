@@ -2,6 +2,7 @@
 
 import { signOut } from "next-auth/react";
 import { useLocale, useTranslations } from "next-intl";
+import { routes } from "@/lib/routes";
 
 export function SignOutButton() {
   const t = useTranslations("bridge");
@@ -10,7 +11,7 @@ export function SignOutButton() {
   return (
     <button
       type="button"
-      onClick={() => signOut({ callbackUrl: `/${locale}/bridge/login` })}
+      onClick={() => signOut({ callbackUrl: routes.account.login(locale) })}
       className="min-h-11 rounded-xl border border-border px-4 text-sm hover:border-accent"
     >
       {t("signOut")}

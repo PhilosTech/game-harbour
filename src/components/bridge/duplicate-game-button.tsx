@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { routes } from "@/lib/routes";
 
 type DuplicateGameButtonProps = {
   gameId: string;
@@ -38,7 +39,7 @@ export function DuplicateGameButton({
       const game = (await response.json()) as { id: string };
 
       if (redirectToEdit) {
-        router.push(`/${locale}/bridge/games/${game.id}/edit`);
+        router.push(routes.chronicles.editGame(locale, game.id));
         return;
       }
 

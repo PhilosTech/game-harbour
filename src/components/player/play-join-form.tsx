@@ -7,6 +7,7 @@ import type { PlayerNameCheckStatus } from "@/types/player-name-check";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { FormEvent, useRef, useState } from "react";
+import { routes } from "@/lib/routes";
 
 type JoinSuccess = {
   sessionId: string;
@@ -103,7 +104,7 @@ export function PlayJoinForm() {
         displayName: result.displayName,
       });
 
-      router.push(`/${locale}/play/room/${result.sessionId}`);
+      router.push(routes.chronicles.playRoom(locale, result.sessionId));
     } catch {
       setErrorCode("UNKNOWN");
     } finally {
