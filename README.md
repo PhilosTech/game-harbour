@@ -1,61 +1,35 @@
 # Game Harbour
 
-PWA platform for narrative tabletop-style games. Professional host uses **Master Bridge**; players join on phones.
+Game Harbour is a PWA portal for host-led party games. Each game on the portal is an **ecosystem** with its own rules, screens and content, while accounts, layout, storage and realtime infrastructure are shared.
 
-English UI uses **British English** (harbour, not harbor).
+The first ecosystem is **Living Chronicles**: a narrative tabletop game run by a human host from the **Master Bridge** console, with players joining from their phones by room code.
 
-## Stack
+The English UI uses **British English** (harbour, not harbor).
 
-Next.js 15, PostgreSQL (Prisma), MinIO/R2, Auth.js, next-intl (RU/EN).
+## Quick start
 
-## Local setup
+Requires Node.js and Docker.
 
 ```bash
 cp .env.example .env
-npm run docker:up
+npm run docker:up     # PostgreSQL + MinIO
 npm install
-npm run db:reset
+npm run db:migrate    # apply Prisma migrations
+npm run dev           # Next.js :3000 + Socket.io :3001
 ```
 
-`db:reset` recreates the local database from migrations. Seed is empty (no demo games or users).
+- App: http://localhost:3000/en (or `/ru`)
+- The seed is empty: register a host at `/en/bridge/register` (no email needed).
+- Reset the local database: `npm run db:reset`.
 
-First-time setup alternative:
+## Documentation
 
-```bash
-npm run db:migrate
-npm run db:seed
-npm run dev
-```
+Start with [docs/README.md](docs/README.md).
 
-`npm run dev` starts **Next.js** (port 3000), **Socket.io** (port 3001), and Prisma client watch.
-UI-only work without live rooms: `npm run dev:next`.
-
-### When to restart `npm run dev`
-
-| Change                                                  | Action                                                                                                                                                           |
-| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| React components, styles, API routes, `messages/*.json` | Usually nothing - Next.js hot-reloads. Hard refresh if UI looks stale.                                                                                           |
-| `realtime/`, `src/server/`, `src/session-engine/`       | WebSocket process restarts automatically (`tsx watch`). Refresh the browser tab.                                                                                 |
-| `prisma/schema.prisma`                                  | Run `npm run db:migrate` (or `db:push` locally). Prisma client regenerates in the background; **restart `npm run dev` once** so Next.js picks up the new client. |
-| `.env`, `middleware.ts`, `next.config.ts`               | **Restart `npm run dev`**                                                                                                                                        |
-| After `npm run db:reset`                                | **Restart `npm run dev`**                                                                                                                                        |
-
-You do **not** need a full restart for every code edit. Restart only when env, Prisma schema, or Next config changes, or when the dev server looks stuck.
-
-- App: http://localhost:3000/ru
-- MinIO console: http://localhost:19001 (gamehubber / gamehubber_secret)
-- Demo host: username `demo` / password `host123456`
-- New hosts: `/ru/bridge/register` (no email, no SMTP)
-
-## Deployment
-
-[Vercel](https://vercel.com) + [Neon](https://neon.tech) + R2; Render for WebSocket later. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
-
-## Docs
-
-| File                                               | Purpose                  |
-| -------------------------------------------------- | ------------------------ |
-| [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md)       | Architecture and roadmap |
-| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)           | Vercel, Neon, Render     |
-| [docs/games/el-dorado.md](docs/games/el-dorado.md) | First game               |
-| [docs/session-engine.md](docs/session-engine.md)   | Live session runtime     |
+| Doc | Purpose |
+| --- | --- |
+| [docs/platform/overview.md](docs/platform/overview.md) | What Game Harbour is, ecosystems, roles |
+| [docs/platform/architecture.md](docs/platform/architecture.md) | Stack, layers, realtime, data, local setup, deployment |
+| [docs/platform/adding-ecosystem.md](docs/platform/adding-ecosystem.md) | Checklist for adding a new ecosystem |
+| [docs/ecosystems/living-chronicles/README.md](docs/ecosystems/living-chronicles/README.md) | Living Chronicles from a host's and player's point of view |
+| [CLAUDE.md](CLAUDE.md) | Coding rules for Claude Code |

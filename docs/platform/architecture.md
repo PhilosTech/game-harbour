@@ -1,0 +1,149 @@
+# Game Harbour - platform architecture
+
+Stack, layers, shared data, local setup, deployment and technical debt. Anything specific to one game lives in that ecosystem's docs.
+
+---
+
+## 1. Stack
+
+Only what is actually in `package.json`.
+
+| Layer | Technology |
+| --- | --- |
+| Framework | Next.js 15 (App Router, Route Handlers), React 19, TypeScript strict |
+| Styles | Tailwind CSS 4 |
+| i18n | next-intl 4 (`localePrefix: "always"`, `ru` default + `en`) |
+| Database | PostgreSQL + Prisma 6 |
+| Auth | Auth.js (next-auth v5 beta), Credentials (username + password, bcryptjs) |
+| Validation | Zod 4 |
+| File storage | S3 API via `@aws-sdk/client-s3`: MinIO locally, Cloudflare R2 in production |
+| Realtime | Socket.io 4 - a separate Node process, `realtime/server.ts` (run with `tsx`) |
+| 3D dice | `@3d-dice/dice-box-threejs` (used by Living Chronicles) |
+| PWA | Serwist (`@serwist/next`, `src/app/sw.ts`) + `public/manifest.json` |
+| Local environment | Docker Compose: PostgreSQL 16 + MinIO |
+| Linter | ESLint 9 (`eslint-config-next`) |
+
+There is no test runner yet (see [Technical debt](#7-technical-debt)).
+
+---
+
+## 2. Layers
+
+Coding rules are in `CLAUDE.md` at the repo root (SOLID, DRY, YAGNI, KISS, layer map).
+
+| Layer | Path | Responsibility |
+| --- | --- | --- |
+| UI | `src/components/**`, `src/app/**/page.tsx` | Rendering, events, local UI state |
+| Hooks | `src/hooks/**` | Wire UI to data; no Prisma |
+| Services | `src/server/**` | Business rules, permission checks, Prisma queries |
+| Engine | `src/session-engine/**` | Pure game functions: no React, fetch or Prisma |
+| API | `src/app/api/**` | HTTP boundary: parse input -> service -> JSON |
+| Infra | `src/lib/**` | `db.ts`, `storage.ts`, `auth.ts`, realtime client |
+
+Today all game code (Living Chronicles) sits directly in these folders. The rule for multiple ecosystems: an ecosystem's code lives in `src/ecosystems/<slug>/` with the same layers inside, while portal-wide code stays in `src/`.
+
+`components/shared/` holds shared components (header `app-locale-bar.tsx`, PWA and others).
+
+Forbidden: Prisma and business rules in components; React, fetch and Prisma in the engine.
+
+---
+
+## 3. Realtime and event sourcing
+
+- **Realtime** - a single Socket.io server, `realtime/server.ts`, running as a process separate from Next.js. It writes events to the database through the same services as the API. Client: `src/lib/realtime-client.ts`.
+- **Event sourcing** - every action in a live game is stored as an event in a log (`SessionEvent`), and the room state is built from the event list by a pure reducer. On reconnect, the client receives the rebuilt state.
+- **Channels** - a shared room channel plus a separate host channel; host-only data never goes to the shared channel. The server validates each event before writing it to the database and broadcasting it.
+
+How realtime and API are split between ecosystems: [adding-ecosystem.md](./adding-ecosystem.md#shared-vs-ecosystem-owned).
+
+---
+
+## 4. Routes
+
+- All pages live under `src/app/[locale]/`; the locale prefix is mandatory (`/ru/...`, `/en/...`).
+- Middleware is next-intl only; each host page checks authorisation itself via `auth()`.
+- Target layout: `/[locale]` is the portal home, `/[locale]/account/...` is the shared host account, and `/[locale]/<ecosystem segment>/...` belongs to the ecosystem.
+- API (`/api/*`) and realtime have no locale prefix and, for now, no ecosystem prefix.
+
+---
+
+## 5. Shared data
+
+Schema: `prisma/schema.prisma`; migrations: `prisma/migrations/`. The seed is empty: no demo users or games.
+
+Platform models:
+
+| Model | Purpose |
+| --- | --- |
+| `User` | Host: `username`, `passwordHash`, role `HOST`/`ADMIN` |
+| `Account`, `Session`, `VerificationToken` | Auth.js tables |
+| `MediaAsset` | Files uploaded by hosts |
+
+Game models belong to their ecosystem. The schema has no "ecosystem" field yet; it will be added when a second ecosystem needs it (YAGNI, see [adding-ecosystem.md](./adding-ecosystem.md#when-to-add-an-ecosystem-field-to-the-database)).
+
+Content is bilingual: `*Ru` / `*En` field pairs.
+
+Storage: keys are built in `src/lib/storage.ts`; the public URL is `S3_PUBLIC_URL`.
+
+---
+
+## 6. Local setup and deployment
+
+### 6.1 First run
+
+```bash
+cp .env.example .env
+npm run docker:up     # PostgreSQL (port 5433) + MinIO (19000, console 19001)
+npm install
+npm run db:migrate    # prisma migrate dev: applies migrations
+npm run dev           # Next.js :3000 + Socket.io :3001 + prisma generate --watch
+```
+
+- App: http://localhost:3000/ru (or `/en`)
+- Hosts register themselves at `/ru/bridge/register` (no email). Disable registration with `ALLOW_HOST_REGISTRATION=false`.
+- MinIO console: http://localhost:19001 (credentials in `docker-compose.yml`).
+- UI only, without live rooms: `npm run dev:next`.
+- Reset the local database and re-apply migrations: `npm run db:reset`.
+
+Change the database schema only through migrations (`npm run db:migrate`). `db:push` is for quick local experiments, not for shared changes.
+
+### 6.2 When to restart `npm run dev`
+
+| Change | Action |
+| --- | --- |
+| Components, styles, API, `messages/*.json` | Nothing, hot reload |
+| `realtime/`, `src/server/`, `src/session-engine/` | The realtime process restarts itself (`tsx watch`); refresh the tab |
+| `prisma/schema.prisma` | `npm run db:migrate`, then restart `npm run dev` once |
+| `.env`, `middleware.ts`, `next.config.ts`, after `db:reset` | Restart `npm run dev` |
+
+### 6.3 Production
+
+| Service | Platform |
+| --- | --- |
+| Next.js (pages, API, Auth.js, Prisma) | Vercel |
+| PostgreSQL | Neon |
+| Files | Cloudflare R2 |
+| Realtime (Socket.io) | Render (`render.yaml`) - Vercel is not suited to long-lived WebSockets |
+
+Vercel variables: `DATABASE_URL` (Neon, `?sslmode=require`), `AUTH_SECRET`, `AUTH_URL`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_REALTIME_URL` (Render service URL), `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET`, `S3_PUBLIC_URL`. For R2 the region is forced to `auto` in code. Full annotated list: `.env.example`.
+
+Render: `DATABASE_URL` (same Neon database), `NEXT_PUBLIC_APP_URL` (Vercel domain); `REALTIME_PORT` is set in `render.yaml`.
+
+Production migrations:
+
+```bash
+npx prisma migrate deploy
+```
+
+`postinstall` already runs `prisma generate`.
+
+---
+
+## 7. Technical debt
+
+- **Hardcoded paths**: about 30 `` `/${locale}/bridge...` `` and `` `/${locale}/play...` `` strings in components and pages; there is no route helper yet.
+- **Single-game branding**: `metadata` in `src/app/layout.tsx` (with a hardcoded `BASE_URL`), `public/manifest.json` and the `harbour.*` strings describe one game rather than the portal.
+- **Dead i18n keys**: `games.el-dorado`, `noteSceneDraftHint`, `NOTE_EMPTY_NOTES`, `NOTE_NOT_LAST` in `messages/*.json`.
+- **No tests**: there is no test runner.
+- **Ecosystem code not separated**: Living Chronicles code sits in the shared `src/` folders; moving it to `src/ecosystems/living-chronicles/` is a separate task.
+- **Legacy realtime events**: `scene_broadcast`, `roll_requested`, `roll_result` and the `player:roll` message remain in the engine and server but the UI no longer sends them. `SceneType.NOTE` remains in the schema for compatibility only.

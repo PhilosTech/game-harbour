@@ -52,3 +52,9 @@ prisma/*.db-journal
 
 # claude code local settings (machine-specific)
 .claude/settings.local.json
+
+# private design docs, local only
+/docs/internal/
+
+# Claude Code agent worktrees
+/.claude/worktrees/

@@ -1,0 +1,50 @@
+# Living Chronicles
+
+| | |
+| --- | --- |
+| Slug | `living-chronicles` |
+| Status | Active, in development |
+| Code | Currently in the shared `src/` folders; new code goes to `src/ecosystems/living-chronicles/` |
+
+Portal-wide topics (stack, setup, deployment, accounts): [platform/architecture.md](../../platform/architecture.md).
+
+## What it is
+
+Living Chronicles is a narrative tabletop game for a group in one room. A human host tells the story and makes the calls; players take part from their phones. The app keeps everyone's screens in sync, but it never plays instead of the host.
+
+Stories are grounded in realism: no magic or supernatural elements.
+
+## Roles and devices
+
+| Role | What they do | Device |
+| --- | --- | --- |
+| **Host** | Has a portal account. In **Master Bridge** they keep a library of games, create and edit games, start sessions and run them from the host console | Laptop or tablet, phone possible |
+| **Player** | Joins with a room code and a name, picks a hero, follows the scene and rolls dice | Mostly a phone |
+
+## How a session goes
+
+1. The host picks a game from the library and starts a session. The app shows a room code.
+2. Players open the site on their phones, enter the code and their name.
+3. In the lobby each player chooses a hero and marks themselves ready.
+4. The host starts the game and moves through scenes: revealing text, tasks and illustrations to the players when the story calls for it, and asking for dice rolls.
+5. Dice are rolled on the server and shown to everyone with a 3D animation.
+6. The host ends the session.
+
+Host-only notes and preparation material are never sent to players' devices.
+
+## Creating games
+
+Hosts build games in the Master Bridge editor: heroes, scenes, tasks, illustrations and notes for the host. Games can be private or public, and a public game can be duplicated by another host as a starting point. Scene drafts can also be prepared with an external AI model and imported into the editor.
+
+## Main data models
+
+`GameTemplate` (a game), `GameHeroSlot`, `GameTrait`, `GameScene`, `GameSceneTask`, `GameSceneIllustration`, `LiveSession` (a room), `SessionPlayer` and `SessionEvent` (the event log the room state is built from). See `prisma/schema.prisma`.
+
+## Glossary
+
+| Term | Meaning |
+| --- | --- |
+| **Master Bridge** | The host area: library, editor, session console |
+| **Game** | A game template: heroes, scenes, tasks |
+| **Session** (room) | A live run of a game, joined by room code |
+| **Scene** | One step of the story: text, tasks, illustrations, host notes |
