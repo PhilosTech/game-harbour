@@ -18,6 +18,7 @@ Follow **SOLID**, **DRY**, **YAGNI**, **KISS**. Code must be easy to review file
 | Data access | `src/server/**` or `src/lib/db.ts` | Prisma queries only; no JSX |
 | API | `src/app/api/**` | HTTP boundary: parse input, call service, return DTO |
 | Infra | `src/lib/**` | db, storage, auth config |
+| Ecosystem | `src/ecosystems/<slug>/**` | Code owned by one game ecosystem, same layers inside; see `docs/platform/architecture.md` |
 
 **Forbidden in React components:** Prisma calls, `db.`, business rules, dice math, role/permission checks.
 

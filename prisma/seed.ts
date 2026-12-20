@@ -4,7 +4,7 @@ const prisma = new PrismaClient();
 
 async function main() {
   console.log(
-    "Seed complete: no default data (create games in Captain's Bridge).",
+    "Seed complete: no default data (create games in Master Bridge).",
   );
 }
 
