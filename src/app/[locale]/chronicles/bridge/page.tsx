@@ -12,6 +12,7 @@ import { auth } from "@/lib/auth";
 import { getCommunityGames, getHostOwnGames } from "@/server/games";
 import { getHostActiveLiveSessions } from "@/server/sessions";
 import { redirect } from "next/navigation";
+import { routes } from "@/lib/routes";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -23,7 +24,7 @@ export default async function BridgePage({ params }: Props) {
   const t = await getTranslations("bridge");
 
   if (!session?.user?.id) {
-    redirect(`/${locale}/bridge/login`);
+    redirect(routes.account.login(locale));
   }
 
   const [myGames, communityGames, activeLiveSessions] = await Promise.all([
@@ -59,7 +60,7 @@ export default async function BridgePage({ params }: Props) {
 
       <div className="flex flex-col gap-3 sm:flex-row">
         <Link
-          href={`/${locale}/bridge/games/new`}
+          href={routes.chronicles.newGame(locale)}
           className="inline-flex min-h-11 items-center justify-center rounded-xl bg-accent px-5 text-sm font-semibold text-background hover:bg-accent-hover"
         >
           {t("createGame")}
@@ -99,7 +100,7 @@ export default async function BridgePage({ params }: Props) {
                   </p>
                 </div>
                 <ReturnToSessionLink
-                  href={`/${locale}/bridge/session/${liveSession.id}`}
+                  href={routes.chronicles.session(locale, liveSession.id)}
                   label={t("returnToSession")}
                 />
               </li>
@@ -149,7 +150,7 @@ export default async function BridgePage({ params }: Props) {
                   <div className="flex flex-wrap items-end gap-2">
                     {game.visibility === "PRIVATE" ? (
                       <Link
-                        href={`/${locale}/bridge/games/${game.id}/edit`}
+                        href={routes.chronicles.editGame(locale, game.id)}
                         className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border px-4 text-sm hover:border-accent"
                       >
                         {t("edit")}
@@ -164,7 +165,10 @@ export default async function BridgePage({ params }: Props) {
                     ) : null}
                     {activeSessionByGameId.get(game.id) ? (
                       <ReturnToSessionLink
-                        href={`/${locale}/bridge/session/${activeSessionByGameId.get(game.id)!.id}`}
+                        href={routes.chronicles.session(
+                          locale,
+                          activeSessionByGameId.get(game.id)!.id,
+                        )}
                         label={t("returnToSession")}
                       />
                     ) : (
@@ -226,7 +230,10 @@ export default async function BridgePage({ params }: Props) {
                       <DuplicateGameButton gameId={game.id} />
                       {activeSessionByGameId.get(game.id) ? (
                         <ReturnToSessionLink
-                          href={`/${locale}/bridge/session/${activeSessionByGameId.get(game.id)!.id}`}
+                          href={routes.chronicles.session(
+                            locale,
+                            activeSessionByGameId.get(game.id)!.id,
+                          )}
                           label={t("returnToSession")}
                         />
                       ) : (

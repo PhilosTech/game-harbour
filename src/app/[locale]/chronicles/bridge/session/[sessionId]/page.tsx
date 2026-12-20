@@ -9,6 +9,7 @@ import {
   getSessionScenesForHost,
   SessionError,
 } from "@/server/sessions";
+import { routes } from "@/lib/routes";
 
 type Props = {
   params: Promise<{ locale: string; sessionId: string }>;
@@ -21,7 +22,7 @@ export default async function BridgeSessionPage({ params }: Props) {
   const tBridge = await getTranslations("bridge");
 
   if (!authSession?.user?.id) {
-    redirect(`/${locale}/bridge/login`);
+    redirect(routes.account.login(locale));
   }
 
   try {
@@ -35,7 +36,7 @@ export default async function BridgeSessionPage({ params }: Props) {
       <main className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-6 px-4 pb-8">
         <header className="space-y-3">
           <BridgeBackLink
-            href={`/${locale}/bridge`}
+            href={routes.chronicles.bridge(locale)}
             label={tBridge("backToDashboard")}
           />
           <div className="space-y-1">

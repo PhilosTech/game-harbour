@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth";
 import { GameError, getEditableHostGame } from "@/server/games";
 import { getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
+import { routes } from "@/lib/routes";
 
 type Props = {
   params: Promise<{ locale: string; gameId: string }>;
@@ -16,7 +17,7 @@ export default async function EditGamePage({ params }: Props) {
   const t = await getTranslations("bridge");
 
   if (!session?.user?.id) {
-    redirect(`/${locale}/bridge/login`);
+    redirect(routes.account.login(locale));
   }
 
   let game;
@@ -25,7 +26,7 @@ export default async function EditGamePage({ params }: Props) {
     game = await getEditableHostGame(session.user.id, gameId);
   } catch (error) {
     if (error instanceof GameError && error.code === "NOT_EDITABLE") {
-      redirect(`/${locale}/bridge`);
+      redirect(routes.chronicles.bridge(locale));
     }
     notFound();
   }
@@ -36,7 +37,7 @@ export default async function EditGamePage({ params }: Props) {
     <main className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-6 px-4 pb-8">
       <header className="space-y-2">
         <BridgeBackLink
-          href={`/${locale}/bridge`}
+          href={routes.chronicles.bridge(locale)}
           label={t("backToDashboard")}
         />
         <h1 className="text-2xl font-bold">{t("editGame")}</h1>

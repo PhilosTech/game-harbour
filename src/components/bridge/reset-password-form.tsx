@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
+import { routes } from "@/lib/routes";
 
 export function ResetPasswordForm() {
   const t = useTranslations("bridge");
@@ -42,7 +43,7 @@ export function ResetPasswordForm() {
       return;
     }
 
-    router.push(`/${locale}/bridge/login?reset=1`);
+    router.push(routes.account.login(locale, { isAfterPasswordReset: true }));
   };
 
   return (
@@ -102,7 +103,7 @@ export function ResetPasswordForm() {
       </button>
       <p className="text-center text-sm text-muted">
         <Link
-          href={`/${locale}/bridge/login`}
+          href={routes.account.login(locale)}
           className="underline hover:text-foreground"
         >
           {t("hasAccount")}

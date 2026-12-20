@@ -3,6 +3,7 @@ import { CreateGameForm } from "@/components/bridge/create-game-form";
 import { auth } from "@/lib/auth";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
+import { routes } from "@/lib/routes";
 type Props = {
   params: Promise<{ locale: string }>;
 };
@@ -13,14 +14,14 @@ export default async function NewGamePage({ params }: Props) {
   const t = await getTranslations("bridge");
 
   if (!session?.user?.id) {
-    redirect(`/${locale}/bridge/login`);
+    redirect(routes.account.login(locale));
   }
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-lg flex-col gap-6 px-4 pb-8">
       <header className="space-y-2">
         <BridgeBackLink
-          href={`/${locale}/bridge`}
+          href={routes.chronicles.bridge(locale)}
           label={t("backToDashboard")}
         />
         <h1 className="text-2xl font-bold">{t("createGame")}</h1>

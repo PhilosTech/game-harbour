@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
+import { routes } from "@/lib/routes";
 
 type UsernameCheckState =
   | "idle"
@@ -89,11 +90,11 @@ export function RegisterForm() {
     setIsLoading(false);
 
     if (signInResult?.error) {
-      router.push(`/${locale}/bridge/login`);
+      router.push(routes.account.login(locale));
       return;
     }
 
-    router.push(`/${locale}/bridge`);
+    router.push(routes.chronicles.bridge(locale));
     router.refresh();
   };
 
@@ -168,7 +169,7 @@ export function RegisterForm() {
       </button>
       <p className="text-center text-sm text-muted">
         <Link
-          href={`/${locale}/bridge/login`}
+          href={routes.account.login(locale)}
           className="underline hover:text-foreground"
         >
           {t("hasAccount")}

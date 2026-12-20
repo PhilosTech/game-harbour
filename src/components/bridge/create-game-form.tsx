@@ -4,6 +4,7 @@ import { GameVisibility } from "@prisma/client";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
+import { routes } from "@/lib/routes";
 
 export function CreateGameForm() {
   const t = useTranslations("bridge");
@@ -76,7 +77,7 @@ export function CreateGameForm() {
     }
 
     const game = (await response.json()) as { id: string };
-    router.push(`/${locale}/bridge/games/${game.id}/edit`);
+    router.push(routes.chronicles.editGame(locale, game.id));
     router.refresh();
     setIsLoading(false);
   };

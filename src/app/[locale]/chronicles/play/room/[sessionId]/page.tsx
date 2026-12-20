@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { StoredPlayerSession } from "@/lib/player-session-storage";
+import { routes } from "@/lib/routes";
 
 export default function PlayRoomPage() {
   const params = useParams<{ locale: string; sessionId: string }>();
@@ -35,7 +36,7 @@ export default function PlayRoomPage() {
         <PlayJoinForm />
         <button
           type="button"
-          onClick={() => router.push(`/${params.locale}`)}
+          onClick={() => router.push(routes.home(params.locale))}
           className="text-sm text-muted underline"
         >
           {t("backToHome")}

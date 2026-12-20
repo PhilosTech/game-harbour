@@ -12,6 +12,7 @@ import { useRoomSocket } from "@/hooks/use-room-socket";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { routes } from "@/lib/routes";
 
 type SessionRoomProps = {
   sessionId: string;
@@ -90,7 +91,7 @@ export function SessionRoom({
         <p className="text-lg font-semibold">{tp("sessionEndedTitle")}</p>
         <button
           type="button"
-          onClick={() => router.push(`/${locale}`)}
+          onClick={() => router.push(routes.home(locale))}
           className="min-h-11 w-full max-w-xs rounded-xl bg-accent px-5 text-sm font-semibold text-background"
         >
           {tp("backToHome")}
