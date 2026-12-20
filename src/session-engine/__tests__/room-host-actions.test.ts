@@ -153,6 +153,32 @@ describe("outcomes and manual changes", () => {
     expect(planHostAction({ type: "event_undone", eventId: "e2" }, afterUndo, context()).ok).toBe(false);
   });
 
+  it("shows the transition with the outcome only when auto-show is on and there is text", () => {
+    const withText = {
+      ...active,
+      game: {
+        ...active.game,
+        scenes: active.game.scenes.map((scene) => ({
+          ...scene,
+          outcomes: scene.outcomes.map((item) => ({ ...item, textRu: "Дверь открыта" })),
+        })),
+      },
+    };
+    const apply = { type: "outcome_applied" as const, sceneKey: "terminal", outcomeId: "out-success" };
+    expect(eventsOf(planHostAction(apply, withText, context()))).toHaveLength(1);
+    expect(eventsOf(planHostAction(apply, { ...active, autoShowTransition: true }, context()))).toHaveLength(1);
+
+    const [, narration] = eventsOf(planHostAction(apply, { ...withText, autoShowTransition: true }, context()));
+    expect(narration).toEqual({
+      type: "narration_visibility",
+      narrationId: "transition:terminal:out-success",
+      kind: "transition",
+      textRu: "Дверь открыта",
+      textEn: "",
+      visible: true,
+    });
+  });
+
   it("validates manual variable values against the definition", () => {
     expect(planHostAction({ type: "variable_adjusted", key: "heat", value: 4 }, active, context()).ok).toBe(true);
     expect(planHostAction({ type: "variable_adjusted", key: "heat", value: 9 }, active, context()).ok).toBe(false);

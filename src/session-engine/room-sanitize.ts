@@ -41,6 +41,7 @@ export function sanitizeStateForPlayers(state: RoomState): RoomState {
     narrations: state.narrations.filter((narration) => narration.visible),
     declaredEndingKey: null,
     autoShowTransition: false,
+    skippedGroups: [],
     hostNotes: {},
     forecast: null,
   };

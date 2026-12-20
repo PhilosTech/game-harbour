@@ -81,6 +81,9 @@ export function applyRoomEvent(
       const afterComplete = resetSceneCheckState(completeActiveScene(state));
       return {
         ...afterComplete,
+        narrations: afterComplete.narrations.map((narration) =>
+          narration.kind === "transition" ? { ...narration, visible: false } : narration,
+        ),
         journal: [
           ...afterComplete.journal,
           {

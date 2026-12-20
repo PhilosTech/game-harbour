@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { applyEffects } from "@/ecosystems/living-chronicles/game-state";
-import { buildApplyOutcomeActions } from "@/ecosystems/living-chronicles/lib/console/console-actions";
+import { buildApplyOutcomeAction } from "@/ecosystems/living-chronicles/lib/console/console-actions";
 import {
   findGroupRollEventId,
   findSuggestedOutcome,
@@ -51,11 +51,10 @@ export function OutcomeGroupBlock({ group }: { group: OutcomeGroup }) {
                 disabled={isBusy}
                 onApply={() =>
                   void run(
-                    ...buildApplyOutcomeActions(
+                    buildApplyOutcomeAction(
                       scene.scene.sceneKey,
                       outcome,
                       findGroupRollEventId(scene, group.group),
-                      room.autoShowTransition,
                     ),
                   )
                 }

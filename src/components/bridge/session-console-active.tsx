@@ -17,7 +17,7 @@ import type { RoomState } from "@/session-engine/room-events";
 import type { HostAction } from "@/session-engine/room-host-action-schema";
 import type { SessionSceneData } from "@/types/session-scene";
 import { useLocale } from "next-intl";
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 
 type SessionConsoleActiveProps = {
   room: RoomState;
@@ -46,12 +46,7 @@ export function SessionConsoleActive({
   const locale = useLocale();
   const scene = useMemo(() => buildConsoleScene(room, scenes), [room, scenes]);
   const sceneKey = scene?.scene.sceneKey ?? null;
-  // Skips are a local host choice for the current scene only.
-  const [skipped, setSkipped] = useState<{ sceneKey: string | null; groups: Set<string> }>({
-    sceneKey: null,
-    groups: new Set(),
-  });
-  const skippedGroups = skipped.sceneKey === sceneKey ? skipped.groups : new Set<string>();
+  const skippedGroups = useMemo(() => new Set(room.skippedGroups), [room.skippedGroups]);
 
   const value: HostConsoleValue = {
     room,
@@ -62,10 +57,8 @@ export function SessionConsoleActive({
     isBusy,
     skippedGroups,
     toggleSkippedGroup: (group) => {
-      const next = new Set(skippedGroups);
-      if (next.has(group)) next.delete(group);
-      else next.add(group);
-      setSkipped({ sceneKey, groups: next });
+      if (!sceneKey) return;
+      void run({ type: "group_skipped", sceneKey, group, skipped: !skippedGroups.has(group) });
     },
   };
 
@@ -84,6 +77,7 @@ export function SessionConsoleActive({
               scenes={scenes}
               phase={room.phase}
               activeScene={room.activeScene}
+              heroSlots={room.lobby.heroSlots}
               onHostAction={onHostAction}
             />
           </div>

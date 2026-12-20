@@ -3,7 +3,7 @@ import type { CheckRoll } from "@/ecosystems/living-chronicles/game-state";
 import { createInitialRoomState, type JournalEntry, type RoomState } from "@/session-engine/room-events";
 import type { RoomOutcomeDefinition } from "@/session-engine/room-game";
 import type { SessionSceneData } from "@/types/session-scene";
-import { buildApplyOutcomeActions, buildHideAllButBackground } from "../console-actions";
+import { buildApplyOutcomeAction, buildHideAllButBackground } from "../console-actions";
 import { formatMissing, traitLabelFor } from "../console-labels";
 import { buildConsoleScene, computeNowSteps, findGroupRollEventId, findSuggestedOutcome } from "../console-scene";
 
@@ -130,17 +130,14 @@ describe("findSuggestedOutcome", () => {
   });
 });
 
-describe("buildApplyOutcomeActions", () => {
-  const withText = outcome("win", "roll", { textRu: "Дверь открыта" });
-
-  it("adds the transition narration only when auto-show is on and there is text", () => {
-    expect(buildApplyOutcomeActions("scene_1", withText, "e2", false)).toEqual([
-      { type: "outcome_applied", sceneKey: "scene_1", outcomeId: "win", checkEventId: "e2" },
-    ]);
-    const actions = buildApplyOutcomeActions("scene_1", withText, undefined, true);
-    expect(actions[0]).toEqual({ type: "outcome_applied", sceneKey: "scene_1", outcomeId: "win" });
-    expect(actions[1]).toMatchObject({ type: "narration_visibility", kind: "transition", visible: true });
-    expect(buildApplyOutcomeActions("scene_1", outcome("x", "roll"), undefined, true)).toHaveLength(1);
+describe("buildApplyOutcomeAction", () => {
+  it("passes the roll that led to the outcome", () => {
+    expect(buildApplyOutcomeAction("scene_1", outcome("win", "roll"), "e2")).toEqual({
+      type: "outcome_applied",
+      sceneKey: "scene_1",
+      outcomeId: "win",
+      checkEventId: "e2",
+    });
   });
 });
 

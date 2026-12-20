@@ -5,6 +5,7 @@ export type SessionSceneTaskData = {
   order: number;
   textRu: string;
   textEn: string;
+  heroSlotId: string | null;
 };
 
 export type SessionSceneIllustrationData = {

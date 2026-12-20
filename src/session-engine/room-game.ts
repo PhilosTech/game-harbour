@@ -75,3 +75,8 @@ export function findSceneGameData(
 ): RoomSceneGameData | null {
   return game.scenes.find((scene) => scene.sceneKey === sceneKey) ?? null;
 }
+
+/** Stable narration id, so the same text is shown or hidden again instead of duplicated. */
+export function transitionNarrationId(sceneKey: string, outcomeId: string): string {
+  return ["transition", sceneKey, outcomeId].join(":");
+}

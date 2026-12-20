@@ -304,6 +304,7 @@ export async function getSessionScenesForHost(
           order: true,
           textRu: true,
           textEn: true,
+          heroSlotId: true,
         },
       },
       illustrations: {

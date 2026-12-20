@@ -7,7 +7,7 @@ import {
   type PlanResult,
 } from "./room-checks";
 import type { RoomEventPayload, RoomState } from "./room-events";
-import { findSceneGameData } from "./room-game";
+import { findSceneGameData, transitionNarrationId } from "./room-game";
 import type { HostAction } from "./room-host-action-schema";
 
 /** Actions with their own DB side effects, handled by the realtime server directly. */
@@ -73,7 +73,7 @@ function planOutcomeApplied(
     return planError("Check not found");
   }
 
-  return planned({
+  const applied: RoomEventPayload = {
     type: "outcome_applied",
     sceneKey: action.sceneKey,
     outcomeId: outcome.id,
@@ -82,6 +82,17 @@ function planOutcomeApplied(
     labelEn: outcome.labelEn,
     effects: outcome.effects,
     ...(action.checkEventId ? { checkEventId: action.checkEventId } : {}),
+  };
+  const hasTransition = Boolean(outcome.textRu?.trim() || outcome.textEn?.trim());
+  if (!state.autoShowTransition || !hasTransition) return planned(applied);
+
+  return planned(applied, {
+    type: "narration_visibility",
+    narrationId: transitionNarrationId(action.sceneKey, outcome.id),
+    kind: "transition",
+    textRu: outcome.textRu ?? "",
+    textEn: outcome.textEn ?? "",
+    visible: true,
   });
 }
 
@@ -161,5 +172,9 @@ export function planHostAction(
         : planError("Ending not found");
     case "narration_visibility":
       return planned(action);
+    case "group_skipped":
+      return state.activeScene?.sceneKey === action.sceneKey
+        ? planned(action)
+        : planError("Scene is not active");
   }
 }

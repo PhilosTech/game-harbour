@@ -109,6 +109,12 @@ export const hostActionSchema = z.discriminatedUnion("type", [
     autoShowTransition: z.boolean(),
   }),
   z.object({ type: z.literal("host_notes_updated"), notes: hostNotesSchema }),
+  z.object({
+    type: z.literal("group_skipped"),
+    sceneKey: id,
+    group: z.string().trim().min(1).max(64),
+    skipped: z.boolean(),
+  }),
 ]);
 
 export type HostAction = z.infer<typeof hostActionSchema>;
