@@ -35,7 +35,6 @@ export function SessionRoom({
     roomState,
     isConnected,
     error,
-    submitRoll,
     submitDiceRoll,
     submitLobbyAction,
   } = useRoomSocket({
@@ -76,11 +75,6 @@ export function SessionRoom({
     }
   }, [roomState?.phase, sessionId, roomCode]);
 
-  const pendingRoll =
-    roomState?.pendingRoll?.playerId === playerId
-      ? roomState.pendingRoll
-      : null;
-
   if (roomState?.phase === "ENDED") {
     return (
       <div className="flex flex-col items-center gap-6 pb-[max(2rem,env(safe-area-inset-bottom))] pt-8 text-center">
@@ -112,7 +106,7 @@ export function SessionRoom({
           characterButtonShortLabel={tp("myCharacterCardShort")}
           onOpenCharacter={() => setIsCardOpen(true)}
           bottomActions={
-            canRollDice && !pendingRoll ? (
+            canRollDice ? (
               <DiceRollButton
                 variant="dock"
                 disabled={!isConnected}
@@ -130,31 +124,6 @@ export function SessionRoom({
             role="alert"
           >
             {error}
-          </p>
-        ) : null}
-
-        {pendingRoll ? (
-          <div className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-55 rounded-2xl border border-accent bg-card/95 p-5 shadow-xl backdrop-blur-sm">
-            <p className="mb-3 text-sm">{pendingRoll.label}</p>
-            <button
-              type="button"
-              onClick={() => submitRoll()}
-              className="min-h-11 w-full rounded-xl bg-accent text-sm font-semibold text-background"
-            >
-              {t("rollD20")}
-            </button>
-          </div>
-        ) : null}
-
-        {roomState?.lastRollResult?.playerId === playerId ? (
-          <p className="fixed inset-x-4 bottom-[max(5.5rem,env(safe-area-inset-bottom))] z-55 text-center text-sm text-white drop-shadow">
-            {t("rollResult", {
-              total: roomState.lastRollResult.total,
-              dc: roomState.lastRollResult.dc,
-              success: roomState.lastRollResult.success
-                ? t("success")
-                : t("fail"),
-            })}
           </p>
         ) : null}
 

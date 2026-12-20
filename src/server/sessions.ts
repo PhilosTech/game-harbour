@@ -4,6 +4,10 @@ import { assertGameHasScenes, assertHostCanRunGame } from "@/server/games";
 import { generateRoomCode } from "@/session-engine/room-code";
 import { buildRoomState } from "@/session-engine/room-state";
 import {
+  sessionGameDataInclude,
+  toRoomGameData,
+} from "@/server/session-game-data";
+import {
   formatDisplayName,
   isValidDisplayName,
   normalizeDisplayNameKey,
@@ -353,12 +357,7 @@ export async function getRoomState(
   const session = await db.liveSession.findUnique({
     where: { id: sessionId },
     include: {
-      game: {
-        include: {
-          heroSlots: { orderBy: { order: "asc" } },
-          traits: { orderBy: { order: "asc" } },
-        },
-      },
+      game: { include: sessionGameDataInclude },
       players: {
         orderBy: { joinedAt: "asc" },
         include: { heroSlot: true },
@@ -403,6 +402,7 @@ export async function getRoomState(
     events,
     session.game.titleRu,
     session.game.titleEn,
+    toRoomGameData(session.game),
   );
 
   return { ...state, lobby };
@@ -439,7 +439,7 @@ export async function startLiveSession(sessionId: string, hostId: string) {
           character.rolledTraits && character.rolledTraits.length > 0
             ? character.rolledTraits
             : traitIds.length > 0
-              ? generateTraitRoll(traitIds, game?.traitPointsPerStat ?? 30)
+              ? generateTraitRoll(traitIds, game?.traitPointsPerStat ?? 3)
               : [];
 
         await tx.sessionPlayer.update({

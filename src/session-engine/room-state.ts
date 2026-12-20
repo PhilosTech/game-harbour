@@ -5,6 +5,12 @@ import type {
   SessionPhase,
 } from "./room-events";
 import { createInitialRoomState } from "./room-events";
+import { createEmptyRoomGameData, type RoomGameData } from "./room-game";
+import {
+  applyGameStateEvent,
+  finalizeGameState,
+  resetSceneCheckState,
+} from "./room-game-state";
 
 function completeActiveScene(state: RoomState): RoomState {
   if (!state.activeScene) {
@@ -32,6 +38,7 @@ export function buildRoomState(
   events: PersistedRoomEvent[],
   gameTitleRu = "",
   gameTitleEn = "",
+  game: RoomGameData = createEmptyRoomGameData(),
 ): RoomState {
   let state = createInitialRoomState(
     sessionId,
@@ -41,12 +48,13 @@ export function buildRoomState(
   );
   state.phase = phase;
   state.players = players;
+  state.game = game;
 
   for (const event of events) {
     state = applyRoomEvent(state, event);
   }
 
-  return state;
+  return finalizeGameState(state, events);
 }
 
 export function applyRoomEvent(
@@ -70,9 +78,19 @@ export function applyRoomEvent(
     case "session_started":
       return { ...state, phase: "ACTIVE" };
     case "scene_started": {
-      const afterComplete = completeActiveScene(state);
+      const afterComplete = resetSceneCheckState(completeActiveScene(state));
       return {
         ...afterComplete,
+        journal: [
+          ...afterComplete.journal,
+          {
+            eventId: event.id,
+            createdAt: event.createdAt,
+            kind: "scene_started",
+            sceneKey: event.sceneKey,
+            sceneOrder: event.sceneOrder,
+          },
+        ],
         activeScene: {
           sceneKey: event.sceneKey,
           sceneOrder: event.sceneOrder,
@@ -162,10 +180,6 @@ export function applyRoomEvent(
         },
       };
     }
-    case "roll_requested":
-      return { ...state, pendingRoll: event.request, lastRollResult: null };
-    case "roll_result":
-      return { ...state, pendingRoll: null, lastRollResult: event.result };
     case "dice_roll":
       return {
         ...state,
@@ -184,6 +198,6 @@ export function applyRoomEvent(
     case "session_ended":
       return { ...state, phase: "ENDED", activeDiceRoll: null };
     default:
-      return state;
+      return applyGameStateEvent(state, event) ?? state;
   }
 }

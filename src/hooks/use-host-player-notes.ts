@@ -1,18 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { HostNotesState } from "@/ecosystems/living-chronicles/game-state";
 
 export const PLAYER_NOTES_DATA_ROW_COUNT = 2;
 
 export type PlayerNotesGrid = string[][];
 
-export type HostPlayerNotesState = Record<string, PlayerNotesGrid>;
+export type HostPlayerNotesState = HostNotesState;
 
-const STORAGE_PREFIX = "game-harbour:host-player-notes";
-
-function storageKey(sessionId: string) {
-  return `${STORAGE_PREFIX}:${sessionId}`;
-}
+const EMPTY_NOTES: HostPlayerNotesState = {};
 
 export function createEmptyPlayerNotesGrid(
   sceneCount: number,
@@ -35,53 +32,59 @@ export function normalizePlayerNotesGrid(
   });
 }
 
-function readStoredNotes(sessionId: string): HostPlayerNotesState {
-  if (typeof window === "undefined") {
-    return {};
-  }
+/** One host_notes_updated snapshot per pause in typing. */
+const NOTES_SAVE_DELAY_MS = 800;
 
-  try {
-    const raw = window.sessionStorage.getItem(storageKey(sessionId));
-    if (!raw) {
-      return {};
-    }
-    const parsed = JSON.parse(raw) as HostPlayerNotesState;
-    return parsed && typeof parsed === "object" ? parsed : {};
-  } catch {
-    return {};
-  }
-}
+type UseHostPlayerNotesOptions = {
+  /** Last snapshot from room state (host_notes_updated events). */
+  savedNotes: HostPlayerNotesState | undefined;
+  playerIds: string[];
+  sceneCount: number;
+  saveNotes: (notes: HostPlayerNotesState) => Promise<{ ok: boolean }>;
+};
 
-function writeStoredNotes(sessionId: string, state: HostPlayerNotesState) {
-  if (typeof window === "undefined") {
-    return;
-  }
+export function useHostPlayerNotes({
+  savedNotes,
+  playerIds,
+  sceneCount,
+  saveNotes,
+}: UseHostPlayerNotesOptions) {
+  // null = no unsaved edits, show the server snapshot.
+  const [draft, setDraft] = useState<HostPlayerNotesState | null>(null);
+  const notesByPlayer = draft ?? savedNotes ?? EMPTY_NOTES;
 
-  try {
-    window.sessionStorage.setItem(storageKey(sessionId), JSON.stringify(state));
-  } catch {
-    // Ignore quota errors for host scratch notes.
-  }
-}
-
-function removeStoredNotes(sessionId: string) {
-  if (typeof window === "undefined") {
-    return;
-  }
-
-  window.sessionStorage.removeItem(storageKey(sessionId));
-}
-
-export function useHostPlayerNotes(
-  sessionId: string,
-  playerIds: string[],
-  sceneCount: number,
-) {
-  const [notesByPlayer, setNotesByPlayer] = useState<HostPlayerNotesState>({});
+  const saveRef = useRef(saveNotes);
+  saveRef.current = saveNotes;
+  const pendingRef = useRef<HostPlayerNotesState | null>(null);
 
   useEffect(() => {
-    setNotesByPlayer(readStoredNotes(sessionId));
-  }, [sessionId]);
+    if (!draft) {
+      return;
+    }
+    pendingRef.current = draft;
+
+    const timer = window.setTimeout(() => {
+      pendingRef.current = null;
+      void saveRef.current(draft).then((ack) => {
+        // On failure the draft stays on screen and is re-sent with the next edit.
+        if (ack.ok) {
+          setDraft((current) => (current === draft ? null : current));
+        }
+      });
+    }, NOTES_SAVE_DELAY_MS);
+
+    return () => window.clearTimeout(timer);
+  }, [draft]);
+
+  // Flush edits typed right before the console unmounts.
+  useEffect(
+    () => () => {
+      if (pendingRef.current) {
+        void saveRef.current(pendingRef.current);
+      }
+    },
+    [],
+  );
 
   const normalizedNotes = useMemo(() => {
     const next: HostPlayerNotesState = {};
@@ -96,17 +99,11 @@ export function useHostPlayerNotes(
     return next;
   }, [notesByPlayer, playerIds, sceneCount]);
 
-  useEffect(() => {
-    if (Object.keys(normalizedNotes).length === 0) {
-      return;
-    }
-    writeStoredNotes(sessionId, normalizedNotes);
-  }, [normalizedNotes, sessionId]);
-
   const setCell = useCallback(
     (playerId: string, rowIndex: number, sceneIndex: number, value: string) => {
-      setNotesByPlayer((current) => {
-        const grid = normalizePlayerNotesGrid(current[playerId], sceneCount);
+      setDraft((current) => {
+        const base = current ?? savedNotes ?? EMPTY_NOTES;
+        const grid = normalizePlayerNotesGrid(base[playerId], sceneCount);
         const nextGrid = grid.map((row, rowIdx) =>
           rowIdx === rowIndex
             ? row.map((cell, colIdx) => (colIdx === sceneIndex ? value : cell))
@@ -114,22 +111,16 @@ export function useHostPlayerNotes(
         );
 
         return {
-          ...current,
+          ...base,
           [playerId]: nextGrid,
         };
       });
     },
-    [sceneCount],
+    [sceneCount, savedNotes],
   );
-
-  const clearNotes = useCallback(() => {
-    setNotesByPlayer({});
-    removeStoredNotes(sessionId);
-  }, [sessionId]);
 
   return {
     notesByPlayer: normalizedNotes,
     setCell,
-    clearNotes,
   };
 }

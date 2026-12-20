@@ -1,10 +1,9 @@
 import { config } from "dotenv";
+import { randomUUID } from "crypto";
 import { createServer } from "http";
 import { Server, type Socket } from "socket.io";
 import { db } from "../src/lib/db";
 import {
-  rollD20,
-  resolveRoll,
   performDiceRoll,
   isStandardDieSides,
 } from "../src/session-engine/dice";
@@ -13,6 +12,13 @@ import {
   type DiceRollPayload,
   type RoomEventPayload,
 } from "../src/session-engine/room-events";
+import { planPlayerCheckRoll } from "../src/session-engine/room-checks";
+import {
+  planHostAction,
+  type HostActionContext,
+} from "../src/session-engine/room-host-actions";
+import { parseHostAction } from "../src/session-engine/room-host-action-schema";
+import { sanitizeStateForPlayers } from "../src/session-engine/room-sanitize";
 import {
   appendSessionEvent,
   claimHeroSlot,
@@ -49,12 +55,13 @@ type JoinPayload = {
 type HostActionPayload = {
   sessionId: string;
   hostId: string;
-  event: RoomEventPayload;
+  event: unknown;
 };
 
-type PlayerRollPayload = {
+type PlayerCheckRollPayload = {
   sessionId: string;
   playerId: string;
+  requestId: string;
 };
 
 type PlayerDiceRollPayload = {
@@ -79,24 +86,10 @@ function hostChannel(sessionId: string) {
   return `session:${sessionId}:host`;
 }
 
-type HostDiceRollRequest = {
-  type: "dice_roll_request";
-  sides: number;
-  count?: number;
+const actionContext: HostActionContext = {
+  newId: () => randomUUID(),
+  rng: Math.random,
 };
-
-function sanitizeStateForPlayers(
-  state: Awaited<ReturnType<typeof getRoomState>>,
-) {
-  if (!state) {
-    return state;
-  }
-
-  return {
-    ...state,
-    hostPrivateNotes: [],
-  };
-}
 
 function buildDiceRollPayload(
   rollerId: string,
@@ -131,6 +124,16 @@ async function broadcastEvent(
   }
 
   io.to(roomChannel(sessionId)).emit("room:event", envelope);
+}
+
+async function persistAndBroadcast(
+  sessionId: string,
+  events: RoomEventPayload[],
+) {
+  for (const event of events) {
+    const record = await appendSessionEvent(sessionId, event);
+    await broadcastEvent(sessionId, event, record.id);
+  }
 }
 
 async function emitRoomState(sessionId: string) {
@@ -180,7 +183,9 @@ io.on("connection", (socket: Socket) => {
 
         const state = await getRoomState(session.id);
         const clientState =
-          payload.role === "host" ? state : sanitizeStateForPlayers(state);
+          payload.role === "host" || !state
+            ? state
+            : sanitizeStateForPlayers(state);
 
         ack?.({ ok: true, state: clientState });
         socket.emit("room:state", clientState);
@@ -196,7 +201,14 @@ io.on("connection", (socket: Socket) => {
       try {
         await getLiveSessionForHost(payload.sessionId, payload.hostId);
 
-        if (payload.event.type === "session_started") {
+        const parsed = parseHostAction(payload.event);
+        if (!parsed.ok) {
+          ack?.({ ok: false, error: parsed.error });
+          return;
+        }
+        const action = parsed.action;
+
+        if (action.type === "session_started") {
           const record = await startLiveSession(
             payload.sessionId,
             payload.hostId,
@@ -206,22 +218,16 @@ io.on("connection", (socket: Socket) => {
             { type: "session_started" },
             record.id,
           );
-        } else if (payload.event.type === "session_ended") {
+        } else if (action.type === "session_ended") {
           await endLiveSession(payload.sessionId, payload.hostId);
           await broadcastEvent(
             payload.sessionId,
             { type: "session_ended" },
             `end-${payload.sessionId}`,
           );
-        } else if (payload.event.type === "dice_roll_dismissed") {
-          const record = await appendSessionEvent(
-            payload.sessionId,
-            payload.event,
-          );
-          await broadcastEvent(payload.sessionId, payload.event, record.id);
-        } else if (payload.event.type === "dice_roll_request") {
-          const sides = payload.event.sides;
-          const count = payload.event.count ?? 1;
+        } else if (action.type === "dice_roll_request") {
+          const sides = action.sides;
+          const count = action.count ?? 1;
 
           if (!isStandardDieSides(sides)) {
             ack?.({ ok: false, error: "Invalid die" });
@@ -244,14 +250,20 @@ io.on("connection", (socket: Socket) => {
               count,
             ),
           };
-          const record = await appendSessionEvent(payload.sessionId, rollEvent);
-          await broadcastEvent(payload.sessionId, rollEvent, record.id);
+          await persistAndBroadcast(payload.sessionId, [rollEvent]);
         } else {
-          const record = await appendSessionEvent(
-            payload.sessionId,
-            payload.event,
-          );
-          await broadcastEvent(payload.sessionId, payload.event, record.id);
+          const state = await getRoomState(payload.sessionId);
+          if (!state) {
+            ack?.({ ok: false, error: "Session not found" });
+            return;
+          }
+
+          const plan = planHostAction(action, state, actionContext);
+          if (!plan.ok) {
+            ack?.({ ok: false, error: plan.error });
+            return;
+          }
+          await persistAndBroadcast(payload.sessionId, plan.events);
         }
 
         await emitRoomState(payload.sessionId);
@@ -352,8 +364,7 @@ io.on("connection", (socket: Socket) => {
           ),
         };
 
-        const record = await appendSessionEvent(payload.sessionId, rollEvent);
-        await broadcastEvent(payload.sessionId, rollEvent, record.id);
+        await persistAndBroadcast(payload.sessionId, [rollEvent]);
         await emitRoomState(payload.sessionId);
         ack?.({ ok: true });
       } catch {
@@ -363,37 +374,39 @@ io.on("connection", (socket: Socket) => {
   );
 
   socket.on(
-    "player:roll",
-    async (payload: PlayerRollPayload, ack?: (result: unknown) => void) => {
+    "player:check_roll",
+    async (
+      payload: PlayerCheckRollPayload,
+      ack?: (result: unknown) => void,
+    ) => {
       try {
-        const state = await getRoomState(payload.sessionId);
         if (
-          !state?.pendingRoll ||
-          state.pendingRoll.playerId !== payload.playerId
+          !(await verifyPlayerInSession(payload.sessionId, payload.playerId))
         ) {
-          ack?.({ ok: false, error: "No roll requested" });
+          ack?.({ ok: false, error: "Invalid player" });
           return;
         }
 
-        const natural = rollD20();
-        const result = resolveRoll(
-          natural,
-          state.pendingRoll.modifier,
-          state.pendingRoll.dc,
+        const state = await getRoomState(payload.sessionId);
+        if (!state) {
+          ack?.({ ok: false, error: "Session not found" });
+          return;
+        }
+
+        const plan = planPlayerCheckRoll(
+          state,
+          payload.playerId,
+          String(payload.requestId ?? ""),
+          actionContext.rng,
         );
+        if (!plan.ok) {
+          ack?.({ ok: false, error: plan.error });
+          return;
+        }
 
-        const event: RoomEventPayload = {
-          type: "roll_result",
-          result: {
-            playerId: payload.playerId,
-            ...result,
-          },
-        };
-
-        const record = await appendSessionEvent(payload.sessionId, event);
-        await broadcastEvent(payload.sessionId, event, record.id);
+        await persistAndBroadcast(payload.sessionId, plan.events);
         await emitRoomState(payload.sessionId);
-        ack?.({ ok: true, result });
+        ack?.({ ok: true });
       } catch {
         ack?.({ ok: false, error: "Roll failed" });
       }

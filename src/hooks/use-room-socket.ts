@@ -6,7 +6,8 @@ import {
   type ActionAck,
   type JoinAck,
 } from "@/lib/realtime-client";
-import type { RoomEventPayload, RoomState } from "@/session-engine/room-events";
+import type { RoomState } from "@/session-engine/room-events";
+import type { HostAction } from "@/session-engine/room-host-action-schema";
 
 type HostJoin = {
   role: "host";
@@ -100,7 +101,7 @@ export function useRoomSocket(options: UseRoomSocketOptions | null) {
   }, [sessionId, role, hostId, playerId]);
 
   const emitHostAction = useCallback(
-    (event: RoomEventPayload) =>
+    (event: HostAction) =>
       new Promise<ActionAck>((resolve) => {
         if (!options || options.role !== "host") {
           resolve({ ok: false, error: "Not a host" });
@@ -121,23 +122,27 @@ export function useRoomSocket(options: UseRoomSocketOptions | null) {
     [options],
   );
 
-  const submitRoll = useCallback(() => {
-    if (!options || options.role !== "player") {
-      return Promise.resolve({ ok: false, error: "Not a player" });
-    }
+  const submitCheckRoll = useCallback(
+    (requestId: string) => {
+      if (!options || options.role !== "player") {
+        return Promise.resolve({ ok: false, error: "Not a player" });
+      }
 
-    const socket = getRealtimeSocket();
-    return new Promise<ActionAck>((resolve) => {
-      socket.emit(
-        "player:roll",
-        {
-          sessionId: options.sessionId,
-          playerId: options.playerId,
-        },
-        (ack: ActionAck) => resolve(ack),
-      );
-    });
-  }, [options]);
+      const socket = getRealtimeSocket();
+      return new Promise<ActionAck>((resolve) => {
+        socket.emit(
+          "player:check_roll",
+          {
+            sessionId: options.sessionId,
+            playerId: options.playerId,
+            requestId,
+          },
+          (ack: ActionAck) => resolve(ack),
+        );
+      });
+    },
+    [options],
+  );
 
   const submitLobbyAction = useCallback(
     (
@@ -204,7 +209,7 @@ export function useRoomSocket(options: UseRoomSocketOptions | null) {
     isConnected,
     error,
     emitHostAction,
-    submitRoll,
+    submitCheckRoll,
     submitDiceRoll,
     dismissDiceRoll,
     submitLobbyAction,

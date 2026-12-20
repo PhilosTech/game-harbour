@@ -2,7 +2,7 @@
 
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
 import type { ActiveSceneState } from "@/types/scene-play-state";
-import type { RoomEventPayload } from "@/session-engine/room-events";
+import type { HostAction } from "@/session-engine/room-host-action-schema";
 import type {
   SessionSceneData,
   SessionSceneIllustrationData,
@@ -16,7 +16,7 @@ type SessionScenePanelProps = {
   scenes: SessionSceneData[];
   phase: "LOBBY" | "ACTIVE" | "ENDED";
   activeScene: ActiveSceneState | null;
-  onHostAction: (event: RoomEventPayload) => Promise<unknown>;
+  onHostAction: (event: HostAction) => Promise<unknown>;
 };
 
 export function SessionScenePanel({
@@ -37,7 +37,7 @@ export function SessionScenePanel({
     );
   }
 
-  const runAction = async (event: RoomEventPayload) => {
+  const runAction = async (event: HostAction) => {
     setIsBusy(true);
     try {
       await onHostAction(event);
