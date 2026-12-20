@@ -399,5 +399,18 @@
     "sceneUnavailable": "3D dice unavailable",
     "dismissRoll": "Dismiss",
     "waitingHostDismiss": "Waiting for the host to dismiss the result"
+  },
+  "playerStage": {
+    "illustrations": "Illustrations",
+    "carousel": "carousel",
+    "slide": "slide",
+    "slideLabel": "{current} of {total}",
+    "previousIllustration": "Previous illustration",
+    "nextIllustration": "Next illustration",
+    "tasksTitle": "Tasks",
+    "tasksCount": "Tasks: {count}",
+    "expandTasks": "Show",
+    "collapseTasks": "Hide",
+    "yourTask": "Your role"
   }
 }
