@@ -6,7 +6,7 @@
     "dev": "concurrently -n next,ws,prisma -c blue,magenta,yellow \"next dev\" \"npm run dev:realtime\" \"prisma generate --watch\"",
     "dev:next": "next dev",
     "dev:realtime": "tsx watch realtime/server.ts",
-    "build": "next build",
+    "build": "node scripts/migrate-on-production.mjs && next build",
     "start": "next start",
     "lint": "eslint .",
     "db:generate": "prisma generate",
