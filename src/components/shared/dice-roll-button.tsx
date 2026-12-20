@@ -163,7 +163,7 @@ export function DiceRollButton({
             ))}
           </ul>
         ) : (
-          <p className="pointer-events-none absolute bottom-full left-1/2 mb-1.5 -translate-x-1/2 whitespace-nowrap text-[10px] text-white/70">
+          <p className="pointer-events-none absolute bottom-full right-0 mb-1.5 whitespace-nowrap text-right text-[10px] text-white/70">
             {t("tapForMoreDice")}
           </p>
         )}

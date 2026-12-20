@@ -34,6 +34,17 @@ enum SceneType {
   NOTE
 }
 
+enum VariableKind {
+  COUNTER
+  FLAG
+  CHOICE
+}
+
+enum RollMode {
+  SKILL
+  SCALE
+}
+
 model User {
   id           String   @id @default(cuid())
   username     String   @unique
@@ -96,10 +107,12 @@ model GameTemplate {
   descriptionEn String     @db.Text
   status        GameStatus     @default(DRAFT)
   visibility         GameVisibility @default(PRIVATE)
-  traitPointsPerStat     Int @default(30)
-  defaultStrengthValue   Int @default(35)
-  defaultWeaknessValue   Int @default(8)
+  traitPointsPerStat     Int @default(3)
+  defaultStrengthValue   Int @default(5)
+  defaultWeaknessValue   Int @default(3)
   masterNotes            String?   @db.Text
+  // { level: "STANDARD" | "EXTENDED", endingCount, focusHeroes, variableCount, languages }
+  generationSettings     Json?
   createdAt              DateTime @default(now())
   updatedAt          DateTime       @updatedAt
 
@@ -108,26 +121,33 @@ model GameTemplate {
   traits       GameTrait[]
   scenes       GameScene[]
   liveSessions LiveSession[]
+  variables    GameVariable[]
+  endings      GameEnding[]
 }
 
 model GameHeroSlot {
   id               String   @id @default(cuid())
   gameId           String
   order            Int
+  // latin, unique within game: engineer, doctor
+  key              String
   labelRu          String
   labelEn          String
   strengthTraitRu  String
   strengthTraitEn  String
-  strengthValue    Int      @default(35)
+  strengthValue    Int      @default(5)
   weaknessTraitRu  String
   weaknessTraitEn  String
-  weaknessValue    Int      @default(8)
+  weaknessValue    Int      @default(3)
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 
   game           GameTemplate    @relation(fields: [gameId], references: [id], onDelete: Cascade)
   sessionPlayers SessionPlayer[]
+  tasks          GameSceneTask[]
+  checks         GameSceneCheck[] @relation("CheckHeroSlot")
 
+  @@unique([gameId, key])
   @@index([gameId, order])
 }
 
@@ -135,6 +155,8 @@ model GameTrait {
   id        String   @id @default(cuid())
   gameId    String
   order     Int
+  // latin, unique within game: tech, languages
+  key       String
   labelRu   String
   labelEn   String
   createdAt DateTime @default(now())
@@ -142,6 +164,52 @@ model GameTrait {
 
   game GameTemplate @relation(fields: [gameId], references: [id], onDelete: Cascade)
 
+  @@unique([gameId, key])
+  @@index([gameId, order])
+}
+
+model GameVariable {
+  id               String       @id @default(cuid())
+  gameId           String
+  order            Int
+  // latin, unique within game: heat, evidence, fuel
+  key              String
+  labelRu          String
+  labelEn          String
+  kind             VariableKind
+  minValue         Int? // COUNTER only
+  maxValue         Int? // COUNTER only
+  initialValue     Json // VariableValue: number | boolean | option key
+  options          Json? // CHOICE only: [{ key, labelRu, labelEn }]
+  visibleToPlayers Boolean      @default(false)
+
+  game GameTemplate @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([gameId, key])
+  @@index([gameId, order])
+}
+
+model GameEnding {
+  id         String  @id @default(cuid())
+  gameId     String
+  // priority: first fully satisfied non-fallback ending wins
+  order      Int
+  key        String
+  titleRu    String
+  titleEn    String
+  // Condition[] - all must hold; empty for fallback
+  conditions Json
+  isFallback Boolean @default(false)
+  // host hint mid-game: "the story leans towards..."
+  leaningRu  String? @db.Text
+  leaningEn  String? @db.Text
+  // read aloud at the end
+  epilogueRu String  @db.Text
+  epilogueEn String  @db.Text
+
+  game GameTemplate @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([gameId, key])
   @@index([gameId, order])
 }
 
@@ -163,19 +231,69 @@ model GameScene {
   game           GameTemplate           @relation(fields: [gameId], references: [id], onDelete: Cascade)
   tasks          GameSceneTask[]
   illustrations  GameSceneIllustration[]
+  checks         GameSceneCheck[]
+  outcomes       GameSceneOutcome[]
 
   @@unique([gameId, sceneKey])
   @@index([gameId, order])
 }
 
 model GameSceneTask {
-  id        String   @id @default(cuid())
-  sceneId   String
-  order     Int
-  textRu    String   @db.Text
-  textEn    String   @db.Text
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id         String   @id @default(cuid())
+  sceneId    String
+  order      Int
+  textRu     String   @db.Text
+  textEn     String   @db.Text
+  // null = task for the whole group or anyone
+  heroSlotId String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  scene    GameScene     @relation(fields: [sceneId], references: [id], onDelete: Cascade)
+  heroSlot GameHeroSlot? @relation(fields: [heroSlotId], references: [id], onDelete: SetNull)
+
+  @@index([sceneId, order])
+}
+
+model GameSceneCheck {
+  id         String   @id @default(cuid())
+  sceneId    String
+  order      Int
+  // outcome group resolved by this check, unique within scene
+  group      String   @default("roll")
+  mode       RollMode
+  // SKILL: always 20; SCALE: 6 (standard level) or 10 (extended level)
+  die        Int
+  // SKILL: GameTrait.key or "strength:<heroSlotKey>"; null for SCALE
+  traitKey   String?
+  // SKILL only: 8 | 12 | 15 | 18
+  dc         Int?
+  // null = host chooses roller; set = this hero rolls
+  heroSlotId String?
+
+  scene    GameScene     @relation(fields: [sceneId], references: [id], onDelete: Cascade)
+  heroSlot GameHeroSlot? @relation("CheckHeroSlot", fields: [heroSlotId], references: [id], onDelete: SetNull)
+
+  @@unique([sceneId, group])
+  @@index([sceneId, order])
+}
+
+model GameSceneOutcome {
+  id      String  @id @default(cuid())
+  sceneId String
+  order   Int
+  // button text for the host
+  labelRu String
+  labelEn String
+  // one outcome per group per scene is chosen
+  group   String  @default("roll")
+  // auto-suggest: { result: "success" | "failure" } or { min, max } for SCALE
+  match   Json?
+  // transition text, read aloud
+  textRu  String? @db.Text
+  textEn  String? @db.Text
+  // Effect[]
+  effects Json
 
   scene GameScene @relation(fields: [sceneId], references: [id], onDelete: Cascade)
 

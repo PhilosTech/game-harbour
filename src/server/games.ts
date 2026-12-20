@@ -8,6 +8,7 @@ import {
 import { db } from "@/lib/db";
 import { sceneKeySchema } from "@/lib/scene-key";
 import { createUniqueGameSlug } from "@/lib/slug";
+import { createSetupKeys } from "@/lib/setup-key";
 import { importedSceneSchema } from "@/lib/ai-scene-import";
 
 export class GameError extends Error {
@@ -166,6 +167,7 @@ export async function duplicateGameForHost(
         data: source.heroSlots.map((slot) => ({
           gameId: game.id,
           order: slot.order,
+          key: slot.key,
           labelRu: slot.labelRu,
           labelEn: slot.labelEn,
           strengthTraitRu: slot.strengthTraitRu,
@@ -183,6 +185,7 @@ export async function duplicateGameForHost(
         data: source.traits.map((trait) => ({
           gameId: game.id,
           order: trait.order,
+          key: trait.key,
           labelRu: trait.labelRu,
           labelEn: trait.labelEn,
         })),
@@ -272,10 +275,10 @@ const heroSlotSetupSchema = setupLabelSchema
   .extend({
     strengthTraitRu: z.string().trim().max(80),
     strengthTraitEn: z.string().trim().max(80),
-    strengthValue: z.number().int().min(20).max(50).default(35),
+    strengthValue: z.number().int().min(1).max(10).default(5),
     weaknessTraitRu: z.string().trim().max(80),
     weaknessTraitEn: z.string().trim().max(80),
-    weaknessValue: z.number().int().min(1).max(20).default(8),
+    weaknessValue: z.number().int().min(1).max(5).default(3),
   })
   .superRefine((slot, ctx) => {
     if (!slot.strengthTraitRu && !slot.strengthTraitEn) {
@@ -309,9 +312,9 @@ const heroSlotSetupSchema = setupLabelSchema
 
 export const updateGameSetupSchema = z
   .object({
-    traitPointsPerStat: z.number().int().min(10).max(100).default(30),
-    defaultStrengthValue: z.number().int().min(20).max(50).default(35),
-    defaultWeaknessValue: z.number().int().min(1).max(20).default(8),
+    traitPointsPerStat: z.number().int().min(1).max(3).default(3),
+    defaultStrengthValue: z.number().int().min(1).max(10).default(5),
+    defaultWeaknessValue: z.number().int().min(1).max(5).default(3),
     heroSlots: z.array(heroSlotSetupSchema).max(24),
     traits: z.array(setupLabelSchema).min(3).max(20),
   })
@@ -364,6 +367,8 @@ export async function updateGameSetup(
 ) {
   await assertGameIsEditable(hostId, gameId);
   const data = updateGameSetupSchema.parse(input);
+  const heroSlotKeys = createSetupKeys(data.heroSlots, "role");
+  const traitKeys = createSetupKeys(data.traits, "trait");
 
   return db.$transaction(async (tx) => {
     await tx.gameHeroSlot.deleteMany({ where: { gameId } });
@@ -374,6 +379,7 @@ export async function updateGameSetup(
         data: data.heroSlots.map((slot, index) => ({
           gameId,
           order: index + 1,
+          key: heroSlotKeys[index],
           labelRu: slot.labelRu,
           labelEn: slot.labelEn,
           strengthTraitRu: slot.strengthTraitRu,
@@ -390,6 +396,7 @@ export async function updateGameSetup(
       data: data.traits.map((trait, index) => ({
         gameId,
         order: index + 1,
+        key: traitKeys[index],
         labelRu: trait.labelRu,
         labelEn: trait.labelEn,
       })),

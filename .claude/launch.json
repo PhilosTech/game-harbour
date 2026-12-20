@@ -4,7 +4,19 @@
     {
       "name": "dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev:next"],
+      "runtimeArgs": [
+        "run",
+        "dev:next"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "dev-full",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 3000
     }
   ]
