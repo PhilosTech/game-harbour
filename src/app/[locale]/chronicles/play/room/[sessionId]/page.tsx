@@ -36,10 +36,10 @@ export default function PlayRoomPage() {
         <PlayJoinForm />
         <button
           type="button"
-          onClick={() => router.push(routes.home(params.locale))}
+          onClick={() => router.push(routes.chronicles.landing(params.locale))}
           className="text-sm text-muted underline"
         >
-          {t("backToHome")}
+          {t("backToChronicles")}
         </button>
       </main>
     );

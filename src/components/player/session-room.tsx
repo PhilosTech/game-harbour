@@ -91,10 +91,10 @@ export function SessionRoom({
         <p className="text-lg font-semibold">{tp("sessionEndedTitle")}</p>
         <button
           type="button"
-          onClick={() => router.push(routes.home(locale))}
+          onClick={() => router.push(routes.chronicles.landing(locale))}
           className="min-h-11 w-full max-w-xs rounded-xl bg-accent px-5 text-sm font-semibold text-background"
         >
-          {tp("backToHome")}
+          {tp("backToChronicles")}
         </button>
         <p className="max-w-xs text-sm text-muted">{tp("sessionEndedHint")}</p>
       </div>

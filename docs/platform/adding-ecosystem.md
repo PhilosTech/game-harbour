@@ -4,7 +4,7 @@ Checklist for adding a new game to the portal: the order of steps and the bounda
 
 The example below uses a hypothetical ecosystem with slug `night-market` and route `/[locale]/market`.
 
-> The ecosystem registry (`src/ecosystems/registry.ts`) and route helper (`src/lib/routes.ts`) are part of the portal work and may not exist yet. If they are missing, add them first as small typed modules.
+> The ecosystem registry is `src/ecosystems/registry.ts`; the route helper is `src/lib/routes.ts`.
 
 ---
 

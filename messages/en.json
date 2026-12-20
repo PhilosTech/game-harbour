@@ -4,11 +4,19 @@
     "masterBridge": "Master Bridge",
     "language": "Language",
     "ru": "Русский",
-    "en": "English (UK)"
+    "en": "English (UK)",
+    "breadcrumbs": "Breadcrumbs"
   },
-  "harbour": {
-    "heroTitle": "Join your game",
-    "tagline": "The host starts a session in Master Bridge and shares a room code. Players join with the code - no catalogue, no sign-up.",
+  "portal": {
+    "heroTitle": "Games you play together",
+    "tagline": "Game Harbour hosts games for one room: a host leads, players join from their phones.",
+    "ecosystemsLabel": "Games",
+    "enter": "Open",
+    "comingSoon": "Coming soon"
+  },
+  "chronicles": {
+    "name": "Living Chronicles",
+    "description": "A narrative tabletop game with a live host: players join with a room code.",
     "playerTitle": "I'm a player",
     "playerHint": "Enter the room code from your host and your name",
     "hostTitle": "I'm a host",
@@ -158,7 +166,6 @@
     "aiPlayerCount": "Players at the table",
     "aiPlayerCountHint": "2–8. If no heroes yet, pacing target; slots can be added later.",
     "aiPlayerCountFromHeroes": "{count} (from hero slots)",
-    "noteSceneDraftHint": "NOTE: empty player text is expected. Content lives in hostOnlyNotes only.",
     "aiStoryBrief": "Story focus",
     "aiStoryBriefPlaceholder": "E.g. three acts, rivals are prospectors, open ending, moral choice at the climax",
     "aiHostNotes": "Generation wishes",
@@ -179,9 +186,7 @@
       "INVALID_JSON": "Could not parse JSON. Check the format.",
       "INVALID_FORMAT": "JSON does not match the scene format.",
       "DUPLICATE_SCENE_KEY": "Duplicate sceneKey in the response.",
-      "EMPTY_SCENES": "No scenes in the response.",
-      "NOTE_EMPTY_NOTES": "NOTE scene has empty hostOnlyNotes. Host notes must not be empty.",
-      "NOTE_NOT_LAST": "NOTE scene must be the last item in the scenes array."
+      "EMPTY_SCENES": "No scenes in the response."
     },
     "noScenesYet": "No scenes yet. Add the first one below.",
     "addScene": "Add scene",
@@ -287,7 +292,7 @@
     },
     "sessionEndedTitle": "Game over",
     "sessionEndedHint": "This session has ended. Player data was cleared - you cannot rejoin.",
-    "backToHome": "Back to home",
+    "backToChronicles": "Back to Living Chronicles",
     "errors": {
       "SESSION_NOT_FOUND": "Room not found. Check the code.",
       "SESSION_ENDED": "This game has already ended. You cannot join.",
@@ -394,11 +399,5 @@
     "sceneUnavailable": "3D dice unavailable",
     "dismissRoll": "Dismiss",
     "waitingHostDismiss": "Waiting for the host to dismiss the result"
-  },
-  "games": {
-    "el-dorado": {
-      "title": "In Search of El Dorado",
-      "description": "An Amazon jungle expedition for treasure. Grounded realism, no supernatural."
-    }
   }
 }

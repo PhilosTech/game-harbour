@@ -4,7 +4,8 @@
 | --- | --- |
 | Slug | `living-chronicles` |
 | Status | Active, in development |
-| Code | Currently in the shared `src/` folders; new code goes to `src/ecosystems/living-chronicles/` |
+| Route | `/[locale]/chronicles` (landing), `/[locale]/chronicles/play/...` (players), `/[locale]/chronicles/bridge/...` (Master Bridge) |
+| Code | Landing in `src/ecosystems/living-chronicles/`; the rest still in the shared `src/` folders. New code goes to `src/ecosystems/living-chronicles/` |
 
 Portal-wide topics (stack, setup, deployment, accounts): [platform/architecture.md](../../platform/architecture.md).
 
@@ -24,7 +25,7 @@ Stories are grounded in realism: no magic or supernatural elements.
 ## How a session goes
 
 1. The host picks a game from the library and starts a session. The app shows a room code.
-2. Players open the site on their phones, enter the code and their name.
+2. Players open Living Chronicles on their phones (`/[locale]/chronicles`), enter the code and their name.
 3. In the lobby each player chooses a hero and marks themselves ready.
 4. The host starts the game and moves through scenes: revealing text, tasks and illustrations to the players when the story calls for it, and asking for dice rolls.
 5. Dice are rolled on the server and shown to everyone with a 3D animation.

@@ -9,10 +9,12 @@ const inter = Inter({
 });
 
 const BASE_URL = "https://game-harbour-virid.vercel.app";
+const DESCRIPTION =
+  "Games you play together in one room: a host leads, players join from their phones";
 
 export const metadata: Metadata = {
   title: "Game Harbour",
-  description: "A harbour for narrative games with a professional host",
+  description: DESCRIPTION,
   metadataBase: new URL(BASE_URL),
   manifest: "/manifest.json",
   openGraph: {
@@ -20,13 +22,13 @@ export const metadata: Metadata = {
     url: BASE_URL,
     siteName: "Game Harbour",
     title: "Game Harbour",
-    description: "A harbour for narrative games with a professional host",
+    description: DESCRIPTION,
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Game Harbour" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Game Harbour",
-    description: "A harbour for narrative games with a professional host",
+    description: DESCRIPTION,
     images: ["/og-image.png"],
   },
   icons: {

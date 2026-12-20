@@ -1,7 +1,7 @@
 {
   "name": "Game Harbour",
   "short_name": "Game Harbour",
-  "description": "A harbour for narrative games with a professional host",
+  "description": "Games you play together in one room: a host leads, players join from their phones",
   "start_url": "/ru",
   "display": "standalone",
   "background_color": "#0b1020",
