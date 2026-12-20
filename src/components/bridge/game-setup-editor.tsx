@@ -85,8 +85,8 @@ export function GameSetupEditor({
   initialHeroSlots,
   initialTraits,
   initialTraitPointsPerStat,
-  initialDefaultStrengthValue = 35,
-  initialDefaultWeaknessValue = 8,
+  initialDefaultStrengthValue = 5,
+  initialDefaultWeaknessValue = 3,
 }: GameSetupEditorProps) {
   const t = useTranslations("bridge");
   const locale = useLocale();
@@ -292,8 +292,8 @@ export function GameSetupEditor({
             <span>{t("defaultStrengthValue")}</span>
             <input
               type="number"
-              min={20}
-              max={50}
+              min={1}
+              max={10}
               value={defaultStrengthValue}
               onChange={(event) =>
                 setDefaultStrengthValue(Number(event.target.value))
@@ -306,7 +306,7 @@ export function GameSetupEditor({
             <input
               type="number"
               min={1}
-              max={20}
+              max={5}
               value={defaultWeaknessValue}
               onChange={(event) =>
                 setDefaultWeaknessValue(Number(event.target.value))
@@ -477,8 +477,8 @@ export function GameSetupEditor({
                       />
                       <input
                         type="number"
-                        min={20}
-                        max={50}
+                        min={1}
+                        max={10}
                         value={slot.strengthValue}
                         onChange={(event) =>
                           updateHeroSlot(slot.clientId, {
@@ -559,7 +559,7 @@ export function GameSetupEditor({
                       <input
                         type="number"
                         min={1}
-                        max={20}
+                        max={5}
                         value={slot.weaknessValue}
                         onChange={(event) =>
                           updateHeroSlot(slot.clientId, {
@@ -634,8 +634,8 @@ export function GameSetupEditor({
           <span className="text-xs text-muted">{t("traitPointsPerStat")}</span>
           <input
             type="number"
-            min={10}
-            max={100}
+            min={1}
+            max={3}
             value={traitPointsPerStat}
             onChange={(event) =>
               setTraitPointsPerStat(Number(event.target.value))

@@ -134,7 +134,7 @@ export function createInitialRoomState(
     lobby: {
       heroSlots: [],
       traits: [],
-      traitPointsPerStat: 30,
+      traitPointsPerStat: 3,
     },
     activeScene: null,
     completedSceneKeys: [],
