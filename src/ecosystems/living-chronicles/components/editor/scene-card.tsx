@@ -1,0 +1,77 @@
+"use client";
+
+import type { EditorSceneDto, SceneEditorContext } from "@/ecosystems/living-chronicles/types/game-state-dto";
+import { pickLocalizedGameText } from "@/lib/game-content-i18n";
+import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
+import { SceneEditForm } from "./scene-edit-form";
+
+type SceneCardProps = {
+  gameId: string;
+  scene: EditorSceneDto;
+  context: SceneEditorContext;
+  onUpdated: (scene: EditorSceneDto) => void;
+  onDeleted: (sceneId: string) => void;
+};
+
+export function SceneCard({ gameId, scene, context, onUpdated, onDeleted }: SceneCardProps) {
+  const t = useTranslations("bridge");
+  const locale = useLocale();
+  const [isOpen, setIsOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const deleteScene = async () => {
+    setIsDeleting(true);
+    setError(null);
+    try {
+      const response = await fetch(`/api/games/${gameId}/scenes/${scene.id}`, { method: "DELETE" });
+      if (!response.ok) {
+        const data = (await response.json()) as { code?: string; error?: string };
+        setError(data.code ? t(`gameErrors.${data.code}`) : (data.error ?? t("deleteFailed")));
+        return;
+      }
+      onDeleted(scene.id);
+    } catch {
+      setError(t("deleteFailed"));
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  return (
+    <li className="rounded-2xl border border-border bg-card p-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0 flex-1 space-y-1">
+          <p className="text-xs text-muted">
+            #{scene.order} · {scene.sceneKey} · {t(`sceneTypes.${scene.type}`)}
+          </p>
+          <p className="line-clamp-2 text-sm">{pickLocalizedGameText(locale, scene.contentRu, scene.contentEn)}</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setIsOpen((value) => !value)}
+            className="min-h-11 rounded-xl border border-border px-4 text-sm hover:border-accent"
+          >
+            {isOpen ? t("collapse") : t("edit")}
+          </button>
+          <button
+            type="button"
+            onClick={deleteScene}
+            disabled={isDeleting}
+            className="min-h-11 rounded-xl border border-red-900/50 px-4 text-sm text-red-300 hover:border-red-500 disabled:opacity-60"
+          >
+            {isDeleting ? "..." : t("delete")}
+          </button>
+        </div>
+      </div>
+      {error ? (
+        <p className="mt-3 text-sm text-red-400" role="alert">
+          {error}
+        </p>
+      ) : null}
+      {isOpen ? <SceneEditForm gameId={gameId} scene={scene} context={context} onSaved={onUpdated} /> : null}
+    </li>
+  );
+}

@@ -51,6 +51,8 @@ export default async function EditGamePage({ params }: Props) {
         descriptionRu={game.descriptionRu}
         descriptionEn={game.descriptionEn}
         heroSlots={game.heroSlots.map((slot) => ({
+          id: slot.id,
+          key: slot.key,
           labelRu: slot.labelRu,
           labelEn: slot.labelEn,
           strengthTraitRu: slot.strengthTraitRu,
@@ -61,6 +63,8 @@ export default async function EditGamePage({ params }: Props) {
           weaknessValue: slot.weaknessValue,
         }))}
         traits={game.traits.map((trait) => ({
+          id: trait.id,
+          key: trait.key,
           labelRu: trait.labelRu,
           labelEn: trait.labelEn,
         }))}
@@ -69,6 +73,8 @@ export default async function EditGamePage({ params }: Props) {
         defaultWeaknessValue={game.defaultWeaknessValue}
         masterNotes={game.masterNotes ?? ""}
         scenes={game.scenes}
+        gameState={game.gameState}
+        generationSettings={game.generationSettings}
       />
     </main>
   );
