@@ -1,0 +1,259 @@
+import { Prisma } from "@prisma/client";
+import {
+  validateGameState,
+  type DifficultyLevel,
+  type GameStateTemplate,
+  type HeroSlotRef,
+  type ValidationIssue,
+} from "@/ecosystems/living-chronicles/game-state";
+import { readGameLevel, readGenerationSettings } from "@/ecosystems/living-chronicles/lib/generation-settings";
+import type {
+  GameStateDto,
+  GenerationSettings,
+  ValidationIssueDto,
+} from "@/ecosystems/living-chronicles/types/game-state-dto";
+import { db } from "@/lib/db";
+import {
+  toCheckDefinition,
+  toCheckDto,
+  toEndingDefinition,
+  toEndingDto,
+  toOutcomeDefinition,
+  toOutcomeDto,
+  toVariableDefinition,
+  toVariableDto,
+} from "./game-state-mappers";
+import type { GameStateInput, SceneCheckInput, SceneOutcomeInput } from "./game-state-schemas";
+import { syncById } from "./sync-by-id";
+
+type Tx = Prisma.TransactionClient;
+
+export class GameStateInvalidError extends Error {
+  constructor(public issues: ValidationIssueDto[]) {
+    super("Game state is invalid");
+    this.name = "GameStateInvalidError";
+  }
+}
+
+/** Unsaved changes to check together with what is already stored. */
+export type StateOverrides = {
+  level?: DifficultyLevel | null;
+  variables?: GameStateInput["variables"];
+  endings?: GameStateInput["endings"];
+  traitKeys?: string[];
+  heroSlots?: HeroSlotRef[];
+  scene?: { id: string; checks: SceneCheckInput[]; outcomes: SceneOutcomeInput[] };
+};
+
+async function loadStoredState(tx: Tx, gameId: string) {
+  return tx.gameTemplate.findUniqueOrThrow({
+    where: { id: gameId },
+    select: {
+      generationSettings: true,
+      variables: { orderBy: { order: "asc" } },
+      endings: { orderBy: { order: "asc" } },
+      traits: { orderBy: { order: "asc" }, select: { key: true } },
+      heroSlots: { orderBy: { order: "asc" }, select: { id: true, key: true } },
+      scenes: {
+        orderBy: { order: "asc" },
+        select: {
+          id: true,
+          sceneKey: true,
+          checks: { orderBy: { order: "asc" } },
+          outcomes: { orderBy: { order: "asc" } },
+        },
+      },
+    },
+  });
+}
+
+function toIssueDto(issue: ValidationIssue, sceneKeys: string[]): ValidationIssueDto {
+  const sceneIndex = /^scenes\[(\d+)\]/.exec(issue.path)?.[1];
+  return {
+    code: issue.code,
+    path: issue.path,
+    sceneKey: sceneIndex === undefined ? null : (sceneKeys[Number(sceneIndex)] ?? null),
+  };
+}
+
+/** Validates stored state with overrides applied; throws on errors, returns warnings. */
+export async function validateStateWith(
+  tx: Tx,
+  gameId: string,
+  overrides: StateOverrides,
+): Promise<ValidationIssueDto[]> {
+  const stored = await loadStoredState(tx, gameId);
+  const heroSlots = overrides.heroSlots ?? stored.heroSlots;
+  const slotIds = new Set(heroSlots.map((slot) => slot.id));
+  // Removing a hero slot nulls its checks (onDelete: SetNull), so mirror that here.
+  const keepSlot = (heroSlotId: string | null) => (heroSlotId && slotIds.has(heroSlotId) ? heroSlotId : null);
+
+  const template: GameStateTemplate = {
+    level: overrides.level !== undefined ? overrides.level : readGameLevel(stored.generationSettings),
+    variables: (overrides.variables ?? stored.variables.map(toVariableDto)).map(toVariableDefinition),
+    endings: (overrides.endings ?? stored.endings.map(toEndingDto)).map(toEndingDefinition),
+    traitKeys: overrides.traitKeys ?? stored.traits.map((trait) => trait.key),
+    heroSlots,
+    scenes: stored.scenes.map((scene) => {
+      const replaced = overrides.scene?.id === scene.id ? overrides.scene : null;
+      const checks = replaced?.checks ?? scene.checks.map(toCheckDto);
+      const outcomes = replaced?.outcomes ?? scene.outcomes.map(toOutcomeDto);
+      return {
+        key: scene.sceneKey,
+        checks: checks.map((check, index) =>
+          toCheckDefinition({ ...check, heroSlotId: keepSlot(check.heroSlotId) }, index),
+        ),
+        outcomes: outcomes.map(toOutcomeDefinition),
+      };
+    }),
+  };
+
+  const sceneKeys = stored.scenes.map((scene) => scene.sceneKey);
+  const result = validateGameState(template);
+  if (result.errors.length > 0) {
+    throw new GameStateInvalidError(result.errors.map((issue) => toIssueDto(issue, sceneKeys)));
+  }
+  return result.warnings.map((issue) => toIssueDto(issue, sceneKeys));
+}
+
+export async function getGameState(gameId: string): Promise<GameStateDto> {
+  const stored = await loadStoredState(db, gameId);
+  let warnings: ValidationIssueDto[] = [];
+  try {
+    warnings = await validateStateWith(db, gameId, {});
+  } catch (error) {
+    // Stored state predating validation still loads; its errors surface on the next save.
+    if (!(error instanceof GameStateInvalidError)) throw error;
+  }
+  return {
+    variables: stored.variables.map(toVariableDto),
+    endings: stored.endings.map(toEndingDto),
+    warnings,
+  };
+}
+
+const nullableJson = (value: Prisma.InputJsonValue | null) => value ?? Prisma.DbNull;
+
+export async function saveGameState(gameId: string, input: GameStateInput): Promise<GameStateDto> {
+  const warnings = await db.$transaction(async (tx) => {
+    const result = await validateStateWith(tx, gameId, { variables: input.variables, endings: input.endings });
+    const existing = await tx.gameTemplate.findUniqueOrThrow({
+      where: { id: gameId },
+      select: { variables: { select: { id: true } }, endings: { select: { id: true } } },
+    });
+
+    await syncById(existing.variables.map((row) => row.id), input.variables, {
+      remove: (ids) => tx.gameVariable.deleteMany({ where: { gameId, id: { in: ids } } }),
+      update: (id, row, index) => tx.gameVariable.update({ where: { id }, data: variableData(row, index) }),
+      create: (row, index) => tx.gameVariable.create({ data: { gameId, ...variableData(row, index) } }),
+    });
+    await syncById(existing.endings.map((row) => row.id), input.endings, {
+      remove: (ids) => tx.gameEnding.deleteMany({ where: { gameId, id: { in: ids } } }),
+      update: (id, row, index) => tx.gameEnding.update({ where: { id }, data: endingData(row, index) }),
+      create: (row, index) => tx.gameEnding.create({ data: { gameId, ...endingData(row, index) } }),
+    });
+    return result;
+  });
+
+  const state = await getGameState(gameId);
+  return { ...state, warnings };
+}
+
+function variableData(row: GameStateInput["variables"][number], index: number) {
+  return {
+    order: index + 1,
+    key: row.key,
+    labelRu: row.labelRu,
+    labelEn: row.labelEn,
+    kind: row.kind,
+    minValue: row.kind === "COUNTER" ? row.minValue : null,
+    maxValue: row.kind === "COUNTER" ? row.maxValue : null,
+    initialValue: row.initialValue,
+    options: nullableJson(row.kind === "CHOICE" ? row.options : null),
+    visibleToPlayers: row.visibleToPlayers,
+  };
+}
+
+function endingData(row: GameStateInput["endings"][number], index: number) {
+  return {
+    order: index + 1,
+    key: row.key,
+    titleRu: row.titleRu,
+    titleEn: row.titleEn,
+    conditions: row.isFallback ? [] : row.conditions,
+    isFallback: row.isFallback,
+    leaningRu: row.leaningRu || null,
+    leaningEn: row.leaningEn || null,
+    epilogueRu: row.epilogueRu,
+    epilogueEn: row.epilogueEn,
+  };
+}
+
+/** Called inside the scene save transaction, after the scene is known to belong to the game. */
+export async function syncSceneChecksAndOutcomes(
+  tx: Tx,
+  sceneId: string,
+  checks: SceneCheckInput[],
+  outcomes: SceneOutcomeInput[],
+): Promise<void> {
+  const existing = await tx.gameScene.findUniqueOrThrow({
+    where: { id: sceneId },
+    select: { checks: { select: { id: true } }, outcomes: { select: { id: true } } },
+  });
+
+  await syncById(existing.checks.map((row) => row.id), checks, {
+    remove: (ids) => tx.gameSceneCheck.deleteMany({ where: { sceneId, id: { in: ids } } }),
+    update: (id, row, index) => tx.gameSceneCheck.update({ where: { id }, data: checkData(row, index) }),
+    create: (row, index) => tx.gameSceneCheck.create({ data: { sceneId, ...checkData(row, index) } }),
+  });
+  await syncById(existing.outcomes.map((row) => row.id), outcomes, {
+    remove: (ids) => tx.gameSceneOutcome.deleteMany({ where: { sceneId, id: { in: ids } } }),
+    update: (id, row, index) => tx.gameSceneOutcome.update({ where: { id }, data: outcomeData(row, index) }),
+    create: (row, index) => tx.gameSceneOutcome.create({ data: { sceneId, ...outcomeData(row, index) } }),
+  });
+}
+
+function checkData(row: SceneCheckInput, index: number) {
+  return {
+    order: index + 1,
+    group: row.group,
+    mode: row.mode,
+    die: row.die,
+    traitKey: row.traitKey,
+    dc: row.dc,
+    heroSlotId: row.heroSlotId,
+  };
+}
+
+function outcomeData(row: SceneOutcomeInput, index: number) {
+  return {
+    order: index + 1,
+    group: row.group,
+    labelRu: row.labelRu,
+    labelEn: row.labelEn,
+    match: nullableJson(row.match),
+    textRu: row.textRu || null,
+    textEn: row.textEn || null,
+    effects: row.effects,
+  };
+}
+
+/** Merges into the stored JSON so stage 2 fields (variable count, languages) are kept. */
+export async function saveGenerationSettings(
+  gameId: string,
+  settings: GenerationSettings,
+): Promise<{ settings: GenerationSettings; warnings: ValidationIssueDto[] }> {
+  return db.$transaction(async (tx) => {
+    // The level picks the scale die, so existing scale checks must still fit.
+    const warnings = await validateStateWith(tx, gameId, { level: settings.level });
+    const game = await tx.gameTemplate.findUniqueOrThrow({
+      where: { id: gameId },
+      select: { generationSettings: true },
+    });
+    const stored = game.generationSettings;
+    const current = typeof stored === "object" && stored !== null && !Array.isArray(stored) ? stored : {};
+    const merged = { ...current, ...settings };
+    await tx.gameTemplate.update({ where: { id: gameId }, data: { generationSettings: merged } });
+    return { settings: readGenerationSettings(merged), warnings };
+  });
+}

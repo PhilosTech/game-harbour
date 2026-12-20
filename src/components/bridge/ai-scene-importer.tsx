@@ -11,6 +11,13 @@ import {
   type ImportedScene,
   type SceneImportError,
 } from "@/lib/ai-scene-import";
+import { GenerationSettingsFields } from "@/ecosystems/living-chronicles/components/editor/generation-settings-fields";
+import { ValidationIssueList } from "@/ecosystems/living-chronicles/components/editor/validation-issue-list";
+import { sendEditorRequest } from "@/ecosystems/living-chronicles/hooks/editor-request";
+import type {
+  GenerationSettings,
+  ValidationIssueDto,
+} from "@/ecosystems/living-chronicles/types/game-state-dto";
 import { SceneType } from "@prisma/client";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -19,6 +26,7 @@ import { useState } from "react";
 type AiSceneImporterProps = {
   gameId: string;
   gameContext: GamePromptContext;
+  initialGenerationSettings: GenerationSettings;
   existingSceneCount: number;
   onScenesSaved: () => void;
 };
@@ -26,10 +34,12 @@ type AiSceneImporterProps = {
 export function AiSceneImporter({
   gameId,
   gameContext,
+  initialGenerationSettings,
   existingSceneCount,
   onScenesSaved,
 }: AiSceneImporterProps) {
   const t = useTranslations("bridge");
+  const te = useTranslations("gameEditor");
   const locale = useLocale();
   const router = useRouter();
   const heroSlotCount = gameContext.heroSlots.length;
@@ -48,10 +58,34 @@ export function AiSceneImporter({
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [generationSettings, setGenerationSettings] = useState(
+    initialGenerationSettings,
+  );
+  const [settingsIssues, setSettingsIssues] = useState<ValidationIssueDto[]>(
+    [],
+  );
+
+  // Stored so the next generation starts from them; the prompt uses them from stage 2.
+  const saveGenerationSettings = async () => {
+    setSettingsIssues([]);
+    const result = await sendEditorRequest(
+      `/api/games/${gameId}/generation-settings`,
+      "PUT",
+      generationSettings,
+    );
+    if (result.ok) {
+      // The level picks the scale die in the scene editor.
+      router.refresh();
+      return;
+    }
+    setSettingsIssues(result.issues);
+    setError(te("errors.SETTINGS_NOT_SAVED"));
+  };
 
   const generatePrompt = () => {
     setError(null);
     setSuccess(null);
+    void saveGenerationSettings();
     const prompt = buildAiScenePrompt(gameContext, {
       sceneCount,
       durationMinutes,
@@ -145,6 +179,11 @@ export function AiSceneImporter({
         <h2 className="text-lg font-semibold">{t("aiScenes")}</h2>
         <p className="text-sm text-muted">{t("aiScenesHint")}</p>
       </div>
+
+      <GenerationSettingsFields
+        settings={generationSettings}
+        onChange={setGenerationSettings}
+      />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <label className="block space-y-2">
@@ -366,6 +405,7 @@ export function AiSceneImporter({
           {error}
         </p>
       ) : null}
+      <ValidationIssueList issues={settingsIssues} tone="error" />
       {success ? (
         <p className="text-sm text-emerald-300" role="status">
           {success}

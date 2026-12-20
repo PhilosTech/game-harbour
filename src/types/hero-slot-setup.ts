@@ -1,4 +1,7 @@
 export type HeroSlotSetup = {
+  /** Absent until saved; sent back so the slot keeps its id and task links. */
+  id?: string;
+  key?: string;
   labelRu: string;
   labelEn: string;
   strengthTraitRu: string;
