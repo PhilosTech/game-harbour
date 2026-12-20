@@ -4,16 +4,16 @@ type LoginOptions = {
   isAfterPasswordReset?: boolean;
 };
 
-const chroniclesBase = (locale: string) => `/${locale}`;
+const chroniclesBase = (locale: string) => `/${locale}/chronicles`;
 
 export const routes = {
   home: (locale: string) => `/${locale}`,
 
   account: {
     login: (locale: string, opts?: LoginOptions) =>
-      `/${locale}/bridge/login${opts?.isAfterPasswordReset ? "?reset=1" : ""}`,
-    register: (locale: string) => `/${locale}/bridge/register`,
-    resetPassword: (locale: string) => `/${locale}/bridge/reset-password`,
+      `/${locale}/account/login${opts?.isAfterPasswordReset ? "?reset=1" : ""}`,
+    register: (locale: string) => `/${locale}/account/register`,
+    resetPassword: (locale: string) => `/${locale}/account/reset-password`,
   },
 
   chronicles: {
