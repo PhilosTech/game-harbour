@@ -3,7 +3,6 @@
 import { MyCharacterModal } from "@/components/player/my-character-modal";
 import { PlayerLobby } from "@/components/player/player-lobby";
 import { PlayerSceneStage } from "@/components/player/player-scene-stage";
-import { SceneTaskModal } from "@/components/player/scene-task-modal";
 import { DiceRollButton } from "@/components/shared/dice-roll-button";
 import { DiceRollOverlay } from "@/components/shared/dice-roll-overlay";
 import { clearPlayerSession } from "@/lib/player-session-storage";
@@ -82,9 +81,6 @@ export function SessionRoom({
       ? roomState.pendingRoll
       : null;
 
-  const openTask = activeScene?.visibleTasks[0] ?? null;
-  const openTaskIndex = 0;
-
   if (roomState?.phase === "ENDED") {
     return (
       <div className="flex flex-col items-center gap-6 pb-[max(2rem,env(safe-area-inset-bottom))] pt-8 text-center">
@@ -107,6 +103,7 @@ export function SessionRoom({
         <PlayerSceneStage
           displayName={displayName}
           heroLabel={heroLabel}
+          heroSlotId={myCharacter?.heroSlotId ?? undefined}
           gameTitle={gameTitle ?? undefined}
           isConnected={isConnected}
           activeScene={activeScene}
@@ -162,14 +159,6 @@ export function SessionRoom({
         ) : null}
 
         <DiceRollOverlay activeRoll={activeDiceRoll} isHost={false} />
-
-        {openTask ? (
-          <SceneTaskModal
-            task={openTask}
-            taskIndex={openTaskIndex}
-            totalVisible={activeScene!.visibleTasks.length}
-          />
-        ) : null}
 
         {myCharacter && canShowCard ? (
           <MyCharacterModal
