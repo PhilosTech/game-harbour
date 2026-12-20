@@ -439,7 +439,7 @@ export async function startLiveSession(sessionId: string, hostId: string) {
           character.rolledTraits && character.rolledTraits.length > 0
             ? character.rolledTraits
             : traitIds.length > 0
-              ? generateTraitRoll(traitIds, game?.traitPointsPerStat ?? 30)
+              ? generateTraitRoll(traitIds, game?.traitPointsPerStat ?? 3)
               : [];
 
         await tx.sessionPlayer.update({
