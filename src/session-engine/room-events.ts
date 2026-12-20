@@ -4,6 +4,18 @@ import type {
   PlayerCharacterSnapshot,
 } from "@/types/character";
 import type { ActiveSceneState } from "@/types/scene-play-state";
+import type {
+  CheckRequest,
+  CheckRoll,
+  CheckVerdict,
+  Effect,
+  EndingForecast,
+  HostNotesState,
+  PlayerCheckPrompt,
+  VariableValue,
+  VariableValues,
+} from "@/ecosystems/living-chronicles/game-state";
+import { createEmptyRoomGameData, type RoomGameData } from "./room-game";
 
 export type SessionPhase = "LOBBY" | "ACTIVE" | "ENDED";
 
@@ -17,22 +29,6 @@ export type PlayerSnapshot = {
   id: string;
   displayName: string;
   character: PlayerCharacterSnapshot | null;
-};
-
-export type RollRequest = {
-  playerId: string;
-  label: string;
-  modifier: number;
-  dc: number;
-};
-
-export type RollResult = {
-  playerId: string;
-  natural: number;
-  modifier: number;
-  total: number;
-  dc: number;
-  success: boolean;
 };
 
 export type DiceRollerRole = "host" | "player";
@@ -85,13 +81,92 @@ export type RoomEventPayload =
       sceneKey?: string;
       sceneOrder?: number;
     }
-  | { type: "roll_requested"; request: RollRequest }
-  | { type: "roll_result"; result: RollResult }
   | { type: "dice_roll"; roll: DiceRollPayload }
   | { type: "dice_roll_dismissed" }
   | { type: "dice_roll_request"; sides: number; count?: number }
   | { type: "host_private_note"; text: string }
-  | { type: "session_ended" };
+  | { type: "session_ended" }
+  | { type: "check_requested"; request: CheckRequest }
+  | { type: "check_cancelled"; requestId: string }
+  | { type: "check_rolled"; check: CheckRoll }
+  | { type: "check_verdict"; verdict: CheckVerdict }
+  | {
+      type: "outcome_applied";
+      sceneKey: string;
+      outcomeId: string;
+      group: string;
+      // Copied from the template so later template edits do not rewrite the past.
+      labelRu: string;
+      labelEn: string;
+      effects: Effect[];
+      checkEventId?: string;
+    }
+  | { type: "event_undone"; eventId: string }
+  | {
+      type: "variable_adjusted";
+      key: string;
+      value: VariableValue;
+      reason?: string;
+    }
+  | {
+      type: "narration_visibility";
+      narrationId: string;
+      kind: NarrationKind;
+      textRu: string;
+      textEn: string;
+      visible: boolean;
+    }
+  | { type: "ending_declared"; endingKey: string; manual: boolean }
+  | { type: "host_preferences_updated"; autoShowTransition: boolean }
+  | { type: "host_notes_updated"; notes: HostNotesState };
+
+export type NarrationKind = "transition" | "ending" | "alternative";
+
+export type Narration = {
+  narrationId: string;
+  kind: NarrationKind;
+  textRu: string;
+  textEn: string;
+  visible: boolean;
+};
+
+export type AppliedOutcome = {
+  eventId: string;
+  sceneKey: string;
+  group: string;
+  outcomeId: string;
+};
+
+type JournalBase = { eventId: string; createdAt: string };
+
+export type JournalEntry = JournalBase &
+  (
+    | { kind: "scene_started"; sceneKey: string; sceneOrder: number }
+    | { kind: "check_rolled"; check: CheckRoll }
+    | { kind: "check_cancelled"; requestId: string }
+    | {
+        kind: "outcome_applied";
+        sceneKey: string;
+        outcomeId: string;
+        group: string;
+        labelRu: string;
+        labelEn: string;
+        effects: Effect[];
+        checkEventId: string | null;
+        atLimit: string[];
+        undone: boolean;
+      }
+    | {
+        kind: "variable_adjusted";
+        key: string;
+        value: VariableValue;
+        reason: string | null;
+        atLimit: string[];
+        undone: boolean;
+      }
+    | { kind: "event_undone"; targetEventId: string }
+    | { kind: "ending_declared"; endingKey: string; manual: boolean }
+  );
 
 export type PersistedRoomEvent = RoomEventPayload & {
   id: string;
@@ -108,14 +183,39 @@ export type RoomState = {
   lobby: LobbySetupSnapshot;
   activeScene: ActiveSceneState | null;
   completedSceneKeys: string[];
-  pendingRoll: RollRequest | null;
-  lastRollResult: RollResult | null;
   activeDiceRoll: ActiveDiceRoll | null;
   hostPrivateNotes: string[];
+  /** Host: full template data; players: visible variable definitions only. */
+  game: RoomGameData;
+  /** Host: all variables; players: only `visibleToPlayers` ones. */
+  variables: VariableValues;
+  journal: JournalEntry[];
+  appliedOutcomes: AppliedOutcome[];
+  /** Host only; players get `checkPrompt` instead. */
+  pendingCheck: CheckRequest | null;
+  checkPrompt: PlayerCheckPrompt | null;
+  lastCheck: CheckRoll | null;
+  lastCheckEventId: string | null;
+  lastVerdict: CheckVerdict | null;
+  narrations: Narration[];
+  declaredEndingKey: string | null;
+  autoShowTransition: boolean;
+  hostNotes: HostNotesState;
+  forecast: EndingForecast | null;
 };
 
+/** Sent only to the host channel; everything else is broadcast to the whole room. */
 export const HOST_ONLY_EVENT_TYPES = new Set<RoomEventPayload["type"]>([
   "host_private_note",
+  "check_requested",
+  "check_cancelled",
+  "check_rolled",
+  "outcome_applied",
+  "event_undone",
+  "variable_adjusted",
+  "ending_declared",
+  "host_preferences_updated",
+  "host_notes_updated",
 ]);
 
 export function createInitialRoomState(
@@ -138,9 +238,21 @@ export function createInitialRoomState(
     },
     activeScene: null,
     completedSceneKeys: [],
-    pendingRoll: null,
-    lastRollResult: null,
     activeDiceRoll: null,
     hostPrivateNotes: [],
+    game: createEmptyRoomGameData(),
+    variables: {},
+    journal: [],
+    appliedOutcomes: [],
+    pendingCheck: null,
+    checkPrompt: null,
+    lastCheck: null,
+    lastCheckEventId: null,
+    lastVerdict: null,
+    narrations: [],
+    declaredEndingKey: null,
+    autoShowTransition: false,
+    hostNotes: {},
+    forecast: null,
   };
 }

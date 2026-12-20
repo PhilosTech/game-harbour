@@ -148,4 +148,4 @@ npx prisma migrate deploy
 - **Hardcoded `BASE_URL`** in `src/app/layout.tsx` metadata.
 - **No tests**: there is no test runner.
 - **Ecosystem code not fully separated**: apart from the landing, Living Chronicles code sits in the shared `src/` folders; moving it to `src/ecosystems/living-chronicles/` is a separate task.
-- **Legacy realtime events**: `scene_broadcast`, `roll_requested`, `roll_result` and the `player:roll` message remain in the engine and server but the UI no longer sends them. `SceneType.NOTE` remains in the schema for compatibility only.
+- **Legacy realtime events**: `scene_broadcast` remains in the reducer for old sessions but hosts can no longer send it. `roll_requested` / `roll_result` and `player:roll` were removed in favour of `check_requested` / `check_rolled` / `check_verdict` and `player:check_roll`; leftover rows of the old types are ignored on replay. `SceneType.NOTE` remains in the schema for compatibility only.
