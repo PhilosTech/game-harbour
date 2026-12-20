@@ -109,13 +109,15 @@ export function DiceRollScene({
     };
   }, [containerId]);
 
+  // A started roll is never cancelled: effect re-runs (Strict Mode, Fast
+  // Refresh) skip it via rolledIdsRef, so cancelling would leave it hanging.
   useEffect(() => {
     if (!rollId || !notation || rolledIdsRef.current.has(rollId)) {
-      return undefined;
+      return;
     }
 
-    let cancelled = false;
     const currentRollId = rollId;
+    const currentNotation = notation;
     rolledIdsRef.current.add(currentRollId);
 
     async function performRoll() {
@@ -123,38 +125,28 @@ export function DiceRollScene({
         await readyRef.current;
         const box = boxRef.current;
 
-        if (cancelled || !box) {
-          return;
+        if (box) {
+          const rollStartedAt = Date.now();
+          await box.roll(currentNotation);
+
+          const elapsed = Date.now() - rollStartedAt;
+          if (elapsed < MIN_ROLL_MS) {
+            await new Promise<void>((resolve) => {
+              window.setTimeout(resolve, MIN_ROLL_MS - elapsed);
+            });
+          }
         }
 
-        const rollStartedAt = Date.now();
-        await box.roll(notation as string);
-
-        const elapsed = Date.now() - rollStartedAt;
-        if (elapsed < MIN_ROLL_MS) {
-          await new Promise<void>((resolve) => {
-            window.setTimeout(resolve, MIN_ROLL_MS - elapsed);
-          });
-        }
-
-        if (!cancelled) {
-          onCompleteRef.current(currentRollId);
-        }
+        onCompleteRef.current(currentRollId);
       } catch (error) {
         console.error("Dice roll failed", error);
-        if (!cancelled) {
-          setHasFailed(true);
-          onErrorRef.current?.(currentRollId);
-          onCompleteRef.current(currentRollId);
-        }
+        setHasFailed(true);
+        onErrorRef.current?.(currentRollId);
+        onCompleteRef.current(currentRollId);
       }
     }
 
     void performRoll();
-
-    return () => {
-      cancelled = true;
-    };
   }, [rollId, notation]);
 
   if (hasFailed) {
