@@ -115,8 +115,10 @@ export function DiceRollScene({
     }
 
     let cancelled = false;
+    let hasStarted = false;
     const currentRollId = rollId;
-    rolledIdsRef.current.add(currentRollId);
+    const rolledIds = rolledIdsRef.current;
+    rolledIds.add(currentRollId);
 
     async function performRoll() {
       try {
@@ -127,6 +129,7 @@ export function DiceRollScene({
           return;
         }
 
+        hasStarted = true;
         const rollStartedAt = Date.now();
         await box.roll(notation as string);
 
@@ -154,6 +157,10 @@ export function DiceRollScene({
 
     return () => {
       cancelled = true;
+      // A roll cancelled before it started (Strict Mode remount, scene mounted with a roll) may run again.
+      if (!hasStarted) {
+        rolledIds.delete(currentRollId);
+      }
     };
   }, [rollId, notation]);
 
