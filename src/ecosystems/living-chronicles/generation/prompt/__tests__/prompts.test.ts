@@ -57,6 +57,12 @@ describe("languages", () => {
 });
 
 describe("fix prompt", () => {
+  it("asks for the complete skeleton when the ending count is wrong", () => {
+    const problem = { severity: "error" as const, code: "ending_count_mismatch", path: "endings", detail: "Too many" };
+    expect(buildFixPrompt("skeleton", [problem], params(), "en")).toContain("The complete skeleton");
+    expect(buildFixPrompt("skeleton", [], params(), "en")).not.toContain("The complete skeleton");
+  });
+
   it("lists problems by key", () => {
     const problem = { severity: "error" as const, code: "c", path: "scene_04.outcomes.failure", detail: "Broken" };
     expect(buildFixPrompt("skeleton", [problem], params())).toContain("`scene_04.outcomes.failure`: Broken");
