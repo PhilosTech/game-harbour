@@ -14,6 +14,7 @@ import {
 } from "../src/session-engine/room-host-actions";
 import { linkToRoll } from "../src/session-engine/room-outcomes";
 import { parseHostAction } from "../src/session-engine/room-host-action-schema";
+import { planTaskChoice } from "../src/session-engine/room-tasks";
 import { sanitizeStateForPlayers } from "../src/session-engine/room-sanitize";
 import {
   appendSessionEvent,
@@ -58,6 +59,13 @@ type PlayerCheckRollPayload = {
   sessionId: string;
   playerId: string;
   requestId: string;
+};
+
+type PlayerTaskChoicePayload = {
+  sessionId: string;
+  playerId: string;
+  taskId: string;
+  optionIndex: number;
 };
 
 type PlayerLobbyActionPayload = {
@@ -127,7 +135,8 @@ async function emitRoomState(sessionId: string, { hostOnly = false } = {}) {
       playerChannel(sessionId, player.id),
     );
     io.to(roomChannel(sessionId))
-      .except(playerChannels)
+      // The player view would wipe the host's console for a moment and reset its forms.
+      .except([...playerChannels, hostChannel(sessionId)])
       .emit("room:state", sanitizeStateForPlayers(state));
     for (const player of state.players) {
       io.to(playerChannel(sessionId, player.id)).emit(
@@ -325,6 +334,45 @@ io.on("connection", (socket: Socket) => {
         ack?.({ ok: true });
       } catch {
         ack?.({ ok: false, error: "Roll failed" });
+      }
+    },
+  );
+
+  socket.on(
+    "player:task_choice",
+    async (
+      payload: PlayerTaskChoicePayload,
+      ack?: (result: unknown) => void,
+    ) => {
+      try {
+        if (
+          !(await verifyPlayerInSession(payload.sessionId, payload.playerId))
+        ) {
+          ack?.({ ok: false, error: "Invalid player" });
+          return;
+        }
+        const state = await getRoomState(payload.sessionId);
+        if (!state) {
+          ack?.({ ok: false, error: "Session not found" });
+          return;
+        }
+
+        const plan = planTaskChoice(
+          state,
+          payload.playerId,
+          String(payload.taskId ?? ""),
+          Number(payload.optionIndex),
+        );
+        if (!plan.ok) {
+          ack?.({ ok: false, error: plan.error });
+          return;
+        }
+
+        await persistAndBroadcast(payload.sessionId, [plan.event]);
+        await emitRoomState(payload.sessionId);
+        ack?.({ ok: true });
+      } catch {
+        ack?.({ ok: false, error: "Choice failed" });
       }
     },
   );
