@@ -30,7 +30,7 @@ function planSkills(isReplace: boolean, skeleton: GameSkeleton, existing: Existi
     const taken = new Set(existing.skills.map((skill) => skill.key));
     return [...existing.skills, ...skeleton.skillTags.filter((skill) => !taken.has(skill.key))];
   }
-  const ids = new Map(existing.skills.map((skill) => [skill.key, skill.id]));
+  const stored = new Map(existing.skills.map((skill) => [skill.key, skill]));
   const listed = new Set(skeleton.skillTags.map((skill) => skill.key));
   // Existing skills the answer refers to without listing them survive the replacement.
   const used = new Set([
@@ -38,7 +38,16 @@ function planSkills(isReplace: boolean, skeleton: GameSkeleton, existing: Existi
     ...skeleton.scenes.flatMap((scene) => scene.checks.map((check) => check.requiredTag)),
   ]);
   return [
-    ...skeleton.skillTags.map((skill) => ({ ...skill, id: ids.get(skill.key) })),
+    ...skeleton.skillTags.map((skill) => {
+      const old = stored.get(skill.key);
+      // A one-language answer keeps the stored label of the other language.
+      return {
+        ...skill,
+        id: old?.id,
+        labelRu: skill.labelRu || (old?.labelRu ?? ""),
+        labelEn: skill.labelEn || (old?.labelEn ?? ""),
+      };
+    }),
     ...existing.skills.filter((skill) => !listed.has(skill.key) && used.has(skill.key)),
   ];
 }

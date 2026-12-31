@@ -60,6 +60,13 @@ describe("saving dice data", () => {
     ]);
   });
 
+  it("keeps the stored label of a language the answer leaves out", () => {
+    const skeleton = generated();
+    skeleton.skillTags[0] = { key: "repair", labelRu: "new", labelEn: "" };
+    const plan = planDiceSave("replace", skeleton, "EXTENDED", existing);
+    expect(plan.skills?.[0]).toMatchObject({ id: "s1", labelRu: "new", labelEn: "repair" });
+  });
+
   it("keeps an existing skill the answer uses without listing", () => {
     const skeleton = generated();
     skeleton.scenes[0].checks[0].requiredTag = "talk";
