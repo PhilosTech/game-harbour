@@ -12,8 +12,12 @@ import { assignStableKeys } from "@/lib/setup-key";
 import { importedSceneSchema } from "@/lib/ai-scene-import";
 import type { saveGenerationSchema } from "@/ecosystems/living-chronicles/server/generation-rows";
 import { saveGeneration } from "@/ecosystems/living-chronicles/server/generation-save-service";
+import { getGameDice, saveGameDice } from "@/ecosystems/living-chronicles/server/game-dice-service";
+import { sceneDiceData } from "@/ecosystems/living-chronicles/server/game-dice-writers";
 import {
+  gameDiceInputSchema,
   gameStateInputSchema,
+  hiddenTableSchema,
   sceneCheckInputSchema,
   sceneOutcomeInputSchema,
 } from "@/ecosystems/living-chronicles/server/game-state-schemas";
@@ -36,6 +40,8 @@ import {
 } from "@/ecosystems/living-chronicles/lib/generation-settings";
 import { syncById } from "@/ecosystems/living-chronicles/server/sync-by-id";
 import {
+  asNullableJson,
+  copyDiceRows,
   copyGameStateRows,
   copySceneStateRows,
 } from "@/ecosystems/living-chronicles/server/game-state-copy";
@@ -91,6 +97,8 @@ export const updateSceneSchema = z
     // Omitted = left as stored.
     checks: z.array(sceneCheckInputSchema).max(8).optional(),
     outcomes: z.array(sceneOutcomeInputSchema).max(24).optional(),
+    isHazardous: z.boolean().optional(),
+    hiddenTable: hiddenTableSchema.nullable().optional(),
   })
   .merge(bilingualSceneBodySchema);
 
@@ -156,6 +164,8 @@ export async function duplicateGameForHost(
       traits: { orderBy: { order: "asc" } },
       variables: { orderBy: { order: "asc" } },
       endings: { orderBy: { order: "asc" } },
+      skillTags: { orderBy: { order: "asc" } },
+      heroRelations: true,
       scenes: {
         orderBy: { order: "asc" },
         include: {
@@ -199,6 +209,7 @@ export async function duplicateGameForHost(
         defaultStrengthValue: source.defaultStrengthValue,
         defaultWeaknessValue: source.defaultWeaknessValue,
         generationSettings: source.generationSettings ?? Prisma.DbNull,
+        diceConfig: asNullableJson(source.diceConfig),
       },
     });
 
@@ -215,6 +226,7 @@ export async function duplicateGameForHost(
         weaknessTraitRu: slot.weaknessTraitRu,
         weaknessTraitEn: slot.weaknessTraitEn,
         weaknessValue: slot.weaknessValue,
+        tags: slot.tags,
       })),
       select: { id: true, key: true },
     });
@@ -236,6 +248,7 @@ export async function duplicateGameForHost(
     }
 
     await copyGameStateRows(tx, source, game.id);
+    await copyDiceRows(tx, source, game.id, remapSlot);
 
     for (const scene of source.scenes) {
       const created = await tx.gameScene.create({
@@ -250,6 +263,8 @@ export async function duplicateGameForHost(
           imageUrl: scene.imageUrl,
           playerTaskRu: scene.playerTaskRu,
           playerTaskEn: scene.playerTaskEn,
+          isHazardous: scene.isHazardous,
+          hiddenTable: asNullableJson(scene.hiddenTable),
         },
       });
 
@@ -317,6 +332,7 @@ export async function getEditableHostGame(hostId: string, gameId: string) {
     ...game,
     scenes: game.scenes.map(toEditorSceneDto),
     gameState: await getGameState(gameId),
+    dice: await getGameDice(gameId),
     generationSettings: readGenerationSettings(game.generationSettings),
   };
 }
@@ -328,6 +344,15 @@ export async function updateGameState(
 ) {
   await assertGameIsEditable(hostId, gameId);
   return saveGameState(gameId, gameStateInputSchema.parse(input));
+}
+
+export async function updateGameDice(
+  hostId: string,
+  gameId: string,
+  input: z.infer<typeof gameDiceInputSchema>,
+) {
+  await assertGameIsEditable(hostId, gameId);
+  return saveGameDice(gameId, gameDiceInputSchema.parse(input));
 }
 
 export async function updateGenerationSettings(
@@ -718,7 +743,7 @@ export async function updateGameScene(
     );
     let warnings: ValidationIssueDto[] = [];
 
-    if (data.checks || data.outcomes) {
+    if (data.checks || data.outcomes || data.hiddenTable) {
       const stored = await tx.gameScene.findUniqueOrThrow({
         where: { id: sceneId },
         select: {
@@ -726,10 +751,22 @@ export async function updateGameScene(
           outcomes: { orderBy: { order: "asc" } },
         },
       });
-      const checks = data.checks ?? stored.checks.map(toCheckDto);
+      const keepSlot = (slotId: string | null | undefined) =>
+        slotId && heroSlotIds.has(slotId) ? slotId : null;
+      const checks = (data.checks ?? stored.checks.map(toCheckDto)).map((check) => ({
+        ...check,
+        heroSlotId: keepSlot(check.heroSlotId),
+        favoredSlotId: keepSlot(check.favoredSlotId),
+      }));
       const outcomes = data.outcomes ?? stored.outcomes.map(toOutcomeDto);
       warnings = await validateStateWith(tx, gameId, {
-        scene: { id: sceneId, checks, outcomes },
+        scene: {
+          id: sceneId,
+          checks,
+          outcomes,
+          isHazardous: data.isHazardous,
+          hiddenTable: data.hiddenTable,
+        },
       });
       await syncSceneChecksAndOutcomes(tx, sceneId, checks, outcomes);
     }
@@ -776,6 +813,7 @@ export async function updateGameScene(
         imageUrl: data.imageUrl || null,
         playerTaskRu: data.tasks[0]?.textRu || null,
         playerTaskEn: data.tasks[0]?.textEn || null,
+        ...sceneDiceData(data),
       },
       include: {
         tasks: { orderBy: { order: "asc" } },

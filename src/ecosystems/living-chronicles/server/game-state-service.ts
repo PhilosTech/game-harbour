@@ -3,6 +3,7 @@ import {
   validateGameState,
   type DifficultyLevel,
   type GameStateTemplate,
+  type HeroRelation,
   type HeroSlotRef,
   type ValidationIssue,
 } from "@/ecosystems/living-chronicles/game-state";
@@ -13,6 +14,7 @@ import type {
   ValidationIssueDto,
 } from "@/ecosystems/living-chronicles/types/game-state-dto";
 import { db } from "@/lib/db";
+import type { z } from "zod";
 import {
   toCheckDefinition,
   toCheckDto,
@@ -23,7 +25,13 @@ import {
   toVariableDefinition,
   toVariableDto,
 } from "./game-state-mappers";
-import type { GameStateInput, SceneCheckInput, SceneOutcomeInput } from "./game-state-schemas";
+import { remapTags, type TagRemap } from "./dice-rows";
+import {
+  hiddenTableSchema,
+  type GameStateInput,
+  type SceneCheckInput,
+  type SceneOutcomeInput,
+} from "./game-state-schemas";
 import { syncById } from "./sync-by-id";
 
 type Tx = Prisma.TransactionClient;
@@ -41,8 +49,19 @@ export type StateOverrides = {
   variables?: GameStateInput["variables"];
   endings?: GameStateInput["endings"];
   traitKeys?: string[];
+  /** A slot without `tags` keeps the stored ones. */
   heroSlots?: HeroSlotRef[];
-  scene?: { id: string; checks: SceneCheckInput[]; outcomes: SceneOutcomeInput[] };
+  skillTags?: string[];
+  relations?: HeroRelation[];
+  /** Skill keys being renamed or removed, applied to stored checks. */
+  remapTag?: TagRemap;
+  scene?: {
+    id: string;
+    checks: SceneCheckInput[];
+    outcomes: SceneOutcomeInput[];
+    isHazardous?: boolean;
+    hiddenTable?: z.infer<typeof hiddenTableSchema> | null;
+  };
 };
 
 async function loadStoredState(tx: Tx, gameId: string) {
@@ -53,12 +72,16 @@ async function loadStoredState(tx: Tx, gameId: string) {
       variables: { orderBy: { order: "asc" } },
       endings: { orderBy: { order: "asc" } },
       traits: { orderBy: { order: "asc" }, select: { key: true } },
-      heroSlots: { orderBy: { order: "asc" }, select: { id: true, key: true } },
+      heroSlots: { orderBy: { order: "asc" }, select: { id: true, key: true, tags: true } },
+      skillTags: { orderBy: { order: "asc" }, select: { key: true } },
+      heroRelations: { select: { slotAId: true, slotBId: true, kind: true } },
       scenes: {
         orderBy: { order: "asc" },
         select: {
           id: true,
           sceneKey: true,
+          isHazardous: true,
+          hiddenTable: true,
           checks: { orderBy: { order: "asc" } },
           outcomes: { orderBy: { order: "asc" } },
         },
@@ -83,26 +106,58 @@ export async function validateStateWith(
   overrides: StateOverrides,
 ): Promise<ValidationIssueDto[]> {
   const stored = await loadStoredState(tx, gameId);
-  const heroSlots = overrides.heroSlots ?? stored.heroSlots;
+  const storedTags = new Map(stored.heroSlots.map((slot) => [slot.id, slot.tags]));
+  const heroSlots = (overrides.heroSlots ?? stored.heroSlots).map((slot) => ({
+    ...slot,
+    tags: slot.tags ?? storedTags.get(slot.id) ?? [],
+  }));
   const slotIds = new Set(heroSlots.map((slot) => slot.id));
+  const level = overrides.level !== undefined ? overrides.level : readGameLevel(stored.generationSettings);
+  // Hidden tables are extended-only and editable only there, so they never block a standard game
+  // or the switch of level itself.
+  const checksStoredTables = level === "EXTENDED" && overrides.level === undefined;
   // Removing a hero slot nulls its checks (onDelete: SetNull), so mirror that here.
   const keepSlot = (heroSlotId: string | null) => (heroSlotId && slotIds.has(heroSlotId) ? heroSlotId : null);
 
   const template: GameStateTemplate = {
-    level: overrides.level !== undefined ? overrides.level : readGameLevel(stored.generationSettings),
+    level,
     variables: (overrides.variables ?? stored.variables.map(toVariableDto)).map(toVariableDefinition),
     endings: (overrides.endings ?? stored.endings.map(toEndingDto)).map(toEndingDefinition),
     traitKeys: overrides.traitKeys ?? stored.traits.map((trait) => trait.key),
     heroSlots,
+    skillTags: overrides.skillTags ?? stored.skillTags.map((tag) => tag.key),
+    // Removing a hero slot cascades its relations.
+    relations:
+      overrides.relations ??
+      stored.heroRelations.filter(({ slotAId, slotBId }) => slotIds.has(slotAId) && slotIds.has(slotBId)),
     scenes: stored.scenes.map((scene) => {
       const replaced = overrides.scene?.id === scene.id ? overrides.scene : null;
       const checks = replaced?.checks ?? scene.checks.map(toCheckDto);
       const outcomes = replaced?.outcomes ?? scene.outcomes.map(toOutcomeDto);
+      const storedTable = hiddenTableSchema.safeParse(scene.hiddenTable);
+      const hiddenTable =
+        replaced?.hiddenTable !== undefined
+          ? replaced.hiddenTable
+          : checksStoredTables && storedTable.success
+            ? storedTable.data
+            : null;
       return {
         key: scene.sceneKey,
-        checks: checks.map((check, index) =>
-          toCheckDefinition({ ...check, heroSlotId: keepSlot(check.heroSlotId) }, index),
-        ),
+        isHazardous: replaced?.isHazardous ?? scene.isHazardous,
+        hiddenTable,
+        checks: checks.map((check, index) => {
+          const requiredTag = check.requiredTag ?? null;
+          return toCheckDefinition(
+            {
+              ...check,
+              heroSlotId: keepSlot(check.heroSlotId),
+              favoredSlotId: keepSlot(check.favoredSlotId ?? null),
+              requiredTag:
+                requiredTag && overrides.remapTag ? (remapTags([requiredTag], overrides.remapTag)[0] ?? null) : requiredTag,
+            },
+            index,
+          );
+        }),
         outcomes: outcomes.map(toOutcomeDefinition),
       };
     }),
@@ -222,6 +277,8 @@ export function checkData(row: SceneCheckInput, index: number) {
     traitKey: row.traitKey,
     dc: row.dc,
     heroSlotId: row.heroSlotId,
+    requiredTag: row.mode === "SKILL" ? (row.requiredTag ?? null) : null,
+    favoredSlotId: row.mode === "SKILL" ? (row.favoredSlotId ?? null) : null,
   };
 }
 

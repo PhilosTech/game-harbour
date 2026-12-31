@@ -2,9 +2,12 @@ import type { GenerationParams } from "@/ecosystems/living-chronicles/generation
 import type {
   ChoiceOption,
   Condition,
+  DiceConfig,
   DifficultyLevel,
   Effect,
+  HiddenRow,
   OutcomeMatch,
+  RelationKind,
   RollMode,
   ValidationCode,
   VariableKind,
@@ -45,6 +48,8 @@ export type SceneCheckDto = {
   traitKey: string | null;
   dc: number | null;
   heroSlotId: string | null;
+  requiredTag: string | null;
+  favoredSlotId: string | null;
 };
 
 export type SceneOutcomeDto = {
@@ -97,6 +102,37 @@ export type EditorSceneDto = {
   illustrations: { id: string; order: number; imageUrl: string | null; labelRu: string; labelEn: string }[];
   checks: SceneCheckDto[];
   outcomes: SceneOutcomeDto[];
+  isHazardous: boolean;
+  hiddenTable: HiddenRow[] | null;
+};
+
+export type SkillTagDto = {
+  id: string;
+  key: string;
+  labelRu: string;
+  labelEn: string;
+};
+
+export type HeroTagsDto = { slotId: string; tags: string[] };
+
+export type HeroRelationDto = {
+  id: string;
+  slotAId: string;
+  slotBId: string;
+  kind: RelationKind;
+  noteRu: string;
+  noteEn: string;
+};
+
+export type GameDiceDto = {
+  /** null = a game without a level. */
+  level: DifficultyLevel | null;
+  /** null = defaults from the level. */
+  diceConfig: DiceConfig | null;
+  skills: SkillTagDto[];
+  heroTags: HeroTagsDto[];
+  relations: HeroRelationDto[];
+  warnings: ValidationIssueDto[];
 };
 
 /** Saved game data the scene editor picks from. */
@@ -104,5 +140,6 @@ export type SceneEditorContext = {
   variables: GameVariableDto[];
   heroSlots: EditorRef[];
   traits: EditorRef[];
+  skills: SkillTagDto[];
   level: DifficultyLevel;
 };

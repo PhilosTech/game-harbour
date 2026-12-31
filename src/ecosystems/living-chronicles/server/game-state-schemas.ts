@@ -97,6 +97,9 @@ export const sceneCheckInputSchema = z.object({
   traitKey: z.string().max(80).nullable(),
   dc: z.number().int().nullable(),
   heroSlotId: z.string().max(64).nullable(),
+  // Omitted = null.
+  requiredTag: z.string().max(MAX_KEY_LENGTH).nullable().optional(),
+  favoredSlotId: z.string().max(64).nullable().optional(),
 });
 
 export const sceneOutcomeInputSchema = z
@@ -112,6 +115,37 @@ export const sceneOutcomeInputSchema = z
   })
   .refine(hasLabel, { message: "LABEL_REQUIRED" });
 
+const skillTagInputSchema = z
+  .object({
+    id: rowId,
+    key: stateKeySchema,
+    labelRu: shortText(80),
+    labelEn: shortText(80),
+  })
+  .refine(hasLabel, { message: "LABEL_REQUIRED" });
+
+const heroTagsInputSchema = z.object({
+  slotId: z.string().max(64),
+  tags: z.array(z.string().max(MAX_KEY_LENGTH)).max(16),
+});
+
+const relationInputSchema = z.object({
+  slotAId: z.string().max(64),
+  slotBId: z.string().max(64),
+  kind: z.enum(["CONFLICT", "BOND"]),
+  noteRu: shortText(500),
+  noteEn: shortText(500),
+});
+
+/** The whole dice section of the editor; lists replace what is stored. */
+export const gameDiceInputSchema = z.object({
+  diceConfig: diceConfigSchema.nullable(),
+  skills: z.array(skillTagInputSchema).max(16),
+  heroTags: z.array(heroTagsInputSchema).max(24),
+  relations: z.array(relationInputSchema).max(48),
+});
+
+export type GameDiceInput = z.infer<typeof gameDiceInputSchema>;
 export type GameStateInput = z.infer<typeof gameStateInputSchema>;
 export type SceneCheckInput = z.infer<typeof sceneCheckInputSchema>;
 export type SceneOutcomeInput = z.infer<typeof sceneOutcomeInputSchema>;

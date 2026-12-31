@@ -9,6 +9,11 @@ type LocationSegment = (typeof LOCATION_SEGMENTS)[number];
 const isLocationSegment = (name: string): name is LocationSegment =>
   (LOCATION_SEGMENTS as readonly string[]).includes(name);
 
+const DICE_SEGMENTS = ["skillTags", "heroSlots", "relations", "hiddenTable"] as const;
+type DiceSegment = (typeof DICE_SEGMENTS)[number];
+
+const isDiceSegment = (name: string): name is DiceSegment => (DICE_SEGMENTS as readonly string[]).includes(name);
+
 type ValidationIssueListProps = {
   issues: ValidationIssueDto[];
   tone: "error" | "warning";
@@ -16,12 +21,18 @@ type ValidationIssueListProps = {
 
 export function ValidationIssueList({ issues, tone }: ValidationIssueListProps) {
   const t = useTranslations("gameEditor");
+  const td = useTranslations("diceEditor");
   if (issues.length === 0) return null;
 
   // "scenes[1].outcomes[0].effects[2]" -> "Scene intro · Outcome 1 · Effect 3"
   const describeLocation = (issue: ValidationIssueDto) => {
     const parts = issue.sceneKey ? [t("location.scene", { key: issue.sceneKey })] : [];
     for (const [, name, index] of issue.path.matchAll(/(\w+)(?:\[(\d+)\])?/g)) {
+      if (isDiceSegment(name)) {
+        parts.push(
+          index === undefined ? td(`locationAll.${name}`) : td(`location.${name}`, { number: Number(index) + 1 }),
+        );
+      }
       if (!isLocationSegment(name)) continue;
       parts.push(
         index === undefined ? t(`locationAll.${name}`) : t(`location.${name}`, { number: Number(index) + 1 }),

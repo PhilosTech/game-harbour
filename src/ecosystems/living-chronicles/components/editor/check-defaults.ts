@@ -13,14 +13,14 @@ export const DEFAULT_DC = 12;
 export function checkModeFields(mode: RollMode, level: DifficultyLevel) {
   return mode === "SKILL"
     ? { mode, die: SKILL_DIE_SIDES, dc: DEFAULT_DC }
-    : { mode, die: SCALE_DIE_SIDES_BY_LEVEL[level], dc: null, traitKey: null };
+    : { mode, die: SCALE_DIE_SIDES_BY_LEVEL[level], dc: null, traitKey: null, requiredTag: null, favoredSlotId: null };
 }
 
 /** New check; copies roll settings from `template` (e.g. the scene's first check). */
 export function newCheck(
   group: string,
   heroSlotId: string | null,
-  template?: Pick<SceneCheckDto, "mode" | "die" | "traitKey" | "dc">,
+  template?: Pick<SceneCheckDto, "mode" | "die" | "traitKey" | "dc" | "requiredTag">,
 ) {
   const check: EditorRow<SceneCheckDto> = {
     clientId: newClientId(),
@@ -30,6 +30,8 @@ export function newCheck(
     traitKey: template?.traitKey ?? null,
     dc: template ? template.dc : DEFAULT_DC,
     heroSlotId,
+    requiredTag: template?.requiredTag ?? null,
+    favoredSlotId: null,
   };
   return check;
 }

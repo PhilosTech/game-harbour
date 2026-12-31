@@ -5,10 +5,12 @@ import type { EditorRow } from "@/ecosystems/living-chronicles/lib/editor-rows";
 import type { SceneCheckDto, SceneEditorContext } from "@/ecosystems/living-chronicles/types/game-state-dto";
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
 import { useLocale, useTranslations } from "next-intl";
+import { CheckDiceFields } from "./check-dice-fields";
 import { checkModeFields } from "./check-defaults";
-import { cardClass, inputClass } from "./editor-styles";
+import { cardClass } from "./editor-styles";
 import { KeyInput } from "./key-input";
 import { RowHeader } from "./row-header";
+import { SelectField } from "./select-field";
 
 type SceneCheckRowProps = {
   index: number;
@@ -24,17 +26,8 @@ export function SceneCheckRow({ index, check, context, onChange, onRemove }: Sce
   const label = (ref: { labelRu: string; labelEn: string; key: string }) =>
     pickLocalizedGameText(locale, ref.labelRu, ref.labelEn) || ref.key;
   const update = (patch: Partial<EditorRow<SceneCheckDto>>) => onChange({ ...check, ...patch });
-  const select = (value: string, onSelect: (value: string) => void, aria: string, options: [string, string][]) => (
-    <label className="block space-y-1">
-      <span className="text-xs text-muted">{aria}</span>
-      <select value={value} onChange={(event) => onSelect(event.target.value)} className={inputClass}>
-        {options.map(([optionValue, text]) => (
-          <option key={optionValue} value={optionValue}>
-            {text}
-          </option>
-        ))}
-      </select>
-    </label>
+  const select = (value: string, onSelect: (value: string) => void, title: string, options: [string, string][]) => (
+    <SelectField label={title} value={value} options={options} onChange={onSelect} />
   );
 
   const traitOptions: [string, string][] = [
@@ -61,6 +54,7 @@ export function SceneCheckRow({ index, check, context, onChange, onRemove }: Sce
             {select(String(check.dc ?? ""), (dc) => update({ dc: Number(dc) }), t("checkDc"),
               SKILL_DCS.map((dc): [string, string] => [String(dc), t(`dcLabels.${dc}`, { dc })]),
             )}
+            <CheckDiceFields check={check} context={context} onChange={update} />
           </>
         ) : null}
         {select(check.heroSlotId ?? "", (heroSlotId) => update({ heroSlotId: heroSlotId || null }), t("checkRoller"), [
