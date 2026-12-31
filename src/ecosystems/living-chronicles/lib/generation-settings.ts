@@ -66,3 +66,11 @@ export function readGameLevel(stored: unknown): DifficultyLevel | null {
   );
   return level.success ? level.data : null;
 }
+
+/** Planned length in minutes; null when the host never saved it. */
+export function readSavedDuration(stored: unknown): number | null {
+  const duration = generationSettingsSchema.shape.durationMinutes.safeParse(
+    typeof stored === "object" && stored !== null ? (stored as Record<string, unknown>).durationMinutes : undefined,
+  );
+  return duration.success ? duration.data : null;
+}

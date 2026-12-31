@@ -24,6 +24,17 @@
     "hostLogin": "Войти в Master Bridge",
     "hostRegister": "Зарегистрироваться как ведущий"
   },
+  "gameFacts": {
+    "players": "{count, plural, one {До # игрока} other {До # игроков}}",
+    "levels": {
+      "STANDARD": "Обычная",
+      "EXTENDED": "Расширенная"
+    },
+    "duration": "Около {minutes} мин",
+    "scenes": "{count, plural, one {# сцена} few {# сцены} many {# сцен} other {# сцены}}",
+    "endings": "{count, plural, one {# концовка} few {# концовки} many {# концовок} other {# концовки}}",
+    "roles": "Роли: {roles}"
+  },
   "bridge": {
     "title": "Master Bridge",
     "subtitle": "Ваш дашборд: игры, шаблоны и сессии",

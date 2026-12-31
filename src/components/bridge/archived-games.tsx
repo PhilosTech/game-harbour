@@ -28,12 +28,13 @@ export async function ArchivedGames({ games }: ArchivedGamesProps) {
               className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
             >
               <h3 className="font-medium">{title}</h3>
-              <div className="flex flex-wrap gap-2">
-                <GameActionButton path={`/api/games/${game.id}/archive`} method="DELETE" label={t("restoreGame")} />
+              <div className="grid gap-2 min-[400px]:grid-cols-2">
+                <GameActionButton path={`/api/games/${game.id}/archive`} method="DELETE" label={t("restoreGame")} icon="restore" />
                 <GameActionButton
                   path={`/api/games/${game.id}`}
                   method="DELETE"
                   label={t("deleteGame")}
+                  icon="delete"
                   confirmText={t("deleteGameConfirm", {
                     title,
                     scenes: game._count.scenes,

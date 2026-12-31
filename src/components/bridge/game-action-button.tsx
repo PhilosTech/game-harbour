@@ -1,5 +1,7 @@
 "use client";
 
+import { actionButtonClass, dangerActionButtonClass } from "@/components/bridge/action-button-styles";
+import { ActionIcon, type ActionIconName } from "@/components/bridge/action-icon";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -9,11 +11,12 @@ type GameActionButtonProps = {
   path: string;
   method: "POST" | "DELETE";
   label: string;
+  icon: ActionIconName;
   confirmText?: string;
   isDanger?: boolean;
 };
 
-export function GameActionButton({ path, method, label, confirmText, isDanger = false }: GameActionButtonProps) {
+export function GameActionButton({ path, method, label, icon, confirmText, isDanger = false }: GameActionButtonProps) {
   const t = useTranslations("bridge");
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
@@ -38,15 +41,15 @@ export function GameActionButton({ path, method, label, confirmText, isDanger = 
     }
   };
 
-  const tone = isDanger ? "border-red-900/50 text-red-300 hover:border-red-500" : "border-border hover:border-accent";
   return (
     <div className="flex flex-col gap-1">
       <button
         type="button"
         onClick={run}
         disabled={isLoading}
-        className={`min-h-11 rounded-xl border px-4 text-sm disabled:opacity-60 ${tone}`}
+        className={isDanger ? dangerActionButtonClass : actionButtonClass}
       >
+        <ActionIcon name={icon} />
         {isLoading ? "..." : label}
       </button>
       {error ? (

@@ -1,5 +1,8 @@
 "use client";
 
+import { primaryActionButtonClass } from "@/components/bridge/action-button-styles";
+import { ActionIcon } from "@/components/bridge/action-icon";
+import { HintButton } from "@/components/shared/hint-button";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -55,18 +58,15 @@ export function StartSessionButton({
 
   return (
     <div className="flex flex-col gap-2">
-      <button
-        type="button"
+      <HintButton
         onClick={onStart}
-        disabled={isLoading || isBlocked}
-        title={isBlocked ? t("noScenesHint") : undefined}
-        className="min-h-11 rounded-xl bg-accent px-4 text-sm font-semibold text-background hover:bg-accent-hover disabled:opacity-60"
+        isBusy={isLoading}
+        blockedHint={isBlocked ? t("noScenesHint") : null}
+        className={primaryActionButtonClass}
       >
+        <ActionIcon name="play" />
         {isLoading ? "..." : t("startSession")}
-      </button>
-      {isBlocked ? (
-        <p className="max-w-xs text-xs text-muted">{t("noScenesHint")}</p>
-      ) : null}
+      </HintButton>
       {error ? (
         <p className="text-xs text-red-400" role="alert">
           {error}

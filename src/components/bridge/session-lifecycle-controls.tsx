@@ -1,6 +1,7 @@
 "use client";
 
 import { StartGameConfirm } from "@/components/bridge/start-game-confirm";
+import { HintButton } from "@/components/shared/hint-button";
 import type { RunHostActions } from "@/ecosystems/living-chronicles/hooks/use-host-action-runner";
 import type { PlayerSnapshot, SessionPhase } from "@/session-engine/room-events";
 import { useTranslations } from "next-intl";
@@ -31,14 +32,15 @@ export function SessionLifecycleControls({ phase, players, run }: SessionLifecyc
   return (
     <section className="space-y-2">
       <div className="flex flex-wrap gap-3">
-        <button
-          type="button"
-          onClick={() => setShowStartConfirm(true)}
-          disabled={phase !== "LOBBY" || playerCount === 0}
-          className="min-h-11 rounded-xl bg-accent px-4 text-sm font-semibold text-background disabled:opacity-50"
-        >
-          {t("startSession")}
-        </button>
+        {phase === "LOBBY" ? (
+          <HintButton
+            onClick={() => setShowStartConfirm(true)}
+            blockedHint={playerCount === 0 ? t("needPlayersToStart") : null}
+            className="min-h-11 rounded-xl bg-accent px-4 text-sm font-semibold text-background"
+          >
+            {t("startSession")}
+          </HintButton>
+        ) : null}
         <button
           type="button"
           onClick={() => void run({ type: "session_ended" })}
@@ -48,7 +50,6 @@ export function SessionLifecycleControls({ phase, players, run }: SessionLifecyc
           {t("endSession")}
         </button>
       </div>
-      {phase === "LOBBY" && playerCount === 0 ? <p className="text-sm text-muted">{t("needPlayersToStart")}</p> : null}
       <StartGameConfirm
         playerCount={playerCount}
         readyCount={players.filter((player) => player.character?.isReady).length}

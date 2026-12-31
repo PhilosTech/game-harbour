@@ -24,6 +24,17 @@
     "hostLogin": "Sign in to Master Bridge",
     "hostRegister": "Register as host"
   },
+  "gameFacts": {
+    "players": "{count, plural, one {# player} other {Up to # players}}",
+    "levels": {
+      "STANDARD": "Standard",
+      "EXTENDED": "Extended"
+    },
+    "duration": "About {minutes} min",
+    "scenes": "{count, plural, one {# scene} other {# scenes}}",
+    "endings": "{count, plural, one {# ending} other {# endings}}",
+    "roles": "Roles: {roles}"
+  },
   "bridge": {
     "title": "Master Bridge",
     "subtitle": "Your dashboard: games, templates, and sessions",

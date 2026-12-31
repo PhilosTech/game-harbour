@@ -1,11 +1,15 @@
 "use client";
 
 import { CharacterCard } from "@/components/player/character-card";
+import { HintButton } from "@/components/shared/hint-button";
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
 import type { ActionAck } from "@/lib/realtime-client";
 import type { RoomState } from "@/session-engine/room-events";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+
+const PRIMARY_BUTTON_CLASS =
+  "min-h-12 w-full rounded-xl bg-accent px-4 text-base font-bold text-background shadow-sm disabled:cursor-not-allowed disabled:opacity-50";
 
 type PlayerLobbyProps = {
   roomState: RoomState;
@@ -165,7 +169,11 @@ export function PlayerLobby({
             type="button"
             disabled={isBusy}
             onClick={() => runAction("reroll_traits")}
-            className="min-h-11 w-full rounded-xl border border-border bg-white/8 px-4 text-sm font-medium text-foreground hover:border-accent active:border-accent active:bg-white/15 disabled:opacity-50 sm:w-auto"
+            className={
+              hasRolled
+                ? "min-h-11 w-full rounded-xl border border-border bg-white/8 px-4 text-sm font-medium text-foreground hover:border-accent active:border-accent active:bg-white/15 disabled:opacity-50 sm:w-auto"
+                : PRIMARY_BUTTON_CLASS
+            }
           >
             {hasRolled ? t("rerollTraits") : t("generateTraits")}
           </button>
@@ -177,21 +185,18 @@ export function PlayerLobby({
           </p>
         ) : null}
 
-        <div className="space-y-1.5">
-          <button
-            type="button"
-            disabled={isBusy || !hasRolled}
-            onClick={() => runAction("mark_ready")}
-            className="min-h-12 w-full rounded-xl bg-accent px-4 text-base font-bold text-background shadow-sm disabled:cursor-not-allowed disabled:opacity-30"
-          >
-            {t("markReady")}
-          </button>
-          {!hasRolled ? (
-            <p className="text-center text-xs text-muted">
-              {t("generateTraitsFirst")}
-            </p>
-          ) : null}
-        </div>
+        <HintButton
+          onClick={() => void runAction("mark_ready")}
+          isBusy={isBusy}
+          blockedHint={hasRolled ? null : t("generateTraitsFirst")}
+          className={
+            hasRolled
+              ? PRIMARY_BUTTON_CLASS
+              : "min-h-12 w-full rounded-xl border border-border px-4 text-base font-medium"
+          }
+        >
+          {t("markReady")}
+        </HintButton>
       </section>
     );
   }

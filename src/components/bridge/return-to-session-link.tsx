@@ -1,3 +1,4 @@
+import { ActionIcon } from "@/components/bridge/action-icon";
 import Link from "next/link";
 
 type ReturnToSessionLinkProps = {
@@ -14,8 +15,9 @@ export function ReturnToSessionLink({
   return (
     <Link
       href={href}
-      className={`inline-flex items-center justify-center ${className}`}
+      className={`inline-flex items-center justify-center gap-2 ${className}`}
     >
+      <ActionIcon name="play" />
       {label}
     </Link>
   );

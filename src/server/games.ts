@@ -112,7 +112,8 @@ export async function getHostOwnGames(hostId: string) {
     where: { hostId, archivedAt: null },
     orderBy: { updatedAt: "desc" },
     include: {
-      _count: { select: { scenes: true, liveSessions: true } },
+      heroSlots: { orderBy: { order: "asc" }, select: { id: true, labelRu: true, labelEn: true } },
+      _count: { select: { scenes: true, endings: true, liveSessions: true } },
     },
   });
 }
@@ -126,7 +127,8 @@ export async function getCommunityGames(excludeHostId: string) {
     },
     orderBy: { updatedAt: "desc" },
     include: {
-      _count: { select: { scenes: true } },
+      heroSlots: { orderBy: { order: "asc" }, select: { id: true, labelRu: true, labelEn: true } },
+      _count: { select: { scenes: true, endings: true } },
       host: {
         select: {
           displayName: true,

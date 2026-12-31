@@ -97,6 +97,8 @@ export function SessionConsole({ sessionId, hostId, roomCode, scenes, masterNote
       : []),
   ];
 
+  const lifecycleControls = <SessionLifecycleControls phase={phase} players={players} run={runner.run} />;
+
   return (
     <div className="space-y-4">
       <SessionConsoleHeader
@@ -109,32 +111,36 @@ export function SessionConsole({ sessionId, hostId, roomCode, scenes, masterNote
       />
 
       {roomState && phase === "ACTIVE" ? (
-        <SessionConsoleActive
-          room={roomState}
-          scenes={scenes}
-          run={runner.run}
-          isBusy={runner.isBusy}
-          onHostAction={emitHostAction}
-          freeDice={freeDice}
-          bottomTabs={bottomTabs}
-        />
+        <>
+          <SessionConsoleActive
+            room={roomState}
+            scenes={scenes}
+            run={runner.run}
+            isBusy={runner.isBusy}
+            onHostAction={emitHostAction}
+            freeDice={freeDice}
+            bottomTabs={bottomTabs}
+          />
+          {lifecycleControls}
+        </>
       ) : (
         <div className="grid items-start gap-4 md:grid-cols-2">
-          <section className={panelClass}>
-            <h2 className="mb-3 font-semibold">{t("players")}</h2>
-            <SessionPlayersList players={players} />
-          </section>
-          <SessionScenePanel scenes={scenes} phase={phase} activeScene={null} onHostAction={emitHostAction} />
-          {masterNotes ? (
+          <div className="flex min-w-0 flex-col gap-4">
             <section className={panelClass}>
-              <h2 className="mb-2 text-sm font-semibold text-accent">{t("masterNotes")}</h2>
-              <p className="whitespace-pre-wrap text-sm text-muted">{masterNotes}</p>
+              <h2 className="mb-3 font-semibold">{t("players")}</h2>
+              <SessionPlayersList players={players} />
             </section>
-          ) : null}
+            {lifecycleControls}
+            {masterNotes ? (
+              <section className={panelClass}>
+                <h2 className="mb-2 text-sm font-semibold text-accent">{t("masterNotes")}</h2>
+                <p className="whitespace-pre-wrap text-sm text-muted">{masterNotes}</p>
+              </section>
+            ) : null}
+          </div>
+          <SessionScenePanel scenes={scenes} phase={phase} activeScene={null} onHostAction={emitHostAction} />
         </div>
       )}
-
-      <SessionLifecycleControls phase={phase} players={players} run={runner.run} />
 
       <DiceRollOverlay
         activeRoll={activeDiceRoll}

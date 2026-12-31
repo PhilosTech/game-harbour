@@ -1,6 +1,12 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { AccountButton } from "@/components/bridge/account-button";
+import {
+  actionButtonClass,
+  actionGridClass,
+  primaryActionButtonClass,
+} from "@/components/bridge/action-button-styles";
+import { ActionIcon } from "@/components/bridge/action-icon";
 import { ArchivedGames } from "@/components/bridge/archived-games";
 import { DuplicateGameButton } from "@/components/bridge/duplicate-game-button";
 import { GameActionButton } from "@/components/bridge/game-action-button";
@@ -9,6 +15,7 @@ import { ReturnToSessionLink } from "@/components/bridge/return-to-session-link"
 import { RoomCodeCopy } from "@/components/bridge/room-code-copy";
 import { SignOutButton } from "@/components/bridge/sign-out-button";
 import { StartSessionButton } from "@/components/bridge/start-session-button";
+import { GameFacts } from "@/ecosystems/living-chronicles/components/game-facts";
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
 import { auth } from "@/lib/auth";
 import { getHostArchivedGames } from "@/server/game-lifecycle";
@@ -127,7 +134,7 @@ export default async function BridgePage({ params }: Props) {
                 key={game.id}
                 className="rounded-2xl border border-border bg-card p-5"
               >
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div>
                   <div>
                     <h3 className="text-lg font-semibold">
                       {pickLocalizedGameText(
@@ -144,19 +151,34 @@ export default async function BridgePage({ params }: Props) {
                       )}
                     </p>
                     <p className="mt-1 text-xs text-muted">
-                      {game._count.scenes} scenes ·{" "}
-                      {game.visibility === "PUBLIC"
+                                            {game.visibility === "PUBLIC"
                         ? t("visibilityPublic")
-                        : t("visibilityPrivate")}{" "}
-                      · {game.status.toLowerCase()}
+                        : t("visibilityPrivate")}
                     </p>
+                    <GameFacts game={game} />
                   </div>
-                  <div className="flex flex-wrap items-end gap-2">
+                  <div className={actionGridClass}>
+                    {activeSessionByGameId.get(game.id) ? (
+                      <ReturnToSessionLink
+                        href={routes.chronicles.session(
+                          locale,
+                          activeSessionByGameId.get(game.id)!.id,
+                        )}
+                        label={t("returnToSession")}
+                        className={primaryActionButtonClass}
+                      />
+                    ) : (
+                      <StartSessionButton
+                        gameId={game.id}
+                        sceneCount={game._count.scenes}
+                      />
+                    )}
                     {game.visibility === "PRIVATE" ? (
                       <Link
                         href={routes.chronicles.editGame(locale, game.id)}
-                        className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border px-4 text-sm hover:border-accent"
+                        className={actionButtonClass}
                       >
+                        <ActionIcon name="edit" />
                         {t("edit")}
                       </Link>
                     ) : null}
@@ -167,25 +189,12 @@ export default async function BridgePage({ params }: Props) {
                         sceneCount={game._count.scenes}
                       />
                     ) : null}
-                    {activeSessionByGameId.get(game.id) ? (
-                      <ReturnToSessionLink
-                        href={routes.chronicles.session(
-                          locale,
-                          activeSessionByGameId.get(game.id)!.id,
-                        )}
-                        label={t("returnToSession")}
-                      />
-                    ) : (
-                      <StartSessionButton
-                        gameId={game.id}
-                        sceneCount={game._count.scenes}
-                      />
-                    )}
                     {activeSessionByGameId.has(game.id) ? null : game.visibility === "PUBLIC" ? (
                       <GameActionButton
                         path={`/api/games/${game.id}`}
                         method="DELETE"
                         label={t("deletePublicGame")}
+                        icon="delete"
                         confirmText={t("deletePublicGameConfirm", {
                           title: pickLocalizedGameText(locale, game.titleRu, game.titleEn),
                           sessions: game._count.liveSessions,
@@ -197,6 +206,7 @@ export default async function BridgePage({ params }: Props) {
                         path={`/api/games/${game.id}/archive`}
                         method="POST"
                         label={t("archiveGame")}
+                        icon="archive"
                       />
                     )}
                   </div>
@@ -228,7 +238,7 @@ export default async function BridgePage({ params }: Props) {
                   key={game.id}
                   className="rounded-2xl border border-border bg-card p-5"
                 >
-                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
                     <div>
                       <h3 className="text-lg font-semibold">
                         {pickLocalizedGameText(
@@ -245,12 +255,11 @@ export default async function BridgePage({ params }: Props) {
                         )}
                       </p>
                       <p className="mt-1 text-xs text-muted">
-                        {game._count.scenes} scenes ·{" "}
-                        {t("sharedBy", { name: authorLabel })}
+                                                {t("sharedBy", { name: authorLabel })}
                       </p>
+                                              <GameFacts game={game} />
                     </div>
-                    <div className="flex flex-wrap items-end gap-2">
-                      <DuplicateGameButton gameId={game.id} />
+                    <div className={actionGridClass}>
                       {activeSessionByGameId.get(game.id) ? (
                         <ReturnToSessionLink
                           href={routes.chronicles.session(
@@ -258,6 +267,7 @@ export default async function BridgePage({ params }: Props) {
                             activeSessionByGameId.get(game.id)!.id,
                           )}
                           label={t("returnToSession")}
+                          className={primaryActionButtonClass}
                         />
                       ) : (
                         <StartSessionButton
@@ -265,6 +275,7 @@ export default async function BridgePage({ params }: Props) {
                           sceneCount={game._count.scenes}
                         />
                       )}
+                      <DuplicateGameButton gameId={game.id} />
                     </div>
                   </div>
                 </li>

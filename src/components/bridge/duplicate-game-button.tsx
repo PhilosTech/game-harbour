@@ -1,5 +1,7 @@
 "use client";
 
+import { actionButtonClass } from "@/components/bridge/action-button-styles";
+import { ActionIcon } from "@/components/bridge/action-icon";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -58,8 +60,9 @@ export function DuplicateGameButton({
         onClick={onDuplicate}
         disabled={isLoading}
         aria-label={t("duplicateGame")}
-        className="min-h-11 rounded-xl border border-border px-4 text-sm hover:border-accent disabled:opacity-60"
+        className={actionButtonClass}
       >
+        <ActionIcon name="copy" />
         {isLoading ? "..." : t("duplicateGame")}
       </button>
       {error ? (

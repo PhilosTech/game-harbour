@@ -1,5 +1,8 @@
 "use client";
 
+import { actionButtonClass } from "@/components/bridge/action-button-styles";
+import { ActionIcon } from "@/components/bridge/action-icon";
+import { HintButton } from "@/components/shared/hint-button";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -54,20 +57,15 @@ export function PublishGameButton({
 
   return (
     <div className="flex flex-col gap-2">
-      <button
-        type="button"
+      <HintButton
         onClick={onPublish}
-        disabled={isLoading || isBlocked}
-        title={isBlocked ? t("noScenesHint") : undefined}
-        className="min-h-11 rounded-xl border border-border px-4 text-sm hover:border-accent disabled:opacity-60"
+        isBusy={isLoading}
+        blockedHint={isBlocked ? t("noScenesPublishHint") : null}
+        className={actionButtonClass}
       >
+        <ActionIcon name="publish" />
         {isLoading ? "..." : t("makePublic")}
-      </button>
-      {isBlocked ? (
-        <p className="max-w-xs text-xs text-muted">
-          {t("noScenesPublishHint")}
-        </p>
-      ) : null}
+      </HintButton>
       {error ? (
         <p className="text-xs text-red-400" role="alert">
           {error}

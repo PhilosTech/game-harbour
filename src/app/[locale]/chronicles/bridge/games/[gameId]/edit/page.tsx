@@ -40,8 +40,8 @@ export default async function EditGamePage({ params }: Props) {
           href={routes.chronicles.bridge(locale)}
           label={t("backToDashboard")}
         />
-        <h1 className="text-2xl font-bold">{t("editGame")}</h1>
-        <p className="text-muted">{title}</p>
+        <p className="text-sm text-muted">{t("editGame")}</p>
+        <h1 className="break-words text-3xl font-bold text-accent">{title}</h1>
       </header>
 
       <GameEditor
