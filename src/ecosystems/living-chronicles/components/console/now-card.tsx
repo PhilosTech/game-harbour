@@ -8,6 +8,7 @@ import type { SessionSceneData } from "@/types/session-scene";
 import { useHostConsole } from "./console-context";
 import { ConsolePanel } from "./console-panel";
 import { primaryButtonClass } from "./console-styles";
+import { HiddenEventCard } from "./hidden-event-card";
 import { NowStepAction } from "./now-step-action";
 import { PlayersSeeLine } from "./players-see-line";
 
@@ -66,6 +67,7 @@ export function NowCard() {
           );
         })}
       </ol>
+      <HiddenEventCard sceneKey={scene.scene.sceneKey} />
       <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
         <input
           type="checkbox"

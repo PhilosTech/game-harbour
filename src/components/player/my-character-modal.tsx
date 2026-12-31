@@ -1,18 +1,23 @@
 "use client";
 
 import { CharacterCard } from "@/components/player/character-card";
-import type { PlayerCharacterSnapshot } from "@/types/character";
+import type { HeroSheet } from "@/session-engine/room-events";
+import type { LobbyHeroSlotSnapshot, PlayerCharacterSnapshot } from "@/types/character";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 
 type MyCharacterModalProps = {
   character: PlayerCharacterSnapshot;
+  sheet?: HeroSheet | null;
+  heroSlots?: LobbyHeroSlotSnapshot[];
   isOpen: boolean;
   onClose: () => void;
 };
 
 export function MyCharacterModal({
   character,
+  sheet,
+  heroSlots,
   isOpen,
   onClose,
 }: MyCharacterModalProps) {
@@ -55,7 +60,7 @@ export function MyCharacterModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="my-character-title"
-        className="w-full max-w-md rounded-2xl border border-border bg-card p-5 shadow-xl"
+        className="max-h-full w-full max-w-md overflow-y-auto rounded-2xl border border-border bg-card p-5 shadow-xl"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between gap-2">
@@ -72,7 +77,7 @@ export function MyCharacterModal({
             {t("close")}
           </button>
         </div>
-        <CharacterCard character={character} />
+        <CharacterCard character={character} sheet={sheet} heroSlots={heroSlots} />
       </div>
     </div>
   );

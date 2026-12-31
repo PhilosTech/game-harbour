@@ -1,7 +1,9 @@
 "use client";
 
+import { HeroSheetBlock } from "@/ecosystems/living-chronicles/components/player/hero-sheet-block";
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
-import type { PlayerCharacterSnapshot } from "@/types/character";
+import type { HeroSheet } from "@/session-engine/room-events";
+import type { LobbyHeroSlotSnapshot, PlayerCharacterSnapshot } from "@/types/character";
 import { useLocale, useTranslations } from "next-intl";
 
 type CharacterCardProps = {
@@ -9,12 +11,16 @@ type CharacterCardProps = {
   compact?: boolean;
   /** Hide shared traits block (e.g. when lobby renders it separately). */
   heroOnly?: boolean;
+  sheet?: HeroSheet | null;
+  heroSlots?: LobbyHeroSlotSnapshot[];
 };
 
 export function CharacterCard({
   character,
   compact = false,
   heroOnly = false,
+  sheet,
+  heroSlots = [],
 }: CharacterCardProps) {
   const t = useTranslations("play");
   const locale = useLocale();
@@ -59,6 +65,8 @@ export function CharacterCard({
           </div>
         </div>
       ) : null}
+
+      {sheet ? <HeroSheetBlock sheet={sheet} heroSlots={heroSlots} /> : null}
 
       {!heroOnly && character.heroSlotId ? (
         <div className="space-y-1">

@@ -7,6 +7,7 @@ import type { ConsoleScene } from "@/ecosystems/living-chronicles/lib/console/co
 import { useHostConsole } from "./console-context";
 import { ConsolePanel } from "./console-panel";
 import { buttonClass, primaryButtonClass } from "./console-styles";
+import { DicePlanControls } from "./dice-plan-controls";
 import { RollCheckPicker } from "./roll-check-picker";
 import { RollParticipants } from "./roll-participants";
 import { RollPreviewLine } from "./roll-preview-line";
@@ -60,6 +61,7 @@ function RollHelperForm({ scene }: { scene: ConsoleScene }) {
       {isSkipped ? null : (
         <>
           <RollParticipants helper={helper} />
+          <DicePlanControls helper={helper} />
           <RollPreviewLine helper={helper} />
           <div className="flex flex-wrap gap-2">
             <button type="button" className={primaryButtonClass} disabled={isBusy || !helper.playerId} onClick={() => send(false)}>

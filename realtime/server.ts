@@ -86,6 +86,10 @@ function hostChannel(sessionId: string) {
   return `session:${sessionId}:host`;
 }
 
+function playerChannel(sessionId: string, playerId: string) {
+  return `session:${sessionId}:player:${playerId}`;
+}
+
 const actionContext: HostActionContext = {
   newId: () => randomUUID(),
   rng: Math.random,
@@ -136,16 +140,26 @@ async function persistAndBroadcast(
   }
 }
 
-async function emitRoomState(sessionId: string) {
+async function emitRoomState(sessionId: string, { hostOnly = false } = {}) {
   const state = await getRoomState(sessionId);
   if (!state) {
     return;
   }
 
-  io.to(roomChannel(sessionId)).emit(
-    "room:state",
-    sanitizeStateForPlayers(state),
-  );
+  if (!hostOnly) {
+    const playerChannels = state.players.map((player) =>
+      playerChannel(sessionId, player.id),
+    );
+    io.to(roomChannel(sessionId))
+      .except(playerChannels)
+      .emit("room:state", sanitizeStateForPlayers(state));
+    for (const player of state.players) {
+      io.to(playerChannel(sessionId, player.id)).emit(
+        "room:state",
+        sanitizeStateForPlayers(state, player.id),
+      );
+    }
+  }
   io.to(hostChannel(sessionId)).emit("room:state", state);
 }
 
@@ -179,13 +193,14 @@ io.on("connection", (socket: Socket) => {
             return;
           }
           socket.join(roomChannel(session.id));
+          socket.join(playerChannel(session.id, payload.playerId));
         }
 
         const state = await getRoomState(session.id);
         const clientState =
           payload.role === "host" || !state
             ? state
-            : sanitizeStateForPlayers(state);
+            : sanitizeStateForPlayers(state, payload.playerId);
 
         ack?.({ ok: true, state: clientState });
         socket.emit("room:state", clientState);
@@ -207,6 +222,8 @@ io.on("connection", (socket: Socket) => {
           return;
         }
         const action = parsed.action;
+        // Players must not notice a hidden roll, not even as a state refresh.
+        const hostOnly = action.type === "hidden_rolled";
 
         if (action.type === "session_started") {
           const record = await startLiveSession(
@@ -266,7 +283,7 @@ io.on("connection", (socket: Socket) => {
           await persistAndBroadcast(payload.sessionId, plan.events);
         }
 
-        await emitRoomState(payload.sessionId);
+        await emitRoomState(payload.sessionId, { hostOnly });
         ack?.({ ok: true });
       } catch (error) {
         ack?.({

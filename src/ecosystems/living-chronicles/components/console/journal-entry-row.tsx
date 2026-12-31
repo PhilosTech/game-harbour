@@ -10,6 +10,7 @@ import {
 } from "@/ecosystems/living-chronicles/lib/console/console-labels";
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
 import type { JournalEntry } from "@/session-engine/room-events";
+import { findHiddenTable } from "@/session-engine/room-hidden-event";
 import { useFlagLabels, useHostConsole } from "./console-context";
 import { buttonClass, limitBadgeClass } from "./console-styles";
 import { useRollBreakdown } from "./roll-result";
@@ -18,6 +19,7 @@ import { useRollBreakdown } from "./roll-result";
 export function JournalEntryRow({ entry }: { entry: JournalEntry }) {
   const t = useTranslations("hostConsole.journal");
   const tOutcomes = useTranslations("hostConsole.outcomes");
+  const tDice = useTranslations("diceSession.hidden");
   const { room, locale, run, isBusy } = useHostConsole();
   const flags = useFlagLabels();
   const breakdown = useRollBreakdown();
@@ -42,6 +44,15 @@ export function JournalEntryRow({ entry }: { entry: JournalEntry }) {
           value: formatVariableValue(definition, item.value, locale, flags),
         });
       }
+      case "hidden_rolled": {
+        const row = item.rowIndex === null ? undefined : findHiddenTable(room.game, item.sceneKey)?.[item.rowIndex];
+        const text = row ? pickLocalizedGameText(locale, row.textRu, row.textEn) : "";
+        return tDice("journalRolled", { value: item.value, text });
+      }
+      case "hidden_applied": {
+        const effects = item.effects.map((effect) => formatEffect(effect, room.game, locale, flags)).join(", ");
+        return tDice("journalApplied", { effects });
+      }
       case "event_undone": {
         const target = room.journal.find((other) => other.eventId === item.targetEventId);
         return t("undoneEvent", { label: target ? describe(target) : "" });
@@ -54,7 +65,8 @@ export function JournalEntryRow({ entry }: { entry: JournalEntry }) {
     }
   };
 
-  const isUndoable = entry.kind === "outcome_applied" || entry.kind === "variable_adjusted";
+  const isUndoable =
+    entry.kind === "outcome_applied" || entry.kind === "variable_adjusted" || entry.kind === "hidden_applied";
   const undone = isUndoable && entry.undone;
   const atLimit = isUndoable ? entry.atLimit : [];
 

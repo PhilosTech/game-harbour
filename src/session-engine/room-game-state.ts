@@ -15,6 +15,7 @@ import type {
 export const UNDOABLE_EVENT_TYPES = new Set<PersistedRoomEvent["type"]>([
   "outcome_applied",
   "variable_adjusted",
+  "hidden_applied",
 ]);
 
 function withPendingCheck(
@@ -106,6 +107,24 @@ export function applyGameStateEvent(
         atLimit: [],
         undone: false,
       });
+    case "hidden_rolled":
+      return appendJournal(state, {
+        ...base,
+        kind: "hidden_rolled",
+        sceneKey: event.sceneKey,
+        value: event.value,
+        rowIndex: event.rowIndex,
+      });
+    case "hidden_applied":
+      return appendJournal(state, {
+        ...base,
+        kind: "hidden_applied",
+        sceneKey: event.sceneKey,
+        rowIndex: event.rowIndex,
+        effects: event.effects,
+        atLimit: [],
+        undone: false,
+      });
     case "event_undone":
       return appendJournal(state, {
         ...base,
@@ -161,7 +180,8 @@ export function resetSceneCheckState(state: RoomState): RoomState {
 function toGameStateEvents(events: PersistedRoomEvent[]): GameStateEvent[] {
   const result: GameStateEvent[] = [];
   for (const event of events) {
-    if (event.type === "outcome_applied") {
+    if (event.type === "outcome_applied" || event.type === "hidden_applied") {
+      // Replay treats both the same way: a list of effects that can be undone.
       result.push({
         eventId: event.id,
         type: "outcome_applied",
@@ -200,7 +220,7 @@ export function finalizeGameState(
   const undone = new Set(replay.undoneEventIds);
 
   const journal = state.journal.map((entry) =>
-    entry.kind === "outcome_applied" || entry.kind === "variable_adjusted"
+    entry.kind === "outcome_applied" || entry.kind === "variable_adjusted" || entry.kind === "hidden_applied"
       ? {
           ...entry,
           atLimit: replay.atLimitByEvent[entry.eventId] ?? [],

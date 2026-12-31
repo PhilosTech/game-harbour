@@ -12,10 +12,11 @@ import type {
   EndingForecast,
   HostNotesState,
   PlayerCheckPrompt,
+  RelationKind,
   VariableValue,
   VariableValues,
 } from "@/ecosystems/living-chronicles/game-state";
-import { createEmptyRoomGameData, type RoomGameData } from "./room-game";
+import { createEmptyRoomGameData, type RoomGameData, type RoomSkillTag } from "./room-game";
 
 export type SessionPhase = "LOBBY" | "ACTIVE" | "ENDED";
 
@@ -90,6 +91,8 @@ export type RoomEventPayload =
   | { type: "check_cancelled"; requestId: string }
   | { type: "check_rolled"; check: CheckRoll }
   | { type: "check_verdict"; verdict: CheckVerdict }
+  | { type: "hidden_rolled"; sceneKey: string; value: number; rowIndex: number | null }
+  | { type: "hidden_applied"; sceneKey: string; rowIndex: number; effects: Effect[] }
   | {
       type: "outcome_applied";
       sceneKey: string;
@@ -165,6 +168,15 @@ export type JournalEntry = JournalBase &
         atLimit: string[];
         undone: boolean;
       }
+    | { kind: "hidden_rolled"; sceneKey: string; value: number; rowIndex: number | null }
+    | {
+        kind: "hidden_applied";
+        sceneKey: string;
+        rowIndex: number;
+        effects: Effect[];
+        atLimit: string[];
+        undone: boolean;
+      }
     | { kind: "event_undone"; targetEventId: string }
     | { kind: "ending_declared"; endingKey: string; manual: boolean }
   );
@@ -172,6 +184,12 @@ export type JournalEntry = JournalBase &
 export type PersistedRoomEvent = RoomEventPayload & {
   id: string;
   createdAt: string;
+};
+
+/** A player's own skills and relations; never broadcast to the whole room. */
+export type HeroSheet = {
+  skills: RoomSkillTag[];
+  relations: { heroSlotId: string; kind: RelationKind; noteRu: string; noteEn: string }[];
 };
 
 export type RoomState = {
@@ -205,6 +223,8 @@ export type RoomState = {
   skippedGroups: string[];
   hostNotes: HostNotesState;
   forecast: EndingForecast | null;
+  /** Filled only in the state sent to one player. */
+  heroSheet: HeroSheet | null;
 };
 
 /** Sent only to the host channel; everything else is broadcast to the whole room. */
@@ -213,6 +233,8 @@ export const HOST_ONLY_EVENT_TYPES = new Set<RoomEventPayload["type"]>([
   "check_requested",
   "check_cancelled",
   "check_rolled",
+  "hidden_rolled",
+  "hidden_applied",
   "outcome_applied",
   "event_undone",
   "variable_adjusted",
@@ -259,5 +281,6 @@ export function createInitialRoomState(
     skippedGroups: [],
     hostNotes: {},
     forecast: null,
+    heroSheet: null,
   };
 }

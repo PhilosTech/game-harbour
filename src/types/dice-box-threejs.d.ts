@@ -29,6 +29,7 @@ declare module "@3d-dice/dice-box-threejs" {
     initialized: boolean;
     initialize(): Promise<void>;
     roll(notation: string): Promise<unknown>;
+    add(notation: string): Promise<unknown>;
     clear(): void;
   }
 }

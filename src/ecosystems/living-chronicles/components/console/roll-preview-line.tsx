@@ -4,10 +4,13 @@ import { useTranslations } from "next-intl";
 import type { RollHelperState } from "@/ecosystems/living-chronicles/hooks/use-roll-helper";
 import { formatSigned as signed, traitLabelFor } from "@/ecosystems/living-chronicles/lib/console/console-labels";
 import { useHostConsole } from "./console-context";
+import { useDiceReasons } from "./use-dice-reasons";
 
 /** What the server will add before the die is rolled; the server still does the real math. */
 export function RollPreviewLine({ helper }: { helper: RollHelperState }) {
   const t = useTranslations("hostConsole.roll");
+  const tDice = useTranslations("diceSession.roll");
+  const describeReasons = useDiceReasons();
   const { room, locale } = useHostConsole();
   const preview = helper.preview;
   if (!preview) return <p className="text-sm text-muted">{t("scaleDie", { sides: helper.sides })}</p>;
@@ -17,11 +20,32 @@ export function RollPreviewLine({ helper }: { helper: RollHelperState }) {
   if (preview.helpBonus) parts.push(t("helpPart", { value: preview.helpBonus }));
   if (preview.weaknessPenalty) parts.push(t("weaknessPart", { value: preview.weaknessPenalty }));
 
+  const { bonus, hindrance, strengthAsDie } = preview.plan ?? {};
+  const dice = [`d${helper.sides}`, ...(bonus ? [`+d${bonus.sides}`] : []), ...(hindrance ? [`-d${hindrance.sides}`] : [])];
+  // The d8 stands for the strength, so its flat "+0" would only confuse.
+  if (strengthAsDie) parts.shift();
+
   return (
-    <p className="rounded-xl bg-background/40 p-2 text-sm">
-      d{helper.sides} {signed(preview.modifier)}
-      <span className="text-muted"> ({parts.join(", ")})</span>
-      {helper.dc !== null ? <span> · {t("dcShort", { dc: helper.dc })}</span> : null}
-    </p>
+    <div className="rounded-xl bg-background/40 p-2 text-sm">
+      <p>
+        {dice.join(" ")} {signed(preview.modifier)}
+        {parts.length > 0 ? <span className="text-muted"> ({parts.join(", ")})</span> : null}
+        {helper.dc !== null ? <span> · {t("dcShort", { dc: helper.dc })}</span> : null}
+      </p>
+      {bonus ? (
+        <p className="text-emerald-300">
+          {tDice("bonusLine", { sides: bonus.sides, reasons: describeReasons(bonus.reasons) })}
+          {strengthAsDie && trait ? ` (${trait})` : ""}
+        </p>
+      ) : null}
+      {hindrance ? (
+        <p className="text-amber-300">
+          {tDice("hindranceLine", {
+            sides: hindrance.sides,
+            reasons: describeReasons(hindrance.reasons, helper.check?.requiredTag),
+          })}
+        </p>
+      ) : null}
+    </div>
   );
 }

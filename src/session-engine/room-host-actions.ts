@@ -8,6 +8,7 @@ import {
 } from "./room-checks";
 import type { RoomEventPayload, RoomState } from "./room-events";
 import { findSceneGameData, transitionNarrationId } from "./room-game";
+import { planHiddenApply, planHiddenRoll } from "./room-hidden-event";
 import type { HostAction } from "./room-host-action-schema";
 
 /** Actions with their own DB side effects, handled by the realtime server directly. */
@@ -120,7 +121,9 @@ function planEventUndone(
 ): PlanResult {
   const target = state.journal.find((entry) => entry.eventId === action.eventId);
   const canUndo =
-    (target?.kind === "outcome_applied" || target?.kind === "variable_adjusted") &&
+    (target?.kind === "outcome_applied" ||
+      target?.kind === "variable_adjusted" ||
+      target?.kind === "hidden_applied") &&
     !target.undone;
   return canUndo ? planned(action) : planError("Nothing to undo");
 }
@@ -162,6 +165,10 @@ export function planHostAction(
         : planError("No check requested");
     case "outcome_applied":
       return planOutcomeApplied(action, state);
+    case "hidden_rolled":
+      return planHiddenRoll(state, action.sceneKey, context.rng);
+    case "hidden_applied":
+      return planHiddenApply(state, action.sceneKey, action.rowIndex);
     case "variable_adjusted":
       return planVariableAdjusted(action, state);
     case "event_undone":

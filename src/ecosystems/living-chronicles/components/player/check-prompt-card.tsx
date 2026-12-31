@@ -13,6 +13,7 @@ type CheckPromptCardProps = {
 // Players see only the trait and their dice: DC, bonuses and totals stay with the host.
 export function CheckPromptCard({ prompt, onRoll }: CheckPromptCardProps) {
   const t = useTranslations("playerStage");
+  const tReasons = useTranslations("diceSession.player.reasons");
   const titleId = useId();
   const [isRolling, setIsRolling] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -40,6 +41,15 @@ export function CheckPromptCard({ prompt, onRoll }: CheckPromptCardProps) {
       <p className="mt-1 text-sm text-muted">
         {t("checkDice", { dice: prompt.dice.join(", ") })}
       </p>
+      {prompt.modifiers ? (
+        <ul className="mt-1 text-sm">
+          {prompt.modifiers.map((die) => (
+            <li key={die.role} className={die.role === "bonus" ? "text-emerald-300" : "text-amber-300"}>
+              {die.role === "bonus" ? "+" : "-"}d{die.sides}: {die.reasons.map((reason) => tReasons(reason)).join(", ")}
+            </li>
+          ))}
+        </ul>
+      ) : null}
 
       <button
         type="button"

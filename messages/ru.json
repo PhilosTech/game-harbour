@@ -734,6 +734,56 @@
       "undo": "Отменить"
     }
   },
+  "diceSession": {
+    "reasons": {
+      "strength": "сильная сторона",
+      "bond": "связка героев",
+      "favored": "профильная задача",
+      "help": "помощь",
+      "missing_tag": "нет умения «{skill}»",
+      "missingSkill": "нет нужного умения",
+      "hazard": "опасная сцена",
+      "host": "добавил ведущий"
+    },
+    "roll": {
+      "bonusDie": "Кубик бонуса",
+      "bonusAuto": "По правилам",
+      "bonusNone": "Без бонуса",
+      "hindranceDie": "Кубик помехи d6",
+      "bonusLine": "бонус d{sides}: {reasons}",
+      "hindranceLine": "помеха d{sides}: {reasons}",
+      "helpers": "Помогают (бонус один раз)",
+      "conflictHelper": "{player} - конфликт, помочь не может",
+      "bondHelper": "{player} - связка",
+      "rollerWithSkill": "{player} - есть нужное умение",
+      "requiredSkill": "Нужное умение: {skill}"
+    },
+    "hidden": {
+      "button": "Скрытое событие",
+      "hint": "Игроки не увидят бросок.",
+      "result": "d12 = {value}",
+      "noRow": "Для этого значения в таблице нет строки.",
+      "apply": "Применить эффект: {effects}",
+      "applied": "Эффект применён.",
+      "journalRolled": "Скрытое событие: d12 = {value}. {text}",
+      "journalApplied": "Эффект скрытого события: {effects}"
+    },
+    "player": {
+      "reasons": {
+        "strength": "сильная сторона",
+        "bond": "связка",
+        "favored": "ваш профиль",
+        "help": "помощь",
+        "missing_tag": "нет умения",
+        "hazard": "опасность",
+        "host": "решение ведущего"
+      },
+      "skills": "Умения",
+      "relations": "Отношения",
+      "conflict": "Конфликт",
+      "bond": "Связка"
+    }
+  },
   "generation": {
     "title": "Игра через AI",
     "hint": "1) Заполните настройки и скопируйте промпт каркаса в AI. 2) Вставьте ответ и исправьте ошибки. 3) Запросите тексты пачками. 4) Проверьте и сохраните. Черновик не пропадает при перезагрузке.",
