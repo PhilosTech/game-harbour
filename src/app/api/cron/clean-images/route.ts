@@ -4,7 +4,7 @@ import { cleanUpImages } from "@/server/game-images";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-/** Called daily by Vercel Schedules (vercel.json), which sends CRON_SECRET as a bearer token. */
+/** Called weekly by Vercel Schedules (vercel.json), which sends CRON_SECRET as a bearer token. */
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {

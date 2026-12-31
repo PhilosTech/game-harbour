@@ -87,7 +87,7 @@ Game models belong to their ecosystem. The schema has no "ecosystem" field yet; 
 
 Content is bilingual: `*Ru` / `*En` field pairs.
 
-Storage: keys are built in `src/lib/image-keys.ts` (`users/<host display name>_<host id>/<game slug>_<game id>/scenes/<scene id>/...`; older files stay under `games/`), a new key for every upload; the public URL is `S3_PUBLIC_URL`. `src/server/game-images.ts` copies files for a cloned game and deletes files a save has released, unless another game or a played session still uses them. A daily job (`vercel.json`, `/api/cron/clean-images`) removes files older than 7 days that nothing refers to. A bucket must therefore serve one database only.
+Storage: keys are built in `src/lib/image-keys.ts` (`users/<host display name>_<host id>/<game slug>_<game id>/scenes/<scene id>/...`; older files stay under `games/`), a new key for every upload; the public URL is `S3_PUBLIC_URL`. `src/server/game-images.ts` copies files for a cloned game and deletes files a save has released, unless another game or a played session still uses them. A weekly job (`vercel.json`, `/api/cron/clean-images`) removes files older than 7 days that nothing refers to. A bucket must therefore serve one database only.
 
 ---
 
@@ -129,7 +129,7 @@ Change the database schema only through migrations (`npm run db:migrate`). `db:p
 | Files | Cloudflare R2 |
 | Realtime (Socket.io) | Render (`render.yaml`) - Vercel is not suited to long-lived WebSockets |
 
-Vercel variables: `DATABASE_URL` (Neon, `?sslmode=require`), `AUTH_SECRET`, `AUTH_URL`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_REALTIME_URL` (Render service URL), `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET`, `S3_PUBLIC_URL`, `CRON_SECRET` (daily image clean-up). For R2 the region is forced to `auto` in code. Full annotated list: `.env.example`.
+Vercel variables: `DATABASE_URL` (Neon, `?sslmode=require`), `AUTH_SECRET`, `AUTH_URL`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_REALTIME_URL` (Render service URL), `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET`, `S3_PUBLIC_URL`, `CRON_SECRET` (weekly image clean-up). For R2 the region is forced to `auto` in code. Full annotated list: `.env.example`.
 
 Render: `DATABASE_URL` (same Neon database), `NEXT_PUBLIC_APP_URL` (Vercel domain); `REALTIME_PORT` is set in `render.yaml`.
 

@@ -76,7 +76,7 @@ async function deleteKeys(keys: string[]): Promise<number> {
 
 /**
  * Call after the change is saved. Files used by another game or a played session stay.
- * Never throws: the save has already succeeded, and the daily clean-up retries.
+ * Never throws: the save has already succeeded, and the weekly clean-up retries.
  */
 export async function deleteReleasedImages(urls: string[]): Promise<void> {
   const base = publicBase();
