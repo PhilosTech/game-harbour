@@ -1,0 +1,56 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { ValidationIssueList } from "../editor/validation-issue-list";
+import type { SaveError } from "@/ecosystems/living-chronicles/hooks/use-generation-save";
+import { ProblemList } from "./problem-list";
+import { primaryButtonClass } from "./styles";
+
+type SaveStepProps = {
+  hasExisting: boolean;
+  canSave: boolean;
+  isSaving: boolean;
+  error: SaveError | null;
+  onSave: (mode: "append" | "replace") => void;
+};
+
+export function SaveStep({ hasExisting, canSave, isSaving, error, onSave }: SaveStepProps) {
+  const t = useTranslations("generation.save");
+  const te = useTranslations("gameEditor");
+  const [isReplace, setIsReplace] = useState(false);
+
+  return (
+    <div className="space-y-3">
+      {hasExisting ? (
+        <fieldset className="space-y-1">
+          <legend className="text-xs text-muted">{t("mode")}</legend>
+          {[false, true].map((value) => (
+            <label key={String(value)} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
+              <input type="radio" checked={isReplace === value} onChange={() => setIsReplace(value)} />
+              {t(value ? "replace" : "append")}
+            </label>
+          ))}
+        </fieldset>
+      ) : null}
+      {canSave ? null : <p className="text-xs text-muted">{t("notReady")}</p>}
+      <button
+        type="button"
+        onClick={() => onSave(isReplace ? "replace" : "append")}
+        disabled={!canSave || isSaving}
+        className={`${primaryButtonClass} w-full`}
+      >
+        {isSaving ? t("saving") : t("button")}
+      </button>
+      {error ? (
+        <div className="space-y-2">
+          <p role="alert" className="text-sm text-red-400">
+            {te.has(`errors.${error.code}`) ? te(`errors.${error.code}`) : t("failed")}
+          </p>
+          <ProblemList problems={error.problems} sceneKeys={[]} />
+          <ValidationIssueList issues={error.issues} tone="error" />
+        </div>
+      ) : null}
+    </div>
+  );
+}

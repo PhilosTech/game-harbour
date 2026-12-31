@@ -10,6 +10,8 @@ import { sceneKeySchema } from "@/lib/scene-key";
 import { createUniqueGameSlug } from "@/lib/slug";
 import { assignStableKeys } from "@/lib/setup-key";
 import { importedSceneSchema } from "@/lib/ai-scene-import";
+import type { saveGenerationSchema } from "@/ecosystems/living-chronicles/server/generation-rows";
+import { saveGeneration } from "@/ecosystems/living-chronicles/server/generation-save-service";
 import {
   gameStateInputSchema,
   sceneCheckInputSchema,
@@ -75,6 +77,8 @@ const sceneTaskInputSchema = z.object({
 
 const sceneIllustrationInputSchema = z.object({
   imageUrl: z.string().trim().max(2000),
+  labelRu: z.string().trim().max(200).optional().default(""),
+  labelEn: z.string().trim().max(200).optional().default(""),
 });
 
 export const updateSceneSchema = z
@@ -267,6 +271,8 @@ export async function duplicateGameForHost(
             sceneId: created.id,
             order: illustration.order,
             imageUrl: illustration.imageUrl,
+            labelRu: illustration.labelRu,
+            labelEn: illustration.labelEn,
           })),
         });
       }
@@ -616,6 +622,15 @@ export async function importGameScenes(
   });
 }
 
+export async function saveGeneratedGame(
+  hostId: string,
+  gameId: string,
+  input: z.infer<typeof saveGenerationSchema>,
+) {
+  await assertGameIsEditable(hostId, gameId);
+  await saveGeneration(gameId, input);
+}
+
 export async function updateHostGame(
   hostId: string,
   gameId: string,
@@ -740,11 +755,13 @@ export async function updateGameScene(
     if (data.illustrations.length > 0) {
       await tx.gameSceneIllustration.createMany({
         data: data.illustrations
-          .filter((illustration) => illustration.imageUrl)
+          .filter((illustration) => illustration.imageUrl || illustration.labelRu || illustration.labelEn)
           .map((illustration, index) => ({
             sceneId,
             order: index + 1,
-            imageUrl: illustration.imageUrl,
+            imageUrl: illustration.imageUrl || null,
+            labelRu: illustration.labelRu,
+            labelEn: illustration.labelEn,
           })),
       });
     }

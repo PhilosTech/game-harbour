@@ -1,10 +1,11 @@
 "use client";
 
-import { AiSceneImporter } from "@/components/bridge/ai-scene-importer";
 import {
   GameSetupEditor,
   type SetupLabel,
 } from "@/components/bridge/game-setup-editor";
+import { GenerationPanel } from "@/ecosystems/living-chronicles/components/generation/generation-panel";
+import { toGenerationGameData } from "@/ecosystems/living-chronicles/generation/draft/game-data";
 import { GameStateEditor } from "@/ecosystems/living-chronicles/components/editor/game-state-editor";
 import { SceneCard } from "@/ecosystems/living-chronicles/components/editor/scene-card";
 import type {
@@ -94,6 +95,12 @@ export function GameEditor({
       level: generationSettings.level,
     }),
     [gameState.variables, heroSlots, traits, generationSettings.level],
+  );
+
+  const generationData = useMemo(
+    () =>
+      toGenerationGameData({ titleRu, titleEn, descriptionRu, descriptionEn, masterNotes, heroSlots, traits }),
+    [titleRu, titleEn, descriptionRu, descriptionEn, masterNotes, heroSlots, traits],
   );
 
   const saveMetadata = async (event: FormEvent<HTMLFormElement>) => {
@@ -295,20 +302,11 @@ export function GameEditor({
         languages={stateLanguages}
       />
 
-      <AiSceneImporter
+      <GenerationPanel
         gameId={gameId}
-        initialGenerationSettings={generationSettings}
+        gameData={generationData}
+        initialSettings={generationSettings}
         existingSceneCount={scenes.length}
-        gameContext={{
-          titleRu,
-          titleEn,
-          descriptionRu,
-          descriptionEn,
-          heroSlots,
-          traits,
-          traitPointsPerStat,
-        }}
-        onScenesSaved={() => router.refresh()}
       />
 
       <section className="space-y-4">

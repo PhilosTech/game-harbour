@@ -18,7 +18,12 @@ export function useSceneEditForm(gameId: string, scene: EditorSceneDto, onSaved:
   );
   const [backgroundUrl, setBackgroundUrl] = useState(scene.imageUrl ?? "");
   const [illustrations, setIllustrations] = useState<IllustrationRow[]>(() =>
-    scene.illustrations.map((item) => ({ clientId: item.id, imageUrl: item.imageUrl })),
+    scene.illustrations.map(({ id, imageUrl, labelRu, labelEn }) => ({
+      clientId: id,
+      imageUrl: imageUrl ?? "",
+      labelRu,
+      labelEn,
+    })),
   );
   const [checks, setChecks] = useState(() => toEditorRows(scene.checks));
   const [outcomes, setOutcomes] = useState(() => toEditorRows(scene.outcomes));
@@ -54,8 +59,8 @@ export function useSceneEditForm(gameId: string, scene: EditorSceneDto, onSaved:
         }))
         .filter((task) => task.textRu || task.textEn),
       illustrations: illustrations
-        .filter((item) => item.imageUrl.trim())
-        .map((item) => ({ imageUrl: item.imageUrl.trim() })),
+        .filter((item) => item.imageUrl.trim() || item.labelRu || item.labelEn)
+        .map((item) => ({ imageUrl: item.imageUrl.trim(), labelRu: item.labelRu, labelEn: item.labelEn })),
       checks,
       outcomes,
     });

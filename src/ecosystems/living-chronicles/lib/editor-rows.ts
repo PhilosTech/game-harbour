@@ -3,7 +3,7 @@ export type Languages = { ru: boolean; en: boolean };
 
 export type SceneTaskRow = { clientId: string; textRu: string; textEn: string; heroSlotId: string | null };
 
-export type IllustrationRow = { clientId: string; imageUrl: string };
+export type IllustrationRow = { clientId: string; imageUrl: string; labelRu: string; labelEn: string };
 
 /** Editor row: `id` is absent until saved; `clientId` is the stable React key (the server ignores it). */
 export type EditorRow<T extends { id: string }> = Omit<T, "id"> & { id?: string; clientId: string };

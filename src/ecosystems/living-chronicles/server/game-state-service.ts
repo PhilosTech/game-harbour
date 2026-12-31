@@ -159,7 +159,7 @@ export async function saveGameState(gameId: string, input: GameStateInput): Prom
   return { ...state, warnings };
 }
 
-function variableData(row: GameStateInput["variables"][number], index: number) {
+export function variableData(row: GameStateInput["variables"][number], index: number) {
   return {
     order: index + 1,
     key: row.key,
@@ -174,7 +174,7 @@ function variableData(row: GameStateInput["variables"][number], index: number) {
   };
 }
 
-function endingData(row: GameStateInput["endings"][number], index: number) {
+export function endingData(row: GameStateInput["endings"][number], index: number) {
   return {
     order: index + 1,
     key: row.key,
@@ -213,7 +213,7 @@ export async function syncSceneChecksAndOutcomes(
   });
 }
 
-function checkData(row: SceneCheckInput, index: number) {
+export function checkData(row: SceneCheckInput, index: number) {
   return {
     order: index + 1,
     group: row.group,
@@ -225,7 +225,7 @@ function checkData(row: SceneCheckInput, index: number) {
   };
 }
 
-function outcomeData(row: SceneOutcomeInput, index: number) {
+export function outcomeData(row: SceneOutcomeInput, index: number) {
   return {
     order: index + 1,
     group: row.group,

@@ -304,7 +304,10 @@ model GameSceneIllustration {
   id        String   @id @default(cuid())
   sceneId   String
   order     Int
-  imageUrl  String
+  // null = empty picture slot from generation, never shown to players
+  imageUrl  String?
+  labelRu   String   @default("")
+  labelEn   String   @default("")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

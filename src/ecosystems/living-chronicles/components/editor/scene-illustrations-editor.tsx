@@ -2,7 +2,8 @@
 
 import { ImageUploadField } from "@/components/bridge/image-upload-field";
 import { newClientId, type IllustrationRow } from "@/ecosystems/living-chronicles/lib/editor-rows";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { pickText } from "@/ecosystems/living-chronicles/lib/pick-text";
 import { smallButtonClass } from "./editor-styles";
 
 type SceneIllustrationsEditorProps = {
@@ -14,6 +15,9 @@ type SceneIllustrationsEditorProps = {
 
 export function SceneIllustrationsEditor({ gameId, sceneId, illustrations, onChange }: SceneIllustrationsEditorProps) {
   const t = useTranslations("bridge");
+  const locale = useLocale();
+  const title = (row: IllustrationRow, index: number) =>
+    pickText(row.labelRu, row.labelEn, locale) || t("sceneIllustrationNumber", { number: index + 1 });
 
   return (
     <section className="space-y-3 rounded-xl border border-border p-4">
@@ -26,7 +30,7 @@ export function SceneIllustrationsEditor({ gameId, sceneId, illustrations, onCha
         {illustrations.map((illustration, index) => (
           <li key={illustration.clientId} className="rounded-xl border border-border p-3">
             <div className="mb-2 flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-muted">{t("sceneIllustrationNumber", { number: index + 1 })}</span>
+              <span className="text-xs font-medium text-muted">{title(illustration, index)}</span>
               <button
                 type="button"
                 onClick={() => onChange(illustrations.filter((item) => item.clientId !== illustration.clientId))}
@@ -40,7 +44,7 @@ export function SceneIllustrationsEditor({ gameId, sceneId, illustrations, onCha
               sceneId={sceneId}
               kind="illustration"
               assetId={illustration.clientId}
-              title={t("sceneIllustrationNumber", { number: index + 1 })}
+              title={title(illustration, index)}
               value={illustration.imageUrl}
               onChange={(imageUrl) =>
                 onChange(
@@ -54,7 +58,7 @@ export function SceneIllustrationsEditor({ gameId, sceneId, illustrations, onCha
       </ul>
       <button
         type="button"
-        onClick={() => onChange([...illustrations, { clientId: newClientId(), imageUrl: "" }])}
+        onClick={() => onChange([...illustrations, { clientId: newClientId(), imageUrl: "", labelRu: "", labelEn: "" }])}
         disabled={illustrations.length >= 20}
         className={smallButtonClass}
       >

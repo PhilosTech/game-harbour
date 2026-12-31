@@ -1,3 +1,4 @@
+import type { GenerationParams } from "@/ecosystems/living-chronicles/generation/types";
 import type {
   ChoiceOption,
   Condition,
@@ -59,11 +60,8 @@ export type SceneOutcomeDto = {
 
 export type FocusHeroes = "ONE" | "FEW" | "MOST" | "ALL";
 
-export type GenerationSettings = {
-  level: DifficultyLevel;
-  endingCount: number;
-  focusHeroes: FocusHeroes;
-};
+/** Stored generation form values; the same shape the prompt builders take. */
+export type GenerationSettings = GenerationParams;
 
 export type ValidationIssueDto = {
   code: ValidationCode;
@@ -96,7 +94,7 @@ export type EditorSceneDto = {
   hostOnlyNotes: string | null;
   imageUrl: string | null;
   tasks: { id: string; order: number; textRu: string; textEn: string; heroSlotId: string | null }[];
-  illustrations: { id: string; order: number; imageUrl: string }[];
+  illustrations: { id: string; order: number; imageUrl: string | null; labelRu: string; labelEn: string }[];
   checks: SceneCheckDto[];
   outcomes: SceneOutcomeDto[];
 };
