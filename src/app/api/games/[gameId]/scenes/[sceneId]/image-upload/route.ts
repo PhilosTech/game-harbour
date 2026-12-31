@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
+import { buildImageKey } from "@/lib/image-keys";
 import {
   formatStorageErrorForLog,
   getPublicAssetUrl,
@@ -27,24 +28,6 @@ type RouteContext = {
   params: Promise<{ gameId: string; sceneId: string }>;
 };
 
-function buildStorageKey(
-  gameId: string,
-  sceneId: string,
-  kind: "background" | "illustration",
-  extension: string,
-  assetId?: string,
-): string {
-  if (kind === "background") {
-    return `games/${gameId}/scenes/${sceneId}/background.${extension}`;
-  }
-
-  if (!assetId) {
-    throw new Error("assetId is required for illustration uploads");
-  }
-
-  return `games/${gameId}/scenes/${sceneId}/illustrations/${assetId}.${extension}`;
-}
-
 export async function POST(request: Request, context: RouteContext) {
   const session = await auth();
   if (!session?.user?.id) {
@@ -56,11 +39,6 @@ export async function POST(request: Request, context: RouteContext) {
     const formData = await request.formData();
     const file = formData.get("file");
     const kind = kindSchema.parse(String(formData.get("kind") ?? ""));
-    const assetIdRaw = formData.get("assetId");
-    const assetId =
-      typeof assetIdRaw === "string" && assetIdRaw.trim()
-        ? assetIdRaw.trim()
-        : undefined;
 
     if (!(file instanceof File)) {
       return NextResponse.json(
@@ -83,18 +61,11 @@ export async function POST(request: Request, context: RouteContext) {
       );
     }
 
-    if (kind === "illustration" && !assetId) {
-      return NextResponse.json(
-        { error: "assetId is required", code: "INVALID_PAYLOAD" },
-        { status: 400 },
-      );
-    }
-
     await assertGameIsEditable(session.user.id, gameId);
 
     const scene = await db.gameScene.findFirst({
       where: { id: sceneId, gameId },
-      select: { id: true },
+      select: { id: true, game: { select: { id: true, slug: true } } },
     });
 
     if (!scene) {
@@ -104,14 +75,12 @@ export async function POST(request: Request, context: RouteContext) {
       );
     }
 
-    const extension = extensionByContentType[file.type];
-    const storageKey = buildStorageKey(
-      gameId,
+    const storageKey = buildImageKey({
+      game: scene.game,
       sceneId,
       kind,
-      extension,
-      assetId,
-    );
+      extension: extensionByContentType[file.type],
+    });
     const body = new Uint8Array(await file.arrayBuffer());
 
     await uploadObject(storageKey, file.type, body);

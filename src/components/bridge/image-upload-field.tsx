@@ -12,7 +12,6 @@ type ImageUploadFieldProps = {
   gameId: string;
   sceneId: string;
   kind: ImageUploadKind;
-  assetId?: string;
   title: string;
   hint?: string;
   value: string;
@@ -24,7 +23,6 @@ export function ImageUploadField({
   gameId,
   sceneId,
   kind,
-  assetId,
   title,
   hint,
   value,
@@ -59,20 +57,12 @@ export function ImageUploadField({
       return;
     }
 
-    if (kind === "illustration" && !assetId) {
-      setError(t("imageUploadFailed"));
-      return;
-    }
-
     setIsUploading(true);
 
     try {
       const formData = new FormData();
       formData.append("file", file);
       formData.append("kind", kind);
-      if (assetId) {
-        formData.append("assetId", assetId);
-      }
 
       const uploadResponse = await fetch(
         `/api/games/${gameId}/scenes/${sceneId}/image-upload`,

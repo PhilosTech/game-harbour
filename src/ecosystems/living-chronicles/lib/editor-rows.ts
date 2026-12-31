@@ -1,3 +1,10 @@
+type SceneImages = { imageUrl: string | null; illustrations: { imageUrl: string | null }[] };
+
+/** Uploaded pictures only; empty slots from generation do not count. */
+export function countSceneImages({ imageUrl, illustrations }: SceneImages): number {
+  return [imageUrl, ...illustrations.map((item) => item.imageUrl)].filter(Boolean).length;
+}
+
 /** Languages a game or scene uses; one input per enabled language. */
 export type Languages = { ru: boolean; en: boolean };
 

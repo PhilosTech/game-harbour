@@ -19,9 +19,16 @@ type GenerationPanelProps = {
   gameData: GenerationGameData;
   initialSettings: GenerationSettings;
   existingSceneCount: number;
+  existingImageCount: number;
 };
 
-export function GenerationPanel({ gameId, gameData, initialSettings, existingSceneCount }: GenerationPanelProps) {
+export function GenerationPanel({
+  gameId,
+  gameData,
+  initialSettings,
+  existingSceneCount,
+  existingImageCount,
+}: GenerationPanelProps) {
   const t = useTranslations("generation");
   const flow = useGenerationFlow(gameId, gameData, initialSettings);
   const saving = useGenerationSave(flow.forget);
@@ -48,6 +55,7 @@ export function GenerationPanel({ gameId, gameData, initialSettings, existingSce
         flow={flow}
         saving={saving}
         hasExisting={existingSceneCount > 0}
+        existingImageCount={existingImageCount}
       />
       {draft.skeleton || draft.legacy || draft.answer || draft.settings ? (
         <button

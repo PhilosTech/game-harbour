@@ -8,6 +8,7 @@ import {
 import { db } from "@/lib/db";
 import { sceneKeySchema } from "@/lib/scene-key";
 import { createUniqueGameSlug } from "@/lib/slug";
+import { copyGameImages, deleteReleasedImages, listSceneImageUrls } from "@/server/game-images";
 import { assignStableKeys } from "@/lib/setup-key";
 import { importedSceneSchema } from "@/lib/ai-scene-import";
 import type { saveGenerationSchema } from "@/ecosystems/living-chronicles/server/generation-rows";
@@ -193,7 +194,7 @@ export async function duplicateGameForHost(
 
   const slug = await createUniqueGameSlug(`${source.slug}-copy`);
 
-  return db.$transaction(async (tx) => {
+  const copy = await db.$transaction(async (tx) => {
     const game = await tx.gameTemplate.create({
       data: {
         hostId,
@@ -297,6 +298,8 @@ export async function duplicateGameForHost(
 
     return game;
   });
+  await copyGameImages(copy);
+  return copy;
 }
 
 export async function assertGameHasScenes(gameId: string) {
@@ -575,6 +578,7 @@ export async function importGameScenes(
   await assertGameIsEditable(hostId, gameId);
   const data = importScenesSchema.parse(input);
 
+  const replacedImages = data.mode === "replace" ? await listSceneImageUrls({ gameId }) : [];
   if (data.mode === "replace") {
     await db.gameScene.deleteMany({ where: { gameId } });
   }
@@ -637,6 +641,8 @@ export async function importGameScenes(
     }
   }
 
+  await deleteReleasedImages(replacedImages);
+
   return db.gameScene.findMany({
     where: { gameId },
     orderBy: { order: "asc" },
@@ -653,7 +659,16 @@ export async function saveGeneratedGame(
   input: z.infer<typeof saveGenerationSchema>,
 ) {
   await assertGameIsEditable(hostId, gameId);
+  const previousImages = await listSceneImageUrls({ gameId });
   await saveGeneration(gameId, input);
+  await deleteReleasedImages(await withoutCurrentImages(previousImages, { gameId }));
+}
+
+/** Pictures that the game or scene no longer shows after a save. */
+async function withoutCurrentImages(previous: string[], where: { gameId: string; id?: string }) {
+  if (previous.length === 0) return [];
+  const current = new Set(await listSceneImageUrls(where));
+  return previous.filter((url) => !current.has(url));
 }
 
 export async function updateHostGame(
@@ -732,7 +747,9 @@ export async function updateGameScene(
     throw new GameError("Scene not found", "NOT_FOUND");
   }
 
-  return db.$transaction(async (tx) => {
+  const previousImages = await listSceneImageUrls({ gameId, id: sceneId });
+
+  const result = await db.$transaction(async (tx) => {
     const heroSlotIds = new Set(
       (
         await tx.gameHeroSlot.findMany({
@@ -825,6 +842,8 @@ export async function updateGameScene(
 
     return { scene: toEditorSceneDto(updated), warnings };
   });
+  await deleteReleasedImages(await withoutCurrentImages(previousImages, { gameId, id: sceneId }));
+  return result;
 }
 
 export async function deleteGameScene(
@@ -843,7 +862,9 @@ export async function deleteGameScene(
     throw new GameError("Scene not found", "NOT_FOUND");
   }
 
+  const images = await listSceneImageUrls({ gameId, id: sceneId });
   await db.gameScene.delete({ where: { id: sceneId } });
+  await deleteReleasedImages(images);
 }
 
 export async function assertGameIsEditable(hostId: string, gameId: string) {

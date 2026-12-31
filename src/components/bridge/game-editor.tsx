@@ -8,6 +8,7 @@ import { GenerationPanel } from "@/ecosystems/living-chronicles/components/gener
 import { toGenerationGameData } from "@/ecosystems/living-chronicles/generation/draft/game-data";
 import { DiceEditor } from "@/ecosystems/living-chronicles/components/editor/dice-editor";
 import { GameStateEditor } from "@/ecosystems/living-chronicles/components/editor/game-state-editor";
+import { countSceneImages } from "@/ecosystems/living-chronicles/lib/editor-rows";
 import { SceneCard } from "@/ecosystems/living-chronicles/components/editor/scene-card";
 import type {
   EditorSceneDto,
@@ -330,6 +331,7 @@ export function GameEditor({
         gameData={generationData}
         initialSettings={generationSettings}
         existingSceneCount={scenes.length}
+        existingImageCount={scenes.reduce((sum, scene) => sum + countSceneImages(scene), 0)}
       />
 
       <section className="space-y-4">

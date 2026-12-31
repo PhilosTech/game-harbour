@@ -186,7 +186,8 @@
     "imageUploadReplace": "Replace",
     "imageUploadRemove": "Remove",
     "imageUploadInvalidType": "Only JPEG, PNG, or WebP.",
-    "imageUploadTooLarge": "File is larger than 5 MB.",
+    "imageUploadTooLarge": "File is larger than 4 MB.",
+    "deleteSceneImagesConfirm": "Delete the scene? {count, plural, one {# picture} other {# pictures}} will be deleted with it and cannot be restored.",
     "imageUploadFailed": "Could not upload file.",
     "imageUploadUnavailable": "Upload is unavailable. Check server storage settings.",
     "imageUploadCredentials": "R2 rejected the credentials. Check S3_ENDPOINT, access key, secret, and token permissions (Object Read & Write).",
@@ -847,6 +848,7 @@
     "save": {
       "mode": "How to save",
       "append": "Add to the game",
+      "imagesDeleted": "The old scenes have {count, plural, one {# picture} other {# pictures}}. Replacing deletes them for good.",
       "replace": "Replace scenes, variables, endings and host notes",
       "button": "Save to the game",
       "saving": "Saving...",

@@ -14,13 +14,14 @@ type DraftSectionProps = {
   flow: GenerationFlow;
   saving: ReturnType<typeof useGenerationSave>;
   hasExisting: boolean;
+  existingImageCount: number;
 };
 
 /** Review and save of whatever is in the draft: the old format or the v2 game. */
-export function DraftSection({ gameId, flow, saving, hasExisting }: DraftSectionProps) {
+export function DraftSection({ gameId, flow, saving, hasExisting, existingImageCount }: DraftSectionProps) {
   const { draft, settings, state } = flow;
   const { legacy, skeleton, texts } = draft;
-  const common = { hasExisting, isSaving: saving.isSaving, error: saving.error };
+  const common = { hasExisting, existingImageCount, isSaving: saving.isSaving, error: saving.error };
 
   if (legacy) {
     return (

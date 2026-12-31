@@ -43,7 +43,6 @@ export function SceneIllustrationsEditor({ gameId, sceneId, illustrations, onCha
               gameId={gameId}
               sceneId={sceneId}
               kind="illustration"
-              assetId={illustration.clientId}
               title={title(illustration, index)}
               value={illustration.imageUrl}
               onChange={(imageUrl) =>

@@ -1,5 +1,8 @@
 import {
+  CopyObjectCommand,
+  DeleteObjectCommand,
   HeadBucketCommand,
+  paginateListObjectsV2,
   PutObjectCommand,
   S3Client,
   type S3ClientConfig,
@@ -302,4 +305,29 @@ export async function uploadObject(
       Body: body,
     }),
   );
+}
+
+export async function listObjects(prefix: string): Promise<{ key: string; lastModified: Date | undefined }[]> {
+  const { bucket } = assertStorageEnv();
+  const pages = paginateListObjectsV2({ client: getS3Client() }, { Bucket: bucket, Prefix: prefix });
+  const objects: { key: string; lastModified: Date | undefined }[] = [];
+  for await (const page of pages) {
+    for (const { Key, LastModified } of page.Contents ?? []) {
+      if (Key) objects.push({ key: Key, lastModified: LastModified });
+    }
+  }
+  return objects;
+}
+
+export async function copyObject(sourceKey: string, targetKey: string): Promise<void> {
+  const { bucket } = assertStorageEnv();
+  await getS3Client().send(
+    // R2 requires the leading slash in the source.
+    new CopyObjectCommand({ Bucket: bucket, CopySource: `/${bucket}/${sourceKey}`, Key: targetKey }),
+  );
+}
+
+export async function deleteObject(storageKey: string): Promise<void> {
+  const { bucket } = assertStorageEnv();
+  await getS3Client().send(new DeleteObjectCommand({ Bucket: bucket, Key: storageKey }));
 }

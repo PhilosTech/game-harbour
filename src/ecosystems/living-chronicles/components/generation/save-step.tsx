@@ -9,6 +9,8 @@ import { primaryButtonClass } from "./styles";
 
 type SaveStepProps = {
   hasExisting: boolean;
+  /** Pictures of the saved scenes, deleted by the "replace" mode. */
+  existingImageCount: number;
   canSave: boolean;
   isSaving: boolean;
   error: SaveError | null;
@@ -17,7 +19,7 @@ type SaveStepProps = {
   replaced?: { skills: boolean; relations: boolean };
 };
 
-export function SaveStep({ hasExisting, canSave, isSaving, error, onSave, replaced }: SaveStepProps) {
+export function SaveStep({ hasExisting, existingImageCount, canSave, isSaving, error, onSave, replaced }: SaveStepProps) {
   const t = useTranslations("generation.save");
   const te = useTranslations("gameEditor");
   const [isReplace, setIsReplace] = useState(false);
@@ -35,6 +37,11 @@ export function SaveStep({ hasExisting, canSave, isSaving, error, onSave, replac
               {t(value ? replaceLabel : "append")}
             </label>
           ))}
+          {isReplace && existingImageCount > 0 ? (
+            <p role="alert" className="text-sm text-amber-300">
+              {t("imagesDeleted", { count: existingImageCount })}
+            </p>
+          ) : null}
         </fieldset>
       ) : null}
       {canSave ? null : <p className="text-xs text-muted">{t("notReady")}</p>}

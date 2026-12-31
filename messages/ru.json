@@ -186,7 +186,8 @@
     "imageUploadReplace": "Заменить",
     "imageUploadRemove": "Удалить",
     "imageUploadInvalidType": "Только JPEG, PNG или WebP.",
-    "imageUploadTooLarge": "Файл больше 5 МБ.",
+    "imageUploadTooLarge": "Файл больше 4 МБ.",
+    "deleteSceneImagesConfirm": "Удалить сцену? Вместе с ней {count, plural, one {удалится # картинка} few {удалятся # картинки} many {удалится # картинок} other {удалятся # картинки}}. Вернуть их будет нельзя.",
     "imageUploadFailed": "Не удалось загрузить файл.",
     "imageUploadUnavailable": "Загрузка недоступна. Проверьте настройки хранилища на сервере.",
     "imageUploadCredentials": "R2 отклонил ключи. Проверьте S3_ENDPOINT, access key, secret и права токена (Object Read & Write).",
@@ -847,6 +848,7 @@
     "save": {
       "mode": "Как сохранить",
       "append": "Дополнить игру",
+      "imagesDeleted": "В старых сценах {count, plural, one {# картинка} few {# картинки} many {# картинок} other {# картинки}}. При замене они удалятся без возможности вернуть.",
       "replace": "Заменить сцены, переменные, концовки и справочник ведущего",
       "button": "Сохранить в игру",
       "saving": "Сохранение...",

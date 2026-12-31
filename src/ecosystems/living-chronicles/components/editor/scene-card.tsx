@@ -1,6 +1,7 @@
 "use client";
 
 import type { EditorSceneDto, SceneEditorContext } from "@/ecosystems/living-chronicles/types/game-state-dto";
+import { countSceneImages } from "@/ecosystems/living-chronicles/lib/editor-rows";
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
@@ -22,6 +23,8 @@ export function SceneCard({ gameId, scene, context, onUpdated, onDeleted }: Scen
   const [isDeleting, setIsDeleting] = useState(false);
 
   const deleteScene = async () => {
+    const imageCount = countSceneImages(scene);
+    if (imageCount > 0 && !window.confirm(t("deleteSceneImagesConfirm", { count: imageCount }))) return;
     setIsDeleting(true);
     setError(null);
     try {
