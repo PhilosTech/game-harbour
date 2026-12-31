@@ -30,3 +30,9 @@ export async function syncById<Row extends { id?: string }>(
     }
   }
 }
+
+/** Ids for rows that are deleted and written again: a known id is kept once, other rows get a new one. */
+export function keepKnownIds(existingIds: string[], rows: { id?: string }[]): (string | undefined)[] {
+  const free = new Set(existingIds);
+  return rows.map((row) => (row.id && free.delete(row.id) ? row.id : undefined));
+}

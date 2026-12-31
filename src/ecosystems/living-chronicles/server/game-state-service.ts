@@ -32,7 +32,7 @@ import {
   type SceneCheckInput,
   type SceneOutcomeInput,
 } from "./game-state-schemas";
-import { syncById } from "./sync-by-id";
+import { keepKnownIds, syncById } from "./sync-by-id";
 
 type Tx = Prisma.TransactionClient;
 
@@ -256,15 +256,16 @@ export async function syncSceneChecksAndOutcomes(
     select: { checks: { select: { id: true } }, outcomes: { select: { id: true } } },
   });
 
-  await syncById(existing.checks.map((row) => row.id), checks, {
-    remove: (ids) => tx.gameSceneCheck.deleteMany({ where: { sceneId, id: { in: ids } } }),
-    update: (id, row, index) => tx.gameSceneCheck.update({ where: { id }, data: checkData(row, index) }),
-    create: (row, index) => tx.gameSceneCheck.create({ data: { sceneId, ...checkData(row, index) } }),
+  // One write per list: a big scene saved row by row takes seconds on a remote database.
+  const checkIds = keepKnownIds(existing.checks.map((row) => row.id), checks);
+  await tx.gameSceneCheck.deleteMany({ where: { sceneId } });
+  await tx.gameSceneCheck.createMany({
+    data: checks.map((row, index) => ({ id: checkIds[index], sceneId, ...checkData(row, index) })),
   });
-  await syncById(existing.outcomes.map((row) => row.id), outcomes, {
-    remove: (ids) => tx.gameSceneOutcome.deleteMany({ where: { sceneId, id: { in: ids } } }),
-    update: (id, row, index) => tx.gameSceneOutcome.update({ where: { id }, data: outcomeData(row, index) }),
-    create: (row, index) => tx.gameSceneOutcome.create({ data: { sceneId, ...outcomeData(row, index) } }),
+  const outcomeIds = keepKnownIds(existing.outcomes.map((row) => row.id), outcomes);
+  await tx.gameSceneOutcome.deleteMany({ where: { sceneId } });
+  await tx.gameSceneOutcome.createMany({
+    data: outcomes.map((row, index) => ({ id: outcomeIds[index], sceneId, ...outcomeData(row, index) })),
   });
 }
 
