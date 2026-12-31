@@ -35,9 +35,10 @@ describe("generation draft", () => {
   it("replaces with a full skeleton and merges a fix", () => {
     const { skeleton } = fullDraft();
     const full = skeletonAnswer() as unknown as SkeletonPatch & ReturnType<typeof skeletonAnswer>;
-    expect(isReplacement(skeleton!, full)).toBe(true);
-    expect(isReplacement(skeleton!, { endings: full.endings })).toBe(false);
-    expect(isReplacement(skeleton!, { ...full, scenes: full.scenes.slice(1) })).toBe(false);
+    expect(isReplacement(skeleton!, full, context.params)).toBe(true);
+    expect(isReplacement(skeleton!, { endings: full.endings }, context.params)).toBe(false);
+    expect(isReplacement(skeleton!, { ...full, scenes: full.scenes.slice(1) }, context.params)).toBe(false);
+    expect(isReplacement(skeleton!, { ...full, endings: full.endings.slice(1) }, context.params)).toBe(false);
   });
 
   it("deletes an extra ending on replacement and asks again for changed texts", () => {

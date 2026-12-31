@@ -92,7 +92,7 @@ export function pasteAnswer(draft: GenerationDraft, raw: string, context: Import
   }
 
   if (parsed.pass === "skeleton") {
-    const applied = applySkeletonPatch(draft.skeleton, parsed.patch);
+    const applied = applySkeletonPatch(draft.skeleton, parsed.patch, context.params);
     const { skeleton } = checkSkeleton(applied.skeleton, context);
     const texts = pruneTexts(draft.texts, skeleton, applied.isReplaced ? draft.skeleton : null);
     return { ...draft, skeleton, texts, legacy: null, answer: report("skeleton", parsed.problems) };
