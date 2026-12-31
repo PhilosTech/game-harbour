@@ -1,0 +1,73 @@
+import { STRENGTH_TRAIT_PREFIX } from "@/ecosystems/living-chronicles/game-state";
+import type { VariableValue } from "@/ecosystems/living-chronicles/game-state";
+import type { GameSkeleton, GenerationGameData, SkeletonOutcome, SkeletonVariable } from "../types";
+import { heroKeyResolver } from "./context";
+import { normalizeKey } from "./keys";
+
+function clamp(variable: SkeletonVariable | undefined, value: VariableValue): VariableValue {
+  if (!variable) return value;
+  if (variable.kind === "CHOICE") return String(value);
+  if (variable.kind !== "COUNTER" || typeof value !== "number") return value;
+  const { min, max } = variable;
+  if (min !== null && max !== null && min > max) return value;
+  return Math.min(max ?? value, Math.max(min ?? value, value));
+}
+
+/** Puts the ranges of each group in ascending order without moving other outcomes. */
+function sortRanges(outcomes: SkeletonOutcome[]): SkeletonOutcome[] {
+  const rangeMin = (outcome: SkeletonOutcome) => (outcome.match && "min" in outcome.match ? outcome.match.min : null);
+  const queues = new Map<string, SkeletonOutcome[]>();
+  for (const outcome of outcomes) {
+    if (rangeMin(outcome) === null) continue;
+    queues.set(outcome.group, [...(queues.get(outcome.group) ?? []), outcome]);
+  }
+  for (const queue of queues.values()) queue.sort((a, b) => rangeMin(a)! - rangeMin(b)!);
+  return outcomes.map((outcome) => (rangeMin(outcome) === null ? outcome : queues.get(outcome.group)!.shift()!));
+}
+
+/** Silent fixes that need the whole skeleton or the host's data. */
+export function normalizeSkeleton(skeleton: GameSkeleton, data: GenerationGameData): GameSkeleton {
+  const hero = heroKeyResolver(data);
+  const traits = new Map(data.traits.map((trait) => [normalizeKey(trait.key), trait.key]));
+  const trait = (key: string) =>
+    key.startsWith(STRENGTH_TRAIT_PREFIX)
+      ? `${STRENGTH_TRAIT_PREFIX}${hero(key.slice(STRENGTH_TRAIT_PREFIX.length))}`
+      : (traits.get(key) ?? key);
+
+  const variables = skeleton.variables.map((variable) => ({
+    ...variable,
+    initial: clamp(variable, variable.initial),
+  }));
+  const byKey = new Map(variables.map((variable) => [variable.key, variable]));
+
+  return {
+    ...skeleton,
+    variables,
+    endings: skeleton.endings.map((ending) => ({
+      ...ending,
+      conditions: ending.conditions.map((condition) => ({
+        ...condition,
+        value: clamp(byKey.get(condition.variableKey), condition.value),
+      })),
+    })),
+    scenes: skeleton.scenes.map((scene) => ({
+      ...scene,
+      focusRoles: [...new Set(scene.focusRoles.map(hero))],
+      checks: scene.checks.map((check) => ({
+        ...check,
+        role: check.role === null ? null : hero(check.role),
+        trait: check.trait === null ? null : trait(check.trait),
+      })),
+      outcomes: sortRanges(
+        scene.outcomes.map((outcome) => ({
+          ...outcome,
+          effects: outcome.effects.map((effect) =>
+            effect.op === "set"
+              ? { ...effect, value: clamp(byKey.get(effect.variableKey), effect.value) }
+              : effect,
+          ),
+        })),
+      ),
+    })),
+  };
+}

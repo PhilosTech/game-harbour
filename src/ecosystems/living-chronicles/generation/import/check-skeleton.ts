@@ -1,0 +1,159 @@
+import { SCALE_DIE_SIDES_BY_LEVEL, validateGameState } from "@/ecosystems/living-chronicles/game-state";
+import type { GameSkeleton, ImportProblem, SkeletonScene } from "../types";
+import { missingTexts, type ImportContext } from "./context";
+import { collectTexts, findForbiddenWords, type LocatedText } from "./forbidden-words";
+import { normalizeSkeleton } from "./normalize";
+import { problem } from "./problems";
+import { findUnreachableEndings, sharedGroups } from "./reachability";
+import { templatePathToKeys, toGameStateTemplate } from "./template";
+
+function validatorProblems(skeleton: GameSkeleton, context: ImportContext): ImportProblem[] {
+  const result = validateGameState(toGameStateTemplate(skeleton, context.params, context.data));
+  return [
+    ...result.errors.map((issue) =>
+      problem("error", issue.code, templatePathToKeys(skeleton, issue), issue.message),
+    ),
+    ...result.warnings.map((issue) =>
+      problem("warning", issue.code, templatePathToKeys(skeleton, issue), issue.message),
+    ),
+  ];
+}
+
+/** Every check needs an outcome for each result it can produce. */
+function coverageProblems(scene: SkeletonScene, context: ImportContext): ImportProblem[] {
+  const scaleDie = SCALE_DIE_SIDES_BY_LEVEL[context.params.level];
+  return scene.checks.flatMap((check) => {
+    const matches = scene.outcomes.filter((outcome) => outcome.group === check.group).map((outcome) => outcome.match);
+    const path = `${scene.sceneKey}.checks.${check.group}`;
+    if (check.mode === "SKILL") {
+      const missing = (["success", "failure"] as const).filter(
+        (result) => !matches.some((match) => match && "result" in match && match.result === result),
+      );
+      return missing.map((result) =>
+        problem("error", "skill_result_missing", path, `No outcome for "${result}" in group "${check.group}"`, { result }),
+      );
+    }
+    // A wrong die is reported by the validator; its faces cannot be judged.
+    if (check.die !== scaleDie) return [];
+    const faces = Array.from({ length: check.die }, (_, index) => index + 1).filter(
+      (face) => !matches.some((match) => match && "min" in match && face >= match.min && face <= match.max),
+    );
+    if (faces.length === 0) return [];
+    const list = faces.join(", ");
+    return [problem("error", "scale_ranges_gap", path, `No outcome for die faces ${list}`, { faces: list })];
+  });
+}
+
+function textProblems(skeleton: GameSkeleton, context: ImportContext): ImportProblem[] {
+  const { languages } = context.params;
+  return [
+    ...skeleton.variables.flatMap((variable) => [
+      ...missingTexts(variable, "label", `variables.${variable.key}`, languages),
+      ...(variable.options ?? []).flatMap((option) =>
+        missingTexts(option, "label", `variables.${variable.key}.options.${option.key}`, languages),
+      ),
+    ]),
+    ...skeleton.endings.flatMap((ending) => missingTexts(ending, "title", `endings.${ending.key}`, languages)),
+    ...skeleton.scenes.flatMap((scene) => [
+      ...missingTexts(scene, "summary", scene.sceneKey, languages),
+      ...scene.outcomes.flatMap((outcome) =>
+        missingTexts(outcome, "label", `${scene.sceneKey}.outcomes.${outcome.key}`, languages),
+      ),
+      ...scene.illustrations.flatMap((item, index) =>
+        missingTexts(item, "label", `${scene.sceneKey}.illustrations.${index}`, languages),
+      ),
+    ]),
+  ];
+}
+
+function designWarnings(skeleton: GameSkeleton): ImportProblem[] {
+  const conditionKeys = new Set(skeleton.endings.flatMap((ending) => ending.conditions.map((c) => c.variableKey)));
+
+  const unused = skeleton.variables
+    .filter((variable) => !conditionKeys.has(variable.key))
+    .map((variable) =>
+      problem("warning", "variable_unused", `variables.${variable.key}`, `No ending condition uses "${variable.key}"`),
+    );
+
+  const unreachable = findUnreachableEndings(skeleton).map(({ endingKey, variableKey }) =>
+    problem(
+      "warning",
+      "ending_unreachable",
+      `endings.${endingKey}`,
+      `Ending "${endingKey}" looks unreachable: outcomes of non-role groups cannot satisfy "${variableKey}"`,
+      { ending: endingKey, variable: variableKey },
+    ),
+  );
+
+  const weakFinals = skeleton.scenes
+    .slice(-2)
+    .filter(
+      (scene) =>
+        !sharedGroups(scene).some((group) =>
+          group.some((outcome) => outcome.effects.some((effect) => conditionKeys.has(effect.variableKey))),
+        ),
+    )
+    .map((scene) =>
+      problem(
+        "warning",
+        "final_scene_no_impact",
+        scene.sceneKey,
+        "A final scene needs a non-role outcome group that changes a variable used by the endings",
+      ),
+    );
+
+  const unfocused = skeleton.scenes
+    .filter((scene) => scene.focusRoles.length === 0)
+    .map((scene) => problem("warning", "scene_without_focus", scene.sceneKey, "No roles are in focus"));
+
+  return [...unused, ...unreachable, ...weakFinals, ...unfocused];
+}
+
+function referenceProblems(skeleton: GameSkeleton, context: ImportContext): ImportProblem[] {
+  const heroKeys = new Set(context.data.heroes.map((hero) => hero.key));
+  return skeleton.scenes.flatMap((scene) =>
+    scene.focusRoles
+      .filter((role) => !heroKeys.has(role))
+      .map((role) =>
+        problem("error", "unknown_hero_slot", `${scene.sceneKey}.focusRoles`, `Unknown hero "${role}"`, { role }),
+      ),
+  );
+}
+
+function countProblems(skeleton: GameSkeleton, context: ImportContext): ImportProblem[] {
+  const problems: ImportProblem[] = [];
+  const { endingCount } = context.params;
+  const actual = skeleton.endings.length;
+  if (actual !== endingCount) {
+    const detail = `Expected ${endingCount} endings including the fallback, got ${actual}`;
+    problems.push(problem("error", "ending_count_mismatch", "endings", detail, { expected: endingCount, actual }));
+  }
+  if (skeleton.scenes.length === 0) {
+    problems.push(problem("error", "scenes_empty", "scenes", "The skeleton has no scenes"));
+  }
+  return problems;
+}
+
+function skeletonTexts(skeleton: GameSkeleton): LocatedText[] {
+  return [
+    { path: "masterNotes", text: skeleton.masterNotes },
+    ...skeleton.variables.flatMap((item) => collectTexts(item, `variables.${item.key}`)),
+    ...skeleton.endings.flatMap((item) => collectTexts(item, `endings.${item.key}`)),
+    ...skeleton.scenes.flatMap((item) => collectTexts(item, item.sceneKey)),
+  ];
+}
+
+/** Returns the skeleton with silent fixes applied; that is the one to keep in the draft. */
+export function checkSkeleton(input: GameSkeleton, context: ImportContext) {
+  const skeleton = normalizeSkeleton(input, context.data);
+  const problems = [
+    ...validatorProblems(skeleton, context),
+    ...countProblems(skeleton, context),
+    ...skeleton.scenes.flatMap((scene) => coverageProblems(scene, context)),
+    ...referenceProblems(skeleton, context),
+    ...textProblems(skeleton, context),
+    ...designWarnings(skeleton),
+    ...findForbiddenWords(skeletonTexts(skeleton), context),
+  ];
+  return { skeleton, problems };
+}
