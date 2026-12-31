@@ -51,6 +51,10 @@ export function buildWritingRules({ t, params, hasHeroes }: PromptContext): stri
       "- Текст перехода исхода: 1-3 предложения для чтения вслух. Говорит, что именно вышло у героя и что от этого изменилось; согласуется со способом и эффектами исхода.",
       "- Outcome transition text: 1-3 sentences to read aloud. It says what came of the hero's action and what changed because of it, in line with the way and the outcome's effects.",
     ),
+    t(
+      "- Переход понятен сам по себе: игроки не слышат название исхода и способа. Не продолжай название, а назови в тексте, что произошло. Действующее лицо сначала названо, потом «он» или «она»; у реплики ясно, кто говорит.",
+      "- The transition makes sense on its own: players do not hear the outcome's or the way's label. Do not continue the label; say in the text what happened. Name a character before using \"he\" or \"she\", and make it clear who speaks each line.",
+    ),
     hasHeroes
       ? t(
           "- Именное задание может достаться другому герою, если роль никто не взял. Поэтому переход рассказывает о деле, а не о прошлом, внешности и привычках роли. Исключение - личные финалы.",

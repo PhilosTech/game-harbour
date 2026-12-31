@@ -52,6 +52,10 @@ export function buildTextsSelfCheck({ t }: PromptContext): string {
       `- Scene texts are ${SCENE_TEXT_LENGTH} characters, epilogues ${EPILOGUE_LENGTH}, in every game language.`,
     ),
     t("- Каждая сцена верна при любых исходах предыдущих.", "- Every scene stays true whatever happened before."),
+    t(
+      "- Каждый переход понятен на слух без названия исхода: ясно, что случилось, с кем и кто говорит.",
+      "- Every transition is clear by ear without the outcome's label: what happened, to whom, and who speaks.",
+    ),
     t("- В игре нет имён, ролей, предметов и ситуаций из пояснений и образцов этого запроса.", "- No names, roles, objects or situations from this request's explanations or samples appear in the game."),
     t("- Ответ - один блок JSON, все скобки закрыты.", "- The answer is one JSON block with all brackets closed."),
   ]);
