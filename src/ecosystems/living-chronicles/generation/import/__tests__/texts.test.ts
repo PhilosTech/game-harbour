@@ -20,9 +20,16 @@ describe("checkTexts", () => {
     expect(checkTexts(texts(), context())).toEqual([]);
   });
 
+  it("accepts texts of any length", () => {
+    expect(
+      codes((d) => {
+        d.scenes[0].contentEn = "Short.";
+        d.endings[0].epilogueRu = "Длинно. ".repeat(300);
+      }),
+    ).toEqual([]);
+  });
+
   it.each<[string, (draft: GameTexts) => void]>([
-    ["content_length", (d) => (d.scenes[0].contentEn = "short")],
-    ["epilogue_length", (d) => (d.endings[0].epilogueRu = "short")],
     ["text_missing", (d) => (d.scenes[0].outcomes[0].textRu = "")],
     ["forbidden_word", (d) => (d.scenes[0].hostOnlyNotes = "The GENERATOR.")],
   ])("reports %s", (code, mutate) => {

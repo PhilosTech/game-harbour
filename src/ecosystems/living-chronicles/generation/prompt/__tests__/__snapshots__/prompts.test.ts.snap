@@ -112,6 +112,7 @@ exports[`prompts, EXTENDED > match snapshots with heroes > skeleton 1`] = `
 - Каждая концовка достижима: нужные значения набираются исходами заданий.
 - Последнее решение группы - главное условие концовок: разные варианты ведут к разным концовкам, а прошлые броски меняют цену или срывают план примерно в трети партий.
 - Концовка не противоречит решению группы. Запасная подходит к любому решению: это история о том, что план сорвался.
+- \`hasPersonalEndings\`: true только у предпоследней сцены и только если ведущий просит личные финалы героев. Тогда в ней именное задание с одним способом у каждой роли, а тексты его исходов - личные финалы: приложение покажет их после эпилога, поэтому они подходят к любой концовке.
 - Эпилоги в каркасе не пиши.
 
 ## Задания и фокус
@@ -367,6 +368,7 @@ exports[`prompts, EXTENDED > match snapshots with heroes > skeleton 1`] = `
         }
       ],
       "isHazardous": false,
+      "hasPersonalEndings": false,
       "hiddenTable": [
         {
           "min": "<число>",
@@ -434,18 +436,18 @@ exports[`prompts, EXTENDED > match snapshots with heroes > texts 1`] = `
 
 ## Проверенный каркас
 \`\`\`json
-{"masterNotes":"N","skillTags":[],"heroTags":[],"relations":[],"variables":[],"endings":[{"key":"end_0","titleRu":"E-ru","titleEn":"E-en","priority":0,"conditions":[],"isFallback":false},{"key":"end_1","titleRu":"E-ru","titleEn":"E-en","priority":1,"conditions":[],"isFallback":true}],"scenes":[{"sceneKey":"scene_0","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_0","role":null}],"checks":[],"outcomes":[{"key":"out_0","group":"task_0","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hiddenTable":[]},{"sceneKey":"scene_1","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_1","role":null}],"checks":[],"outcomes":[{"key":"out_1","group":"task_1","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hiddenTable":[]},{"sceneKey":"scene_2","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_2","role":null}],"checks":[],"outcomes":[{"key":"out_2","group":"task_2","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hiddenTable":[]}]}
+{"masterNotes":"N","skillTags":[],"heroTags":[],"relations":[],"variables":[],"endings":[{"key":"end_0","titleRu":"E-ru","titleEn":"E-en","priority":0,"conditions":[],"isFallback":false},{"key":"end_1","titleRu":"E-ru","titleEn":"E-en","priority":1,"conditions":[],"isFallback":true}],"scenes":[{"sceneKey":"scene_0","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_0","role":null}],"checks":[],"outcomes":[{"key":"out_0","group":"task_0","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hasPersonalEndings":false,"hiddenTable":[]},{"sceneKey":"scene_1","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_1","role":null}],"checks":[],"outcomes":[{"key":"out_1","group":"task_1","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hasPersonalEndings":false,"hiddenTable":[]},{"sceneKey":"scene_2","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_2","role":null}],"checks":[],"outcomes":[{"key":"out_2","group":"task_2","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hasPersonalEndings":false,"hiddenTable":[]}]}
 \`\`\`
 
 ## Что вернуть сейчас
 Сцены (текст, заметки ведущего, тексты всех заданий, тексты переходов всех исходов):
 - \`scene_0\`, задания: task_0; исходы: out_0
 - \`scene_1\`, задания: task_1; исходы: out_1
-Концовки («история склоняется к...» и эпилог 400-700 символов): end_0
+Концовки («история склоняется к...» и эпилог 300-1200 символов): end_0
 Ничего сверх этого списка не возвращай.
 
 ## Стиль текста и задания
-- Текст сцены: живая короткая проза, 600-900 символов на каждом языке. Показывай сцену, не пересказывай правила и не решай за игроков.
+- Текст сцены: живая короткая проза, 300-1500 символов на каждом языке. Длина разная от сцены к сцене: короче там, где важен темп, длиннее там, где важна обстановка. Показывай сцену, не пересказывай правила и не решай за игроков.
 - В английских текстах - английские кавычки “ ”, не «ёлочки».
 - Первая сцена - атмосферное вступление, последняя - сильный финал.
 - Текст задания: до 160 символов, повелительный. Из него ясно, что герой делает прямо сейчас, чего добивается и чем рискует. Он подходит к любому способу из каркаса и не перечисляет их: приложение покажет способы само.
@@ -486,8 +488,8 @@ exports[`prompts, EXTENDED > match snapshots with heroes > texts 1`] = `
   "scenes": [
     {
       "sceneKey": "<ключ сцены из запроса>",
-      "contentRu": "<текст сцены, 600-900 символов>",
-      "contentEn": "<текст сцены, 600-900 символов>",
+      "contentRu": "<текст сцены, 300-1500 символов>",
+      "contentEn": "<текст сцены, 300-1500 символов>",
       "hostOnlyNotes": "<три слоя заметок>",
       "tasks": [
         {
@@ -510,8 +512,8 @@ exports[`prompts, EXTENDED > match snapshots with heroes > texts 1`] = `
       "key": "<ключ концовки из запроса>",
       "leaningRu": "<к чему склоняется история>",
       "leaningEn": "<к чему склоняется история>",
-      "epilogueRu": "<эпилог, 400-700 символов>",
-      "epilogueEn": "<эпилог, 400-700 символов>"
+      "epilogueRu": "<эпилог, 300-1200 символов>",
+      "epilogueEn": "<эпилог, 300-1200 символов>"
     }
   ]
 }
@@ -519,7 +521,7 @@ exports[`prompts, EXTENDED > match snapshots with heroes > texts 1`] = `
 
 ## Самопроверка перед ответом
 - Возвращены все запрошенные ключи и только они; ключи заданий и исходов совпадают с каркасом.
-- Тексты сцен - 600-900 символов, эпилоги - 400-700, для всех языков игры.
+- Тексты сцен - 300-1500 символов, эпилоги - 300-1200, для всех языков игры.
 - Каждая сцена верна при любых исходах предыдущих.
 - В игре нет имён, ролей, предметов и ситуаций из пояснений и образцов этого запроса.
 - Ответ - один блок JSON, все скобки закрыты."
@@ -906,18 +908,18 @@ exports[`prompts, EXTENDED > match snapshots with no heroes > texts 1`] = `
 
 ## Проверенный каркас
 \`\`\`json
-{"masterNotes":"N","skillTags":[],"heroTags":[],"relations":[],"variables":[],"endings":[{"key":"end_0","titleRu":"E-ru","titleEn":"E-en","priority":0,"conditions":[],"isFallback":false},{"key":"end_1","titleRu":"E-ru","titleEn":"E-en","priority":1,"conditions":[],"isFallback":true}],"scenes":[{"sceneKey":"scene_0","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_0","role":null}],"checks":[],"outcomes":[{"key":"out_0","group":"task_0","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hiddenTable":[]},{"sceneKey":"scene_1","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_1","role":null}],"checks":[],"outcomes":[{"key":"out_1","group":"task_1","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hiddenTable":[]},{"sceneKey":"scene_2","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_2","role":null}],"checks":[],"outcomes":[{"key":"out_2","group":"task_2","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hiddenTable":[]}]}
+{"masterNotes":"N","skillTags":[],"heroTags":[],"relations":[],"variables":[],"endings":[{"key":"end_0","titleRu":"E-ru","titleEn":"E-en","priority":0,"conditions":[],"isFallback":false},{"key":"end_1","titleRu":"E-ru","titleEn":"E-en","priority":1,"conditions":[],"isFallback":true}],"scenes":[{"sceneKey":"scene_0","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_0","role":null}],"checks":[],"outcomes":[{"key":"out_0","group":"task_0","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hasPersonalEndings":false,"hiddenTable":[]},{"sceneKey":"scene_1","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_1","role":null}],"checks":[],"outcomes":[{"key":"out_1","group":"task_1","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hasPersonalEndings":false,"hiddenTable":[]},{"sceneKey":"scene_2","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_2","role":null}],"checks":[],"outcomes":[{"key":"out_2","group":"task_2","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hasPersonalEndings":false,"hiddenTable":[]}]}
 \`\`\`
 
 ## Что вернуть сейчас
 Сцены (текст, заметки ведущего, тексты всех заданий, тексты переходов всех исходов):
 - \`scene_0\`, задания: task_0; исходы: out_0
 - \`scene_1\`, задания: task_1; исходы: out_1
-Концовки («история склоняется к...» и эпилог 400-700 символов): end_0
+Концовки («история склоняется к...» и эпилог 300-1200 символов): end_0
 Ничего сверх этого списка не возвращай.
 
 ## Стиль текста и задания
-- Текст сцены: живая короткая проза, 600-900 символов на каждом языке. Показывай сцену, не пересказывай правила и не решай за игроков.
+- Текст сцены: живая короткая проза, 300-1500 символов на каждом языке. Длина разная от сцены к сцене: короче там, где важен темп, длиннее там, где важна обстановка. Показывай сцену, не пересказывай правила и не решай за игроков.
 - В английских текстах - английские кавычки “ ”, не «ёлочки».
 - Первая сцена - атмосферное вступление, последняя - сильный финал.
 - Текст задания: до 160 символов, повелительный. Из него ясно, что герой делает прямо сейчас, чего добивается и чем рискует. Он подходит к любому способу из каркаса и не перечисляет их: приложение покажет способы само.
@@ -957,8 +959,8 @@ exports[`prompts, EXTENDED > match snapshots with no heroes > texts 1`] = `
   "scenes": [
     {
       "sceneKey": "<ключ сцены из запроса>",
-      "contentRu": "<текст сцены, 600-900 символов>",
-      "contentEn": "<текст сцены, 600-900 символов>",
+      "contentRu": "<текст сцены, 300-1500 символов>",
+      "contentEn": "<текст сцены, 300-1500 символов>",
       "hostOnlyNotes": "<три слоя заметок>",
       "tasks": [
         {
@@ -981,8 +983,8 @@ exports[`prompts, EXTENDED > match snapshots with no heroes > texts 1`] = `
       "key": "<ключ концовки из запроса>",
       "leaningRu": "<к чему склоняется история>",
       "leaningEn": "<к чему склоняется история>",
-      "epilogueRu": "<эпилог, 400-700 символов>",
-      "epilogueEn": "<эпилог, 400-700 символов>"
+      "epilogueRu": "<эпилог, 300-1200 символов>",
+      "epilogueEn": "<эпилог, 300-1200 символов>"
     }
   ]
 }
@@ -990,7 +992,7 @@ exports[`prompts, EXTENDED > match snapshots with no heroes > texts 1`] = `
 
 ## Самопроверка перед ответом
 - Возвращены все запрошенные ключи и только они; ключи заданий и исходов совпадают с каркасом.
-- Тексты сцен - 600-900 символов, эпилоги - 400-700, для всех языков игры.
+- Тексты сцен - 300-1500 символов, эпилоги - 300-1200, для всех языков игры.
 - Каждая сцена верна при любых исходах предыдущих.
 - В игре нет имён, ролей, предметов и ситуаций из пояснений и образцов этого запроса.
 - Ответ - один блок JSON, все скобки закрыты."
@@ -1094,6 +1096,7 @@ exports[`prompts, STANDARD > match snapshots with heroes > skeleton 1`] = `
 - Каждая концовка достижима: нужные значения набираются исходами заданий.
 - Последнее решение группы - главное условие концовок: разные варианты ведут к разным концовкам, а прошлые броски меняют цену или срывают план примерно в трети партий.
 - Концовка не противоречит решению группы. Запасная подходит к любому решению: это история о том, что план сорвался.
+- \`hasPersonalEndings\`: true только у предпоследней сцены и только если ведущий просит личные финалы героев. Тогда в ней именное задание с одним способом у каждой роли, а тексты его исходов - личные финалы: приложение покажет их после эпилога, поэтому они подходят к любой концовке.
 - Эпилоги в каркасе не пиши.
 
 ## Задания и фокус
@@ -1339,7 +1342,8 @@ exports[`prompts, STANDARD > match snapshots with heroes > skeleton 1`] = `
           "labelEn": "<подпись картинки>"
         }
       ],
-      "isHazardous": false
+      "isHazardous": false,
+      "hasPersonalEndings": false
     }
   ]
 }
@@ -1390,18 +1394,18 @@ exports[`prompts, STANDARD > match snapshots with heroes > texts 1`] = `
 
 ## Проверенный каркас
 \`\`\`json
-{"masterNotes":"N","skillTags":[],"heroTags":[],"variables":[],"endings":[{"key":"end_0","titleRu":"E-ru","titleEn":"E-en","priority":0,"conditions":[],"isFallback":false},{"key":"end_1","titleRu":"E-ru","titleEn":"E-en","priority":1,"conditions":[],"isFallback":true}],"scenes":[{"sceneKey":"scene_0","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_0","role":null}],"checks":[],"outcomes":[{"key":"out_0","group":"task_0","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false},{"sceneKey":"scene_1","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_1","role":null}],"checks":[],"outcomes":[{"key":"out_1","group":"task_1","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false},{"sceneKey":"scene_2","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_2","role":null}],"checks":[],"outcomes":[{"key":"out_2","group":"task_2","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false}]}
+{"masterNotes":"N","skillTags":[],"heroTags":[],"variables":[],"endings":[{"key":"end_0","titleRu":"E-ru","titleEn":"E-en","priority":0,"conditions":[],"isFallback":false},{"key":"end_1","titleRu":"E-ru","titleEn":"E-en","priority":1,"conditions":[],"isFallback":true}],"scenes":[{"sceneKey":"scene_0","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_0","role":null}],"checks":[],"outcomes":[{"key":"out_0","group":"task_0","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hasPersonalEndings":false},{"sceneKey":"scene_1","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_1","role":null}],"checks":[],"outcomes":[{"key":"out_1","group":"task_1","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hasPersonalEndings":false},{"sceneKey":"scene_2","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_2","role":null}],"checks":[],"outcomes":[{"key":"out_2","group":"task_2","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hasPersonalEndings":false}]}
 \`\`\`
 
 ## Что вернуть сейчас
 Сцены (текст, заметки ведущего, тексты всех заданий, тексты переходов всех исходов):
 - \`scene_0\`, задания: task_0; исходы: out_0
 - \`scene_1\`, задания: task_1; исходы: out_1
-Концовки («история склоняется к...» и эпилог 400-700 символов): end_0
+Концовки («история склоняется к...» и эпилог 300-1200 символов): end_0
 Ничего сверх этого списка не возвращай.
 
 ## Стиль текста и задания
-- Текст сцены: живая короткая проза, 600-900 символов на каждом языке. Показывай сцену, не пересказывай правила и не решай за игроков.
+- Текст сцены: живая короткая проза, 300-1500 символов на каждом языке. Длина разная от сцены к сцене: короче там, где важен темп, длиннее там, где важна обстановка. Показывай сцену, не пересказывай правила и не решай за игроков.
 - В английских текстах - английские кавычки “ ”, не «ёлочки».
 - Первая сцена - атмосферное вступление, последняя - сильный финал.
 - Текст задания: до 160 символов, повелительный. Из него ясно, что герой делает прямо сейчас, чего добивается и чем рискует. Он подходит к любому способу из каркаса и не перечисляет их: приложение покажет способы само.
@@ -1442,8 +1446,8 @@ exports[`prompts, STANDARD > match snapshots with heroes > texts 1`] = `
   "scenes": [
     {
       "sceneKey": "<ключ сцены из запроса>",
-      "contentRu": "<текст сцены, 600-900 символов>",
-      "contentEn": "<текст сцены, 600-900 символов>",
+      "contentRu": "<текст сцены, 300-1500 символов>",
+      "contentEn": "<текст сцены, 300-1500 символов>",
       "hostOnlyNotes": "<три слоя заметок>",
       "tasks": [
         {
@@ -1466,8 +1470,8 @@ exports[`prompts, STANDARD > match snapshots with heroes > texts 1`] = `
       "key": "<ключ концовки из запроса>",
       "leaningRu": "<к чему склоняется история>",
       "leaningEn": "<к чему склоняется история>",
-      "epilogueRu": "<эпилог, 400-700 символов>",
-      "epilogueEn": "<эпилог, 400-700 символов>"
+      "epilogueRu": "<эпилог, 300-1200 символов>",
+      "epilogueEn": "<эпилог, 300-1200 символов>"
     }
   ]
 }
@@ -1475,7 +1479,7 @@ exports[`prompts, STANDARD > match snapshots with heroes > texts 1`] = `
 
 ## Самопроверка перед ответом
 - Возвращены все запрошенные ключи и только они; ключи заданий и исходов совпадают с каркасом.
-- Тексты сцен - 600-900 символов, эпилоги - 400-700, для всех языков игры.
+- Тексты сцен - 300-1500 символов, эпилоги - 300-1200, для всех языков игры.
 - Каждая сцена верна при любых исходах предыдущих.
 - В игре нет имён, ролей, предметов и ситуаций из пояснений и образцов этого запроса.
 - Ответ - один блок JSON, все скобки закрыты."
@@ -1838,18 +1842,18 @@ exports[`prompts, STANDARD > match snapshots with no heroes > texts 1`] = `
 
 ## Проверенный каркас
 \`\`\`json
-{"masterNotes":"N","skillTags":[],"heroTags":[],"variables":[],"endings":[{"key":"end_0","titleRu":"E-ru","titleEn":"E-en","priority":0,"conditions":[],"isFallback":false},{"key":"end_1","titleRu":"E-ru","titleEn":"E-en","priority":1,"conditions":[],"isFallback":true}],"scenes":[{"sceneKey":"scene_0","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_0","role":null}],"checks":[],"outcomes":[{"key":"out_0","group":"task_0","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false},{"sceneKey":"scene_1","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_1","role":null}],"checks":[],"outcomes":[{"key":"out_1","group":"task_1","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false},{"sceneKey":"scene_2","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_2","role":null}],"checks":[],"outcomes":[{"key":"out_2","group":"task_2","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false}]}
+{"masterNotes":"N","skillTags":[],"heroTags":[],"variables":[],"endings":[{"key":"end_0","titleRu":"E-ru","titleEn":"E-en","priority":0,"conditions":[],"isFallback":false},{"key":"end_1","titleRu":"E-ru","titleEn":"E-en","priority":1,"conditions":[],"isFallback":true}],"scenes":[{"sceneKey":"scene_0","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_0","role":null}],"checks":[],"outcomes":[{"key":"out_0","group":"task_0","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hasPersonalEndings":false},{"sceneKey":"scene_1","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_1","role":null}],"checks":[],"outcomes":[{"key":"out_1","group":"task_1","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hasPersonalEndings":false},{"sceneKey":"scene_2","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_2","role":null}],"checks":[],"outcomes":[{"key":"out_2","group":"task_2","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hasPersonalEndings":false}]}
 \`\`\`
 
 ## Что вернуть сейчас
 Сцены (текст, заметки ведущего, тексты всех заданий, тексты переходов всех исходов):
 - \`scene_0\`, задания: task_0; исходы: out_0
 - \`scene_1\`, задания: task_1; исходы: out_1
-Концовки («история склоняется к...» и эпилог 400-700 символов): end_0
+Концовки («история склоняется к...» и эпилог 300-1200 символов): end_0
 Ничего сверх этого списка не возвращай.
 
 ## Стиль текста и задания
-- Текст сцены: живая короткая проза, 600-900 символов на каждом языке. Показывай сцену, не пересказывай правила и не решай за игроков.
+- Текст сцены: живая короткая проза, 300-1500 символов на каждом языке. Длина разная от сцены к сцене: короче там, где важен темп, длиннее там, где важна обстановка. Показывай сцену, не пересказывай правила и не решай за игроков.
 - В английских текстах - английские кавычки “ ”, не «ёлочки».
 - Первая сцена - атмосферное вступление, последняя - сильный финал.
 - Текст задания: до 160 символов, повелительный. Из него ясно, что герой делает прямо сейчас, чего добивается и чем рискует. Он подходит к любому способу из каркаса и не перечисляет их: приложение покажет способы само.
@@ -1889,8 +1893,8 @@ exports[`prompts, STANDARD > match snapshots with no heroes > texts 1`] = `
   "scenes": [
     {
       "sceneKey": "<ключ сцены из запроса>",
-      "contentRu": "<текст сцены, 600-900 символов>",
-      "contentEn": "<текст сцены, 600-900 символов>",
+      "contentRu": "<текст сцены, 300-1500 символов>",
+      "contentEn": "<текст сцены, 300-1500 символов>",
       "hostOnlyNotes": "<три слоя заметок>",
       "tasks": [
         {
@@ -1913,8 +1917,8 @@ exports[`prompts, STANDARD > match snapshots with no heroes > texts 1`] = `
       "key": "<ключ концовки из запроса>",
       "leaningRu": "<к чему склоняется история>",
       "leaningEn": "<к чему склоняется история>",
-      "epilogueRu": "<эпилог, 400-700 символов>",
-      "epilogueEn": "<эпилог, 400-700 символов>"
+      "epilogueRu": "<эпилог, 300-1200 символов>",
+      "epilogueEn": "<эпилог, 300-1200 символов>"
     }
   ]
 }
@@ -1922,7 +1926,7 @@ exports[`prompts, STANDARD > match snapshots with no heroes > texts 1`] = `
 
 ## Самопроверка перед ответом
 - Возвращены все запрошенные ключи и только они; ключи заданий и исходов совпадают с каркасом.
-- Тексты сцен - 600-900 символов, эпилоги - 400-700, для всех языков игры.
+- Тексты сцен - 300-1500 символов, эпилоги - 300-1200, для всех языков игры.
 - Каждая сцена верна при любых исходах предыдущих.
 - В игре нет имён, ролей, предметов и ситуаций из пояснений и образцов этого запроса.
 - Ответ - один блок JSON, все скобки закрыты."

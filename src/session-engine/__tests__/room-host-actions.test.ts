@@ -4,7 +4,8 @@ import { parseHostAction } from "../room-host-action-schema";
 import { planPlayerCheckRoll } from "../room-checks";
 import { planHostAction, type HostActionContext } from "../room-host-actions";
 import type { RoomEventPayload } from "../room-events";
-import { build, persisted, sceneStarted } from "./fixtures";
+import { listPersonalEndings } from "../room-outcomes";
+import { build, game, persisted, sceneStarted } from "./fixtures";
 
 /** rng value that makes the die land on `natural`. */
 function rngFor(natural: number, sides = 20): () => number {
@@ -204,6 +205,30 @@ describe("outcomes and manual changes", () => {
       textEn: "",
       visible: true,
     });
+  });
+
+  it("keeps personal endings for the finale", () => {
+    const withPersonal = {
+      ...game,
+      scenes: game.scenes.map((scene) => ({
+        ...scene,
+        hasPersonalEndings: true,
+        checks: scene.checks.map((check) => ({ ...check, heroSlotId: "slot-engineer" })),
+        outcomes: scene.outcomes.map((item) => ({ ...item, textRu: `Финал ${item.id}` })),
+      })),
+    };
+    const before = { ...active, game: withPersonal, autoShowTransition: true };
+    const events = eventsOf(
+      planHostAction({ type: "outcome_applied", sceneKey: "terminal", outcomeId: "out-success" }, before, context()),
+    );
+    expect(events.map((event) => event.type)).toEqual(["outcome_applied"]);
+    expect(listPersonalEndings(before)).toEqual([]);
+
+    const after = { ...build(persisted([sceneStarted, ...events])), game: withPersonal };
+    expect(listPersonalEndings(after)).toMatchObject([
+      { narrationId: "personal:terminal:out-success", heroSlotId: "slot-engineer", outcome: { id: "out-success" } },
+    ]);
+    expect(listPersonalEndings({ ...after, game })).toEqual([]);
   });
 
   it("validates manual variable values against the definition", () => {

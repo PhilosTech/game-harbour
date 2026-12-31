@@ -67,6 +67,7 @@ export const sessionGameDataInclude = {
       sceneKey: true,
       order: true,
       isHazardous: true,
+      hasPersonalEndings: true,
       hiddenTable: true,
       checks: { orderBy: { order: "asc" } },
       outcomes: { orderBy: { order: "asc" } },
@@ -83,7 +84,7 @@ type GameWithSessionData = {
   diceConfig: Prisma.JsonValue | null;
   skillTags: GameSkillTag[];
   heroRelations: GameHeroRelation[];
-  scenes: (Pick<GameScene, "sceneKey" | "order" | "isHazardous" | "hiddenTable"> & {
+  scenes: (Pick<GameScene, "sceneKey" | "order" | "isHazardous" | "hasPersonalEndings" | "hiddenTable"> & {
     checks: GameSceneCheck[];
     outcomes: GameSceneOutcome[];
   })[];
@@ -124,6 +125,7 @@ export function toRoomGameData(game: GameWithSessionData): RoomGameData {
       sceneKey: scene.sceneKey,
       order: scene.order,
       isHazardous: scene.isHazardous,
+      hasPersonalEndings: scene.hasPersonalEndings,
       hiddenTable: parseOr(hiddenTableSchema.nullable(), scene.hiddenTable, null),
       checks: scene.checks.map((check) => ({
         id: check.id,

@@ -26,6 +26,7 @@ export function AppliedOutcomeCard({ outcome, eventId }: AppliedOutcomeCardProps
   if (!scene) return null;
 
   const sceneKey = scene.scene.sceneKey;
+  const isKeptForFinale = scene.game?.hasPersonalEndings ?? false;
   const entry = room.journal.find((item) => item.eventId === eventId);
   const atLimit = entry?.kind === "outcome_applied" ? entry.atLimit : [];
   const effects = entry?.kind === "outcome_applied" ? entry.effects : outcome.effects;
@@ -49,12 +50,12 @@ export function AppliedOutcomeCard({ outcome, eventId }: AppliedOutcomeCardProps
       ) : null}
       {transition ? (
         <>
-          <p className="text-xs uppercase tracking-wide text-muted">{t("readAloud")}</p>
+          <p className="text-xs uppercase tracking-wide text-muted">{isKeptForFinale ? t("keptForFinale") : t("readAloud")}</p>
           <p className="whitespace-pre-wrap text-lg leading-relaxed">{transition}</p>
         </>
       ) : null}
       <div className="flex flex-wrap gap-2">
-        {hasTransitionText(outcome) ? (
+        {hasTransitionText(outcome) && !isKeptForFinale ? (
           <button
             type="button"
             className={isShown ? buttonClass : primaryButtonClass}

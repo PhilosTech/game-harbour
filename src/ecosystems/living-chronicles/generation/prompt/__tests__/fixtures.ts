@@ -62,6 +62,7 @@ export function skeleton(sceneCount: number, endingCount = 2): GameSkeleton {
       outcomes: [{ key: `out_${index}`, group: `task_${index}`, labelRu: "L-ru", labelEn: "L-en", match: null, effects: [] }],
       illustrations: [],
       isHazardous: false,
+      hasPersonalEndings: false,
       hiddenTable: [],
     })),
   };

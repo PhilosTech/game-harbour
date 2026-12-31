@@ -82,11 +82,12 @@ export async function saveGeneration(gameId: string, input: z.infer<typeof saveG
 
       const sceneStart = lastOrder(kept.scenes);
       for (const [index, scene] of rows.scenes.entries()) {
-        const { tasks, checks, outcomes, illustrations, hostOnlyNotes, isHazardous, hiddenTable, ...fields } = scene;
+        const { tasks, checks, outcomes, illustrations, hostOnlyNotes, isHazardous, hasPersonalEndings, hiddenTable, ...fields } =
+          scene;
         await tx.gameScene.create({
           data: {
             ...fields,
-            ...sceneDiceData({ isHazardous, hiddenTable }),
+            ...sceneDiceData({ isHazardous, hasPersonalEndings, hiddenTable }),
             gameId,
             order: sceneStart + index + 1,
             hostOnlyNotes: hostOnlyNotes || null,

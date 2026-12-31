@@ -1,6 +1,6 @@
 import { section, type PromptContext } from "./context";
 
-export function buildEndingRules({ t, params }: PromptContext): string {
+export function buildEndingRules({ t, params, hasHeroes }: PromptContext): string {
   return section(t("Концовки", "Endings"), [
     t(
       `- Количество концовок: ровно ${params.endingCount}, включая запасную. Концовка общая на всю группу.`,
@@ -31,6 +31,12 @@ export function buildEndingRules({ t, params }: PromptContext): string {
       "- Концовка не противоречит решению группы. Запасная подходит к любому решению: это история о том, что план сорвался.",
       "- An ending never contradicts the group's decision. The fallback fits any decision: it is the story of a plan that fell through.",
     ),
+    hasHeroes
+      ? t(
+          "- `hasPersonalEndings`: true только у предпоследней сцены и только если ведущий просит личные финалы героев. Тогда в ней именное задание с одним способом у каждой роли, а тексты его исходов - личные финалы: приложение покажет их после эпилога, поэтому они подходят к любой концовке.",
+          "- `hasPersonalEndings`: true only for the scene before last and only if the host asks for personal endings of the heroes. That scene then has a named task with one way for every role, and its outcome texts are the personal endings: the app shows them after the epilogue, so they fit any ending.",
+        )
+      : null,
     t("- Эпилоги в каркасе не пиши.", "- Do not write epilogues in the skeleton."),
   ]);
 }

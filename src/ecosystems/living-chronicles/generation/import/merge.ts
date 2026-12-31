@@ -51,6 +51,7 @@ const sceneDefaults: Omit<SkeletonScene, "sceneKey"> = {
   outcomes: [],
   illustrations: [],
   isHazardous: false,
+  hasPersonalEndings: false,
   hiddenTable: [],
 };
 

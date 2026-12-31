@@ -91,12 +91,13 @@ export async function writeHeroRelations(
   });
 }
 
-export type SceneDiceInput = { isHazardous?: boolean; hiddenTable?: HiddenRow[] | null };
+export type SceneDiceInput = { isHazardous?: boolean; hasPersonalEndings?: boolean; hiddenTable?: HiddenRow[] | null };
 
 /** Scene columns for create/update; an absent field stays as stored. */
-export function sceneDiceData({ isHazardous, hiddenTable }: SceneDiceInput) {
+export function sceneDiceData({ isHazardous, hasPersonalEndings, hiddenTable }: SceneDiceInput) {
   return {
     isHazardous,
+    hasPersonalEndings,
     hiddenTable: hiddenTable === undefined ? undefined : hiddenTable?.length ? hiddenTable : Prisma.DbNull,
   };
 }

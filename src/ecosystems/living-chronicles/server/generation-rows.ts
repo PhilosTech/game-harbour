@@ -140,6 +140,7 @@ export function buildGenerationRows(skeleton: GameSkeleton, texts: GameTexts, sl
       contentEn: written?.contentEn ?? "",
       hostOnlyNotes: written?.hostOnlyNotes ?? "",
       isHazardous: scene.isHazardous,
+      hasPersonalEndings: scene.hasPersonalEndings,
       hiddenTable: scene.hiddenTable,
       tasks: scene.tasks.map((task) => {
         const text = written?.tasks.find((item) => item.key === task.key);

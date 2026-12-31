@@ -29,7 +29,8 @@ Stories are grounded in realism: no magic or supernatural elements.
 3. In the lobby each player chooses a hero and marks themselves ready.
 4. The host starts the game and moves through scenes: revealing text, tasks and illustrations to the players when the story calls for it, and asking for dice rolls.
 5. Dice are rolled on the server and shown to everyone with a 3D animation.
-6. The host ends the session.
+6. In the last scene the host shows the ending the group reached. In a scene marked "Personal endings of the heroes", outcome texts are kept for this moment and shown after the shared ending, hero by hero.
+7. The host ends the session.
 
 Host-only notes and preparation material are never sent to players' devices.
 

@@ -107,7 +107,7 @@ export type RoomEventPayload =
   | { type: "group_skipped"; sceneKey: string; group: string; skipped: boolean }
   | { type: "host_notes_updated"; notes: HostNotesState };
 
-export type NarrationKind = "transition" | "ending" | "alternative";
+export type NarrationKind = "transition" | "ending" | "personal" | "alternative";
 
 export type Narration = {
   narrationId: string;

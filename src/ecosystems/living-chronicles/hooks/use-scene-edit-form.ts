@@ -36,6 +36,7 @@ export function useSceneEditForm(gameId: string, scene: EditorSceneDto, onSaved:
   const [checks, setChecks] = useState(() => toEditorRows(scene.checks));
   const [outcomes, setOutcomes] = useState(() => toEditorRows(scene.outcomes));
   const [isHazardous, setIsHazardous] = useState(scene.isHazardous);
+  const [hasPersonalEndings, setHasPersonalEndings] = useState(scene.hasPersonalEndings);
   const [hiddenTable, setHiddenTable] = useState(scene.hiddenTable);
   const request = useEditorSave();
 
@@ -88,6 +89,7 @@ export function useSceneEditForm(gameId: string, scene: EditorSceneDto, onSaved:
       checks,
       outcomes,
       isHazardous,
+      hasPersonalEndings,
       hiddenTable: editsHiddenTable ? hiddenTable : undefined,
     });
     if (!saved) return;
@@ -113,6 +115,8 @@ export function useSceneEditForm(gameId: string, scene: EditorSceneDto, onSaved:
     setOutcomes,
     isHazardous,
     setIsHazardous,
+    hasPersonalEndings,
+    setHasPersonalEndings,
     hiddenTable,
     setHiddenTable,
     save,

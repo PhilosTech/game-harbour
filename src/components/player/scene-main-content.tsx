@@ -15,6 +15,7 @@ type SceneMainContentProps = {
 const NARRATION_KICKER_KEYS = {
   transition: "narrationTransition",
   ending: "narrationEnding",
+  personal: "narrationPersonal",
   alternative: "narrationAlternative",
 } as const;
 

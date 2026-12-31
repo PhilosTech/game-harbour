@@ -129,6 +129,7 @@ const scene = z.object({
   outcomes: list(outcome).optional(),
   illustrations: list(z.object({ labelRu: text.default(""), labelEn: text.default("") })).optional(),
   isHazardous: bool.optional(),
+  hasPersonalEndings: bool.optional(),
   hiddenTable: list(hiddenRow).optional(),
 });
 

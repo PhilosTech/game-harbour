@@ -98,7 +98,7 @@ export const hostActionSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("narration_visibility"),
     narrationId: id,
-    kind: z.enum(["transition", "ending", "alternative"]),
+    kind: z.enum(["transition", "ending", "personal", "alternative"]),
     textRu: longText,
     textEn: longText,
     visible: z.boolean(),

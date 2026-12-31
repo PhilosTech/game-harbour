@@ -24,6 +24,7 @@ export function ReviewScene({ scene, written }: ReviewSceneProps) {
       <p className="font-medium">
         <code>{scene.sceneKey}</code> · {tb(`sceneTypes.${scene.type}`)}
         {scene.isHazardous ? <span className="text-amber-200"> · {t("hazardous")}</span> : null}
+        {scene.hasPersonalEndings ? <span className="text-accent"> · {t("personalEndings")}</span> : null}
       </p>
       <p className="text-muted">{pickText(scene.summaryRu, scene.summaryEn, locale)}</p>
       {written ? (

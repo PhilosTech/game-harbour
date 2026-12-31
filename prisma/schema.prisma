@@ -275,6 +275,8 @@ model GameScene {
   imageUrl       String?
   // hindrance die for every skill check in the scene
   isHazardous   Boolean   @default(false)
+  // outcome texts of this scene are personal endings, shown after the epilogue
+  hasPersonalEndings Boolean @default(false)
   // HiddenRow[] for the host's hidden d12, extended level only
   hiddenTable   Json?
   createdAt      DateTime  @default(now())

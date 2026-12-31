@@ -105,6 +105,7 @@ export const updateSceneSchema = z
     checks: z.array(sceneCheckInputSchema).max(8).optional(),
     outcomes: z.array(sceneOutcomeInputSchema).max(24).optional(),
     isHazardous: z.boolean().optional(),
+    hasPersonalEndings: z.boolean().optional(),
     hiddenTable: hiddenTableSchema.nullable().optional(),
   })
   .merge(bilingualSceneBodySchema);
@@ -283,6 +284,7 @@ async function copyGame(
           playerTaskRu: scene.playerTaskRu,
           playerTaskEn: scene.playerTaskEn,
           isHazardous: scene.isHazardous,
+          hasPersonalEndings: scene.hasPersonalEndings,
           hiddenTable: asNullableJson(scene.hiddenTable),
         },
       });

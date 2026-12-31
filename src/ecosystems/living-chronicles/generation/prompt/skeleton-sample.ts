@@ -129,6 +129,7 @@ export function buildSkeletonSample(context: PromptContext): object {
         ],
         illustrations: [label(t("<подпись картинки>", "<picture label>"))],
         isHazardous: false,
+        ...(hasHeroes ? { hasPersonalEndings: false } : {}),
         ...(isExtended ? { hiddenTable: [hidden] } : {}),
       },
     ],

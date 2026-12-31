@@ -5,7 +5,7 @@ import type { FocusHeroes, GenerationSettings } from "@/ecosystems/living-chroni
 export const DIFFICULTY_LEVELS = ["STANDARD", "EXTENDED"] as const satisfies readonly DifficultyLevel[];
 export const FOCUS_HEROES = ["AUTO", "ONE", "FEW", "MOST", "ALL"] as const satisfies readonly FocusHeroes[];
 export const ENDING_COUNT_MIN = 2;
-export const ENDING_COUNT_MAX = 4;
+export const ENDING_COUNT_MAX = 8;
 export const SCENE_COUNT_MIN = 3;
 export const SCENE_COUNT_MAX = 12;
 export const DURATION_MIN = 30;

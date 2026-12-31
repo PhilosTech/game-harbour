@@ -14,5 +14,5 @@ export const DEFAULT_WEAKNESS_PENALTY = 3;
 
 export const SKILL_COUNT = { min: 4, max: 8 };
 
-export const SCENE_TEXT_LENGTH = "600-900";
-export const EPILOGUE_LENGTH = "400-700";
+export const SCENE_TEXT_LENGTH = "300-1500";
+export const EPILOGUE_LENGTH = "300-1200";

@@ -133,6 +133,8 @@ export type SkeletonScene = {
   outcomes: SkeletonOutcome[];
   illustrations: { labelRu: string; labelEn: string }[];
   isHazardous: boolean;
+  /** Outcome texts are personal endings, shown after the epilogue. */
+  hasPersonalEndings: boolean;
   /** Extended level only; empty = no hidden event. */
   hiddenTable: HiddenRow[];
 };

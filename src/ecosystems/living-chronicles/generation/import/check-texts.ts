@@ -5,23 +5,8 @@ import { mergeTexts } from "./merge";
 import type { TextsPatch } from "./patch";
 import { hasErrors, problem } from "./problems";
 
-export const CONTENT_LENGTH = { min: 600, max: 900 };
-export const EPILOGUE_LENGTH = { min: 400, max: 700 };
-
 /** Keys requested from the AI in this batch; omit for a fix answer. */
 export type RequestedTexts = { sceneKeys?: string[]; endingKeys?: string[] };
-
-function lengthWarnings(
-  text: string,
-  limits: { min: number; max: number },
-  code: string,
-  path: string,
-): ImportProblem[] {
-  const length = text.length;
-  if (length === 0 || (length >= limits.min && length <= limits.max)) return [];
-  const detail = `Length is ${length}, expected ${limits.min}-${limits.max} characters`;
-  return [problem("warning", code, path, detail, { length, ...limits })];
-}
 
 /** Keys that do not belong to the skeleton, or that the batch had to contain and does not. */
 function keyProblems(
@@ -106,10 +91,6 @@ export function checkTexts(texts: GameTexts, context: ImportContext): ImportProb
   for (const scene of texts.scenes) {
     const path = scene.sceneKey;
     problems.push(...missingTexts(scene, "content", path, languages));
-    for (const language of languages) {
-      const name = language === "ru" ? "contentRu" : "contentEn";
-      problems.push(...lengthWarnings(scene[name], CONTENT_LENGTH, "content_length", `${path}.${name}`));
-    }
     for (const task of scene.tasks) {
       problems.push(...missingTexts(task, "text", `${path}.tasks.${task.key}`, languages));
     }
@@ -122,10 +103,6 @@ export function checkTexts(texts: GameTexts, context: ImportContext): ImportProb
     const path = `endings.${ending.key}`;
     problems.push(...missingTexts(ending, "leaning", path, languages));
     problems.push(...missingTexts(ending, "epilogue", path, languages));
-    for (const language of languages) {
-      const name = language === "ru" ? "epilogueRu" : "epilogueEn";
-      problems.push(...lengthWarnings(ending[name], EPILOGUE_LENGTH, "epilogue_length", `${path}.${name}`));
-    }
   }
 
   const located = [

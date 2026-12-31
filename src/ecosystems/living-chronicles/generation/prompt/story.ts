@@ -29,8 +29,8 @@ export function buildStoryRules({ t }: PromptContext): string {
 export function buildWritingRules({ t, params, hasHeroes }: PromptContext): string {
   return section(t("Стиль текста и задания", "Writing style and tasks"), [
     t(
-      `- Текст сцены: живая короткая проза, ${SCENE_TEXT_LENGTH} символов на каждом языке. Показывай сцену, не пересказывай правила и не решай за игроков.`,
-      `- Scene text: vivid short prose, ${SCENE_TEXT_LENGTH} characters in each language. Show the scene, do not narrate rules or decide for players.`,
+      `- Текст сцены: живая короткая проза, ${SCENE_TEXT_LENGTH} символов на каждом языке. Длина разная от сцены к сцене: короче там, где важен темп, длиннее там, где важна обстановка. Показывай сцену, не пересказывай правила и не решай за игроков.`,
+      `- Scene text: vivid short prose, ${SCENE_TEXT_LENGTH} characters in each language. The length varies from scene to scene: shorter where pace matters, longer where the setting does. Show the scene, do not narrate rules or decide for players.`,
     ),
     params.languages.includes("en")
       ? t("- В английских текстах - английские кавычки “ ”, не «ёлочки».", "- English texts use English quotation marks “ ”, not « ».")

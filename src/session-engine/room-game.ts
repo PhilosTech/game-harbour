@@ -39,6 +39,8 @@ export type RoomSceneGameData = {
   checks: CheckDefinition[];
   outcomes: RoomOutcomeDefinition[];
   isHazardous?: boolean;
+  /** Outcome texts here are personal endings: kept for the finale. */
+  hasPersonalEndings?: boolean;
   hiddenTable?: HiddenRow[] | null;
 };
 
@@ -90,6 +92,10 @@ export function findSceneGameData(
   sceneKey: string,
 ): RoomSceneGameData | null {
   return game.scenes.find((scene) => scene.sceneKey === sceneKey) ?? null;
+}
+
+export function personalEndingNarrationId(sceneKey: string, outcomeId: string): string {
+  return ["personal", sceneKey, outcomeId].join(":");
 }
 
 /** Stable narration id, so the same text is shown or hidden again instead of duplicated. */

@@ -9,8 +9,6 @@ export { DROPPED_PART_CODE } from "./check-dice";
 export {
   applyTextsBatch,
   checkTexts,
-  CONTENT_LENGTH,
-  EPILOGUE_LENGTH,
   type RequestedTexts,
 } from "./check-texts";
 export { findUnreachableEndings } from "./reachability";

@@ -106,6 +106,7 @@ export type EditorSceneDto = {
   checks: SceneCheckDto[];
   outcomes: SceneOutcomeDto[];
   isHazardous: boolean;
+  hasPersonalEndings: boolean;
   hiddenTable: HiddenRow[] | null;
 };
 

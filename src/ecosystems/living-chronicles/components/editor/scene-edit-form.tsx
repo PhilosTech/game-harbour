@@ -13,6 +13,7 @@ import { SceneDiceFields } from "./scene-dice-fields";
 import { SceneIllustrationsEditor } from "./scene-illustrations-editor";
 import { SceneOutcomesEditor } from "./scene-outcomes-editor";
 import { SceneTasksEditor } from "./scene-tasks-editor";
+import { ToggleField } from "./toggle-field";
 
 type SceneEditFormProps = {
   gameId: string;
@@ -90,6 +91,12 @@ export function SceneEditForm({ gameId, scene, context, onSaved }: SceneEditForm
         languages={form.languages}
         decisionKeys={decisionKeys}
         onChange={form.setChecks}
+      />
+      <ToggleField
+        label={t("personalEndings")}
+        hint={t("personalEndingsHint")}
+        isChecked={form.hasPersonalEndings}
+        onChange={form.setHasPersonalEndings}
       />
       <SceneOutcomesEditor
         outcomes={form.outcomes}
