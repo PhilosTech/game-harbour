@@ -40,7 +40,7 @@ export function buildSkeletonPrompt(
     buildOutcomeRules(context),
     buildEndingRules(context),
     buildFocusRules(context),
-    buildHostNotesRules(context),
+    buildHostNotesRules(context, "skeleton"),
     buildIllustrationRules(context),
     buildContentLimits(context),
     buildJsonRules(context),

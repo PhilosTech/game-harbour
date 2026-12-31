@@ -61,14 +61,25 @@ export function buildContentLimits({ t }: PromptContext): string {
   ]);
 }
 
-export function buildHostNotesRules({ t, params, hasHeroes }: PromptContext): string {
+export function buildHostNotesRules({ t, params, hasHeroes }: PromptContext, pass: "skeleton" | "texts"): string {
   const language = params.languages.includes("ru") ? t("русском", "Russian") : t("английском", "English");
-  return section(t("Заметки ведущего", "Host notes"), [
-    t(`- \`masterNotes\` и \`hostOnlyNotes\` пиши на ${language} языке; игроки их не видят.`, `- Write \`masterNotes\` and \`hostOnlyNotes\` in ${language}; players never see them.`),
-    t(
-      "- `masterNotes`: NPC (роль, характер, что скрывает), тайны и общий контекст; читается за две минуты.",
-      "- `masterNotes`: NPCs (role, character, what they hide), secrets and overall context; a two-minute read.",
-    ),
+  const field = pass === "skeleton" ? "masterNotes" : "hostOnlyNotes";
+  const title = t("Заметки ведущего", "Host notes");
+  const languageRule = t(
+    `- \`${field}\` пиши на ${language} языке; игроки этого не видят.`,
+    `- Write \`${field}\` in ${language}; players never see it.`,
+  );
+  if (pass === "skeleton") {
+    return section(title, [
+      languageRule,
+      t(
+        "- `masterNotes`: NPC (роль, характер, что скрывает), тайны и общий контекст; читается за две минуты.",
+        "- `masterNotes`: NPCs (role, character, what they hide), secrets and overall context; a two-minute read.",
+      ),
+    ]);
+  }
+  return section(title, [
+    languageRule,
     hasHeroes
       ? t(
           "- `hostOnlyNotes`, три слоя: тайны и скрытый контекст; подсказки, если группа застряла; чья сильная сторона или слабость работает и когда включить штраф.",

@@ -81,8 +81,8 @@ export function buildSkillRules({ t, hasHeroes, gameData }: PromptContext): stri
       "- `requiredTag`: a skill key on SKILL checks where expertise clearly matters, otherwise null.",
     ),
     t(
-      "- `favoredRole`: ключ роли, для которой проверка профильная, но идёт не по её сильной стороне; 1-2 раза за игру на героя, иначе null.",
-      "- `favoredRole`: the key of a role the check suits although it does not use their strength; 1-2 times per game for each hero, otherwise null.",
+      "- `favoredRole`: ключ роли, для которой проверка профильная, но идёт не по её сильной стороне; 1-3 такие проверки за игру, для разных ролей, иначе null.",
+      "- `favoredRole`: the key of a role the check suits although it does not use their strength; 1-3 such checks per game, for different roles, otherwise null.",
     ),
   ]);
 }

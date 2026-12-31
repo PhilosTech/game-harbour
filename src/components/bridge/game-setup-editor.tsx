@@ -15,6 +15,7 @@ import {
   traitIdentityKey,
   type HeroSlotSetup,
 } from "@/types/hero-slot-setup";
+import { HeroNameFields } from "@/components/bridge/hero-name-fields";
 import { ValidationIssueList } from "@/ecosystems/living-chronicles/components/editor/validation-issue-list";
 import type { ValidationIssueDto } from "@/ecosystems/living-chronicles/types/game-state-dto";
 import { useLocale, useTranslations } from "next-intl";
@@ -449,6 +450,12 @@ export function GameSetupEditor({
                       </button>
                     </div>
                   </div>
+
+                  <HeroNameFields
+                    labelRu={slot.labelRu}
+                    labelEn={slot.labelEn}
+                    onChange={(patch) => updateHeroSlot(slot.clientId, patch)}
+                  />
 
                   <div className="space-y-2">
                     <p className="text-xs font-medium text-emerald-300">

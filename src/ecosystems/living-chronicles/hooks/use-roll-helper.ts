@@ -5,6 +5,7 @@ import {
   HELP_BONUS,
   resolveTraitValue,
   SKILL_DIE_SIDES,
+  STRENGTH_TRAIT_PREFIX,
   type CheckDefinition,
   type DiceOverride,
   type ModifierPlan,
@@ -39,9 +40,13 @@ type Choice = {
 };
 
 function rollerFor(check: CheckDefinition | undefined, room: RoomState): string | null {
+  // A check on a hero's strength is worth rolling only for that hero.
+  const strengthOf = check?.traitKey?.startsWith(STRENGTH_TRAIT_PREFIX)
+    ? check.traitKey.slice(STRENGTH_TRAIT_PREFIX.length)
+    : null;
   const bound = check?.heroSlotId
     ? room.players.find((player) => player.character?.heroSlotId === check.heroSlotId)
-    : undefined;
+    : room.players.find((player) => strengthOf !== null && buildHeroTraits(player, room.game).slotKey === strengthOf);
   return bound?.id ?? null;
 }
 

@@ -134,6 +134,8 @@
     "heroWeakness": "Fixed weakness",
     "defaultStrengthValue": "Default strength bonus",
     "defaultWeaknessValue": "Default weakness penalty",
+    "heroNameRu": "Role name (RU)",
+    "heroNameEn": "Role name (EN)",
     "strengthRuPlaceholder": "Strength (RU)",
     "strengthEnPlaceholder": "Strength (EN)",
     "weaknessRuPlaceholder": "Weakness (RU)",
@@ -916,6 +918,10 @@
       "dice_count_flat": "Every check rolls the same number of dice.",
       "hidden_event_missing": "No scene has a hidden event.",
       "strong_die_missing": "The d8 never appears: no strength checks and no bonds.",
+      "ending_rare": "This ending almost never comes up: {share}% of games, even when the group aims for it.",
+      "final_choice_ignored": "The group's last choice hardly changes the ending.",
+      "variable_constant": "The variable ends with the same value in every game, so it decides nothing.",
+      "counter_exhausted": "The counter runs out in {share}% of games.",
       "extended_part_dropped": "Removed parts this level does not use: {keys}."
     }
   },

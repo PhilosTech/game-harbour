@@ -7,10 +7,14 @@ export function buildSkeletonSelfCheck({ t, params, hasHeroes }: PromptContext):
   const isExtended = params.level === "EXTENDED";
   return section(t(...TITLE), [
     t(
-      `- Ровно ${params.sceneCount} сцен, ${params.endingCount} концовок, ${params.variableCount} переменных.`,
+      `- Количество точное: сцен - ${params.sceneCount}, концовок - ${params.endingCount}, переменных - ${params.variableCount}.`,
       `- Exactly ${params.sceneCount} scenes, ${params.endingCount} endings, ${params.variableCount} variables.`,
     ),
     t("- Каждая переменная меняется и используется; каждая концовка достижима.", "- Every variable is changed and used; every ending is reachable."),
+    t(
+      "- Мысленно сыграй партию со средним везением для каждого варианта последнего решения: выходит задуманная концовка, ресурс не кончается раньше финала.",
+      "- Play an average-luck game in your head for each option of the last decision: the intended ending comes up and the resource does not run out before the finale.",
+    ),
     t("- У каждой проверки исходы покрывают все результаты.", "- Every check has outcomes covering all results."),
     t("- Всё, что в заметках названо «запомните» или «повлияет позже», выражено эффектом исхода.", "- Anything the notes call \"remember this\" or \"matters later\" is an outcome effect."),
     t("- Каждая сцена верна при любых исходах предыдущих.", "- Every scene stays true whatever happened before."),

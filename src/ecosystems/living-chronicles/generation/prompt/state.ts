@@ -23,6 +23,14 @@ export function buildStateRules({ t, params }: PromptContext): string {
       "- То, что убывает по ходу игры, - счётчик с явными минусами в исходах. Достижение предела не заканчивает игру, а влияет только на концовки.",
       "- Anything that runs out is a counter with explicit negative effects. Hitting a limit does not end the game; it only affects endings.",
     ),
+    t(
+      "- Ресурса хватает на игру: при среднем везении к финалу остаётся около половины начального запаса. Отнимает его лишь часть провалов, и есть исходы, которые его возвращают.",
+      "- The resource lasts the game: with average luck about half of the initial amount is left at the finale. Only some failures reduce it, and some outcomes give it back.",
+    ),
+    t(
+      "- FLAG и CHOICE в разных партиях заканчивают с разными значениями: исходы одной группы не ставят всегда одно и то же.",
+      "- FLAG and CHOICE variables end with different values in different games: the outcomes of one group do not all set the same value.",
+    ),
   ]);
 }
 
@@ -39,6 +47,10 @@ export function buildOutcomeRules({ t }: PromptContext): string {
     t(
       "- У исхода: `key` (латиница, уникален в сцене), короткая подпись кнопки, эффекты. Эффект `add` - только для COUNTER (ненулевое целое), `set` - для любого вида.",
       "- An outcome has a `key` (latin, unique within the scene), a short button label and effects. `add` works only on COUNTER (non-zero integer), `set` on any kind.",
+    ),
+    t(
+      `- Варианты решения равноценны: у каждого своя выгода и своя цена, ни один не лучше остальных.`,
+      `- Decision options are balanced: each has its own gain and its own price, none is simply better.`,
     ),
     t(
       "- В каждой группе, кроме финальной сцены, хотя бы один исход меняет переменную.",

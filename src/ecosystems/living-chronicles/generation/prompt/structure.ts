@@ -19,7 +19,7 @@ export function buildStructureRules({ t, params }: PromptContext): string {
   const perScene = Math.round(durationMinutes / sceneCount);
   return section(t("Структура партии", "Session structure"), [
     t(
-      `- Ровно ${sceneCount} сцен, около ${durationMinutes} минут (около ${perScene} минут на сцену), три акта.`,
+      `- Сцен: ровно ${sceneCount}, около ${durationMinutes} минут (около ${perScene} минут на сцену), три акта.`,
       `- Exactly ${sceneCount} scenes, about ${durationMinutes} minutes (about ${perScene} per scene), three acts.`,
     ),
     t("- Первая сцена - вступление типа STORY, последняя - финальная STORY без проверок.", "- The first scene is a STORY opening, the last is a STORY finale without checks."),

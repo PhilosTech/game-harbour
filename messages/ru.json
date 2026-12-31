@@ -134,6 +134,8 @@
     "heroWeakness": "Слабость (фиксированная)",
     "defaultStrengthValue": "Бонус сильной стороны по умолчанию",
     "defaultWeaknessValue": "Штраф слабости по умолчанию",
+    "heroNameRu": "Название роли (RU)",
+    "heroNameEn": "Название роли (EN)",
     "strengthRuPlaceholder": "Сильная сторона (RU)",
     "strengthEnPlaceholder": "Strength (EN)",
     "weaknessRuPlaceholder": "Слабость (RU)",
@@ -916,6 +918,10 @@
       "dice_count_flat": "Во всех проверках одно и то же число кубиков.",
       "hidden_event_missing": "Ни в одной сцене нет скрытого события.",
       "strong_die_missing": "Кубик d8 нигде не появляется: нет проверок по сильной стороне и связок.",
+      "ending_rare": "Концовка почти не выпадает: {share}% партий, даже если группа к ней стремится.",
+      "final_choice_ignored": "Последний выбор группы почти не меняет концовку.",
+      "variable_constant": "Переменная в каждой партии заканчивает с одним значением и ничего не решает.",
+      "counter_exhausted": "Счётчик заканчивается в {share}% партий.",
       "extended_part_dropped": "Убрано то, чего нет на этом уровне: {keys}."
     }
   },

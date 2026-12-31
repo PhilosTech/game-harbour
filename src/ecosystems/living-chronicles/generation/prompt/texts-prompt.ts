@@ -57,7 +57,7 @@ export function buildTextsPrompt(
     buildRequest(context, skeleton, request),
     buildWritingRules(context),
     buildStoryRules(context),
-    buildHostNotesRules(context),
+    buildHostNotesRules(context, "texts"),
     buildContentLimits(context),
     buildJsonRules(context),
     sampleBlock(context, buildTextsSample(context, request.sceneKeys.length > 0, request.endingKeys.length > 0)),

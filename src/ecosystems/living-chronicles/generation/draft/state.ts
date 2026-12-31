@@ -1,6 +1,7 @@
 import { parseImportedScenes, type ImportedScene } from "@/lib/ai-scene-import";
 import {
   applyTextsBatch,
+  balanceWarnings,
   checkSkeleton,
   checkTexts,
   DROPPED_PART_CODE,
@@ -53,7 +54,8 @@ export function readDraft(stored: string | null): GenerationDraft {
 
 export function evaluateDraft(draft: GenerationDraft, context: ImportContext) {
   const { skeleton, texts, answer } = draft;
-  const skeletonProblems = skeleton ? checkSkeleton(skeleton, context).problems : [];
+  const checked = skeleton ? checkSkeleton(skeleton, context).problems : [];
+  const skeletonProblems = skeleton && !hasErrors(checked) ? [...checked, ...balanceWarnings(skeleton, context)] : checked;
   const textProblems = skeleton ? checkTexts(texts, skeleton, context) : [];
   const missing = skeleton ? listMissingTexts(skeleton, texts) : { sceneKeys: [], endingKeys: [] };
   const answerProblems = answer?.problems ?? [];

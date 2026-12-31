@@ -1,3 +1,4 @@
+export { balanceWarnings } from "./balance";
 export { parseAnswer, type ParsedAnswer } from "./parse";
 export { repairJson, type RepairResult } from "./repair";
 export type { SkeletonPatch, TextsPatch } from "./patch";

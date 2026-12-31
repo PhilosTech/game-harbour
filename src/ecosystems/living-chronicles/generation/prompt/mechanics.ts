@@ -56,6 +56,12 @@ export function buildMechanicsRules({ t, params, hasHeroes, gameData }: PromptCo
           "- If every hero in focus rolls, add one check per role with `role` set. Otherwise `role` is null and the host picks the roller.",
         )
       : t("- `role` всегда null.", "- `role` is always null."),
+    hasHeroes
+      ? t(
+          "- В проверке по сильной стороне без поля `role` бросает владелец этой стороны.",
+          "- A check on a strength with no `role` is rolled by the owner of that strength.",
+        )
+      : null,
     t(
       "- Бросок ставь только там, где исход меняет переменные или текст перехода.",
       "- Add a roll only where the outcome changes variables or the transition text.",
