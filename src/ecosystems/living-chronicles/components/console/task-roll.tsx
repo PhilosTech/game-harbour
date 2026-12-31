@@ -17,11 +17,11 @@ import { TaskOutcomes } from "./task-outcomes";
 import { TaskWays } from "./task-ways";
 
 /** Choose a way, ask for the roll; the server applies the outcome. */
-export function TaskRoll({ item }: { item: ConsoleTask }) {
+export function TaskRoll({ item, standInId }: { item: ConsoleTask; standInId: string | null }) {
   const t = useTranslations("hostConsole.tasks");
   const tr = useTranslations("hostConsole.roll");
   const { room, scene, locale, run, isBusy } = useHostConsole();
-  const helper = useRollHelper(room, scene?.scene.sceneKey ?? "", item.ways);
+  const helper = useRollHelper(room, scene?.scene.sceneKey ?? "", item.ways, standInId);
   const pending = room.pendingCheck;
 
   if (pending && isRequestFor(item, pending)) return <PendingRoll request={pending} />;

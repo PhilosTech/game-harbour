@@ -1,13 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { STRENGTH_TRAIT_PREFIX } from "@/ecosystems/living-chronicles/game-state";
 import type { RollHelperState } from "@/ecosystems/living-chronicles/hooks/use-roll-helper";
 import { hasSkill, skillLabel } from "@/ecosystems/living-chronicles/lib/console/console-dice";
 import { heroSlotLabel, playerLabel } from "@/ecosystems/living-chronicles/lib/console/console-labels";
 import { useHostConsole } from "./console-context";
 
-/** The hero of the task is not at the table: who is suggested instead and what is harder for them. */
+/** The hero of the task is not at the table: who stands in and what the host can say about it. */
 export function RollRoleNotice({ helper }: { helper: RollHelperState }) {
   const t = useTranslations("hostConsole.tasks");
   const { room, locale } = useHostConsole();
@@ -15,21 +14,21 @@ export function RollRoleNotice({ helper }: { helper: RollHelperState }) {
   const player = room.players.find((item) => item.id === helper.playerId);
   if (!check || !player || !helper.isUnclaimedRole) return null;
 
-  const harder: string[] = [];
-  if (check.traitKey?.startsWith(STRENGTH_TRAIT_PREFIX)) harder.push(t("harderStrength"));
-  if (check.requiredTag && !hasSkill(player, room.game, check.requiredTag)) {
-    harder.push(t("harderSkill", { skill: skillLabel(room.game, check.requiredTag, locale) }));
-  }
+  const role = heroSlotLabel(check.heroSlotId, room.lobby, locale) ?? "";
+  const bonus = helper.preview?.standInBonus ?? 0;
+  const missingSkill =
+    helper.isSkill && check.requiredTag && !hasSkill(player, room.game, check.requiredTag) ? check.requiredTag : null;
 
   return (
-    <div className="rounded-xl border border-amber-500/50 p-3 text-sm" role="note">
+    <div className="space-y-1 rounded-xl border border-amber-500/50 p-3 text-sm" role="note">
       <p>
-        {t("unclaimedRole", {
-          role: heroSlotLabel(check.heroSlotId, room.lobby, locale) ?? "",
-          player: playerLabel(player, locale),
-        })}
+        {t("unclaimedRole", { role, player: playerLabel(player, locale) })}
+        {bonus > 0 ? ` ${t("standInBonus", { value: bonus })}` : null}
       </p>
-      <p className="text-amber-200">{harder.length > 0 ? harder.join(" ") : t("harderNothing")}</p>
+      <p className="italic">{t("standInSay", { role, name: player.displayName })}</p>
+      {missingSkill ? (
+        <p className="text-amber-200">{t("harderSkill", { skill: skillLabel(room.game, missingSkill, locale) })}</p>
+      ) : null}
     </div>
   );
 }

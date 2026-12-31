@@ -13,7 +13,7 @@ import { TaskOutcomes } from "./task-outcomes";
 import { TaskRoll } from "./task-roll";
 
 /** One task from the action to its consequence. */
-export function TaskCard({ item }: { item: ConsoleTask }) {
+export function TaskCard({ item, standInId }: { item: ConsoleTask; standInId: string | null }) {
   const t = useTranslations("hostConsole.tasks");
   const { room, locale, run, isBusy, skippedGroups, setGroupsSkipped } = useHostConsole();
   const breakdown = useRollBreakdown();
@@ -44,7 +44,7 @@ export function TaskCard({ item }: { item: ConsoleTask }) {
       ) : isSkipped ? (
         <p className="text-sm text-muted">{t("skipped")}</p>
       ) : item.ways.length > 0 ? (
-        <TaskRoll item={item} />
+        <TaskRoll item={item} standInId={standInId} />
       ) : groups.length > 0 ? (
         <TaskOutcomes title={t("decision")} groups={item.groups} />
       ) : null}

@@ -197,6 +197,8 @@ export type CheckRequest = {
   sides: number;
   dc: number | null;
   weaknessActive: boolean;
+  /** Present when the roller stands in for a role nobody took. */
+  standInBonus?: number;
   /** The chosen way to do the task. */
   approach?: LocalizedLabel;
   /** Phone unavailable. */
@@ -215,7 +217,9 @@ export type CheckRoll = {
   traitValue: number;
   helpBonus: number;
   weaknessPenalty: number;
-  /** Everything added to the main die: trait + help + bonus die - weakness - hindrance die. */
+  /** Present when the roller stood in for a role nobody took. */
+  standInBonus?: number;
+  /** Everything added to the main die: trait + help + stand-in bonus + bonus die - weakness - hindrance die. */
   modifier: number;
   bonus?: RolledModifier | null;
   hindrance?: RolledModifier | null;

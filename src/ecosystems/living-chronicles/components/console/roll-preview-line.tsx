@@ -19,6 +19,7 @@ export function RollPreviewLine({ helper }: { helper: RollHelperState }) {
   const trait = traitLabelFor(helper.traitKey, room.game, room.lobby, locale);
   const parts = [trait ? `${trait} ${signed(preview.traitValue)}` : t("noTrait")];
   if (preview.helpBonus) parts.push(t("helpPart", { value: preview.helpBonus }));
+  if (preview.standInBonus) parts.push(t("standInPart", { value: preview.standInBonus }));
   if (preview.weaknessPenalty) parts.push(t("weaknessPart", { value: preview.weaknessPenalty }));
 
   const { bonus, hindrance, strengthAsDie } = preview.plan ?? {};

@@ -30,12 +30,14 @@ export type ComputeCheckInput = {
   /** Rolled modifier dice, 0 when absent. */
   bonusRoll?: number;
   hindranceRoll?: number;
+  standInBonus?: number;
 };
 
 export type CheckComputation = {
   traitValue: number;
   helpBonus: number;
   weaknessPenalty: number;
+  standInBonus?: number;
   modifier: number;
   natural: number;
   total: number;
@@ -43,7 +45,7 @@ export type CheckComputation = {
 };
 
 /**
- * SKILL: total = die + trait + help + bonus die - weakness - hindrance die, success when total >= DC;
+ * SKILL: total = die + trait + help + stand-in bonus + bonus die - weakness - hindrance die, success when total >= DC;
  * natural 20 always succeeds, natural 1 always fails.
  * SCALE: the bare die, no bonuses, no verdict (the outcome is picked by range).
  */
@@ -59,8 +61,14 @@ export function computeCheck(input: ComputeCheckInput): CheckComputation {
 
   const helpBonus = input.plannedHelpBonus ?? (input.helperCount > 0 ? HELP_BONUS : 0);
   const weaknessPenalty = input.weaknessActive ? Math.abs(input.weaknessValue) : 0;
+  const standInBonus = input.standInBonus ?? 0;
   const modifier =
-    input.traitValue + helpBonus + (input.bonusRoll ?? 0) - weaknessPenalty - (input.hindranceRoll ?? 0);
+    input.traitValue +
+    helpBonus +
+    standInBonus +
+    (input.bonusRoll ?? 0) -
+    weaknessPenalty -
+    (input.hindranceRoll ?? 0);
   const total = natural + modifier;
 
   let success: boolean | null = null;
@@ -70,7 +78,16 @@ export function computeCheck(input: ComputeCheckInput): CheckComputation {
     else success = total >= input.dc;
   }
 
-  return { traitValue: input.traitValue, helpBonus, weaknessPenalty, modifier, natural, total, success };
+  return {
+    traitValue: input.traitValue,
+    helpBonus,
+    weaknessPenalty,
+    ...(standInBonus ? { standInBonus } : {}),
+    modifier,
+    natural,
+    total,
+    success,
+  };
 }
 
 export type HeroTraits = {
@@ -151,6 +168,7 @@ export function buildCheckRoll({
     plannedHelpBonus: plan?.helpBonus,
     bonusRoll: bonus?.value,
     hindranceRoll: hindrance?.value,
+    standInBonus: request.standInBonus,
   });
   const suggested = matchOutcome(outcomes, { group: request.group, success: computed.success, natural });
 

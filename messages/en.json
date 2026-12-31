@@ -679,6 +679,7 @@
       "natural": "d{sides} = {value}",
       "helpPart": "+{value} help",
       "weaknessPart": "-{value} weakness",
+      "standInPart": "+{value} standing in",
       "totalVsDc": "= {total} vs {dc}",
       "total": "= {total}",
       "success": "success",
@@ -762,10 +763,10 @@
       "conditions": "Change the conditions",
       "otherPending": "Wait for the other roll first, or cancel it.",
       "applyByHand": "Or apply an outcome by hand:",
-      "unclaimedRole": "Nobody took the role “{role}”. The best fit is {player}.",
-      "harderStrength": "Harder: no strength of that role.",
-      "harderSkill": "Harder: no “{skill}” skill.",
-      "harderNothing": "Only the hero's trait differs."
+      "unclaimedRole": "Nobody took the role “{role}”. {player} stands in.",
+      "standInBonus": "+{value} to the roll.",
+      "standInSay": "You could say: “{role} is not with us right now, but this cannot wait. {name}, will you take it on? How would you do it your own way?”",
+      "harderSkill": "Harder: no “{skill}” skill."
     }
   },
   "diceSession": {

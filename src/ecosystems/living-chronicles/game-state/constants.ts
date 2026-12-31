@@ -20,6 +20,9 @@ export const HELP_BONUS = 2;
 /** Flat help when the bonus die already comes from another source. */
 export const HELP_ON_TOP_BONUS = 1;
 
+/** Flat bonus for doing the task of a role nobody took: keeps the odds of a small table close to a full one. */
+export const STAND_IN_BONUS = 4;
+
 export const NATURAL_SUCCESS = 20;
 
 export const NATURAL_FAILURE = 1;

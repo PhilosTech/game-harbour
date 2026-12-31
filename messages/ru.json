@@ -679,6 +679,7 @@
       "natural": "d{sides} = {value}",
       "helpPart": "+{value} помощь",
       "weaknessPart": "-{value} слабость",
+      "standInPart": "+{value} замена героя",
       "totalVsDc": "= {total} против {dc}",
       "total": "= {total}",
       "success": "успех",
@@ -762,10 +763,10 @@
       "conditions": "Изменить условия",
       "otherPending": "Сначала дождитесь другого броска или отмените его.",
       "applyByHand": "Или примените исход вручную:",
-      "unclaimedRole": "Роль «{role}» никто не взял. Лучше всего подходит {player}.",
-      "harderStrength": "Труднее: нет сильной стороны этой роли.",
-      "harderSkill": "Труднее: нет умения «{skill}».",
-      "harderNothing": "Разница только в характеристике героя."
+      "unclaimedRole": "Роль «{role}» никто не взял. Заменяет {player}.",
+      "standInBonus": "К броску +{value}.",
+      "standInSay": "Можно сказать: «{role} сейчас не с нами, а дело не ждёт. {name}, возьмёшь на себя? Как справишься по-своему?»",
+      "harderSkill": "Труднее: нет умения «{skill}»."
     }
   },
   "diceSession": {

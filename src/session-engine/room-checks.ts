@@ -5,6 +5,7 @@ import {
   planModifiers,
   relationBetween,
   resolveDiceConfig,
+  resolveStandInBonus,
   rollPlannedDice,
   SCALE_DIE_SIDES_BY_LEVEL,
   SKILL_DIE_SIDES,
@@ -82,6 +83,11 @@ export function planDraftModifiers(
   });
 }
 
+/** Hero slots taken in this session. */
+export function claimedHeroSlotIds(state: Pick<RoomState, "players">): string[] {
+  return state.players.flatMap((player) => player.character?.heroSlotId ?? []);
+}
+
 function isKnownTraitKey(traitKey: string, game: RoomGameData): boolean {
   if (traitKey.startsWith(STRENGTH_TRAIT_PREFIX)) {
     const slotKey = traitKey.slice(STRENGTH_TRAIT_PREFIX.length);
@@ -120,6 +126,7 @@ export function validateCheckRequest(
 
   let group: string | null = null;
   let approach: CheckRequest["approach"];
+  let standInBonus = 0;
   if (draft.checkId !== null) {
     const check = findSceneGameData(state.game, draft.sceneKey)?.checks.find(
       (item) => item.id === draft.checkId,
@@ -127,6 +134,7 @@ export function validateCheckRequest(
     if (!check) return { ok: false, error: "Check not found" };
     if (check.die !== draft.sides) return { ok: false, error: "Invalid die" };
     group = check.group;
+    standInBonus = resolveStandInBonus(check, claimedHeroSlotIds(state));
     const { labelRu = "", labelEn = "" } = check;
     if (labelRu || labelEn) approach = { labelRu, labelEn };
   }
@@ -165,6 +173,7 @@ export function validateCheckRequest(
       dc: isSkill ? draft.dc : null,
       weaknessActive: isSkill && draft.weaknessActive,
       rolledByHost: draft.rolledByHost,
+      ...(standInBonus ? { standInBonus } : {}),
       ...(approach ? { approach } : {}),
       ...(modifiers ? { modifiers } : {}),
     },

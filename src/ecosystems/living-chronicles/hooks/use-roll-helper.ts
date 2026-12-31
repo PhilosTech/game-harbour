@@ -3,6 +3,7 @@
 import { useState } from "react";
 import {
   HELP_BONUS,
+  resolveStandInBonus,
   resolveTraitValue,
   SKILL_DIE_SIDES,
   STRENGTH_TRAIT_PREFIX,
@@ -11,7 +12,7 @@ import {
   type ModifierPlan,
 } from "@/ecosystems/living-chronicles/game-state";
 import { relationKindBetween, sortRollers } from "@/ecosystems/living-chronicles/lib/console/console-dice";
-import { buildHeroTraits, planDraftModifiers } from "@/session-engine/room-checks";
+import { buildHeroTraits, claimedHeroSlotIds, planDraftModifiers } from "@/session-engine/room-checks";
 import type { RoomState } from "@/session-engine/room-events";
 import type { CheckRequestDraft } from "@/session-engine/room-host-action-schema";
 
@@ -21,6 +22,7 @@ export type RollPreview = {
   traitValue: number;
   helpBonus: number;
   weaknessPenalty: number;
+  standInBonus: number;
   modifier: number;
   /** null = flat stage 1 bonuses. */
   plan: ModifierPlan | null;
@@ -51,7 +53,13 @@ function rollerFor(check: CheckDefinition | undefined, room: RoomState): string 
 }
 
 /** Roll helper form: prefilled from the scene check, every field still editable by the host. */
-export function useRollHelper(room: RoomState, sceneKey: string, checks: CheckDefinition[]) {
+export function useRollHelper(
+  room: RoomState,
+  sceneKey: string,
+  checks: CheckDefinition[],
+  /** Suggested roller when nobody took the role of the task. */
+  standInId: string | null = null,
+) {
   const firstCheckId = checks[0]?.id ?? FREE_CHECK;
   const [choice, setChoice] = useState<Choice>(() => ({
     checkId: null,
@@ -75,7 +83,7 @@ export function useRollHelper(room: RoomState, sceneKey: string, checks: CheckDe
   const playerId =
     choice.playerId && room.players.some((player) => player.id === choice.playerId)
       ? choice.playerId
-      : (boundRollerId ?? sortRollers(room.players, room.game, check?.requiredTag ?? null, check?.traitKey)[0]?.id ?? null);
+      : (boundRollerId ?? standInId ?? sortRollers(room.players, room.game, check?.requiredTag ?? null, check?.traitKey)[0]?.id ?? null);
   // A hero in conflict cannot help, even if ticked before the roller changed.
   const helperIds = choice.helperIds.filter(
     (id) => id !== playerId && relationKindBetween(room, playerId, id) !== "CONFLICT",
@@ -98,7 +106,9 @@ export function useRollHelper(room: RoomState, sceneKey: string, checks: CheckDe
     const traitValue = plan?.strengthAsDie ? 0 : resolveTraitValue(traitKey, buildHeroTraits(player, room.game));
     const helpBonus = plan ? plan.helpBonus : helperIds.length > 0 ? HELP_BONUS : 0;
     const weaknessPenalty = choice.weaknessActive ? (player.character?.weaknessValue ?? 0) : 0;
-    return { traitValue, helpBonus, weaknessPenalty, modifier: traitValue + helpBonus - weaknessPenalty, plan };
+    const standInBonus = resolveStandInBonus(check, claimedHeroSlotIds(room));
+    const modifier = traitValue + helpBonus + standInBonus - weaknessPenalty;
+    return { traitValue, helpBonus, weaknessPenalty, standInBonus, modifier, plan };
   };
   const preview = buildPreview();
 

@@ -8,7 +8,7 @@ import { formatMissing, traitLabelFor } from "../console-labels";
 import { buildConsoleScene, findGroupRollEventId } from "../console-scene";
 import { successChance } from "../console-dice";
 import { computeNowSteps } from "../console-steps";
-import { buildConsoleTasks, isTaskDone } from "../console-tasks";
+import { assignStandIns, buildConsoleTasks, isTaskDone } from "../console-tasks";
 
 function scene(order: number, overrides: Partial<SessionSceneData> = {}): SessionSceneData {
   return {
@@ -256,5 +256,69 @@ describe("console labels", () => {
     expect(formatMissing({ variableKey: "evidence", op: "gte", value: 2 }, 1, room.game, "en", flags)).toBe(
       "Evidence +1",
     );
+  });
+});
+
+describe("assignStandIns", () => {
+  const slots = ["hippo", "giraffe", "sloth", "monkey"];
+  const player = (id: string, slot: string) => ({
+    id,
+    displayName: id,
+    character: {
+      heroSlotId: slot,
+      heroLabelRu: "",
+      heroLabelEn: "",
+      strengthTraitRu: "",
+      strengthTraitEn: "",
+      strengthValue: 5,
+      weaknessTraitRu: "",
+      weaknessTraitEn: "",
+      weaknessValue: 3,
+      rolledTraits: [],
+      isReady: true,
+    },
+  });
+  const setup = (requiredTag: string | null = null) => {
+    const room = activeRoom();
+    room.players = [player("p1", "giraffe"), player("p2", "sloth")];
+    room.game.heroSlots = slots.map((id) => ({ id, key: id, tags: id === "sloth" ? ["water"] : [] }));
+    room.game.scenes[0].checks = ["hippo", "giraffe", "monkey"].map((slot, order) => ({
+      id: `c-${slot}`,
+      order,
+      group: slot,
+      taskKey: slot,
+      mode: "SKILL" as const,
+      die: 20,
+      traitKey: null,
+      dc: 12,
+      heroSlotId: slot,
+      requiredTag,
+    }));
+    room.game.scenes[0].outcomes = ["hippo", "giraffe", "monkey"].map((slot) => outcome(`win-${slot}`, slot));
+    const tasks = ["hippo", "giraffe", "monkey"].map((slot, order) => ({
+      id: slot,
+      order,
+      key: slot,
+      textRu: slot,
+      textEn: slot,
+      heroSlotId: slot,
+    }));
+    return { room, scenes: [scene(1, { tasks })] };
+  };
+  const assign = ({ room, scenes: list }: ReturnType<typeof setup>, skipped: string[] = []) =>
+    Object.fromEntries(assignStandIns(buildConsoleTasks(buildConsoleScene(room, list)!), room, new Set(skipped)));
+
+  it("gives free roles to the heroes with the fewest tasks and leaves taken roles alone", () => {
+    expect(assign(setup())).toEqual({ hippo: "p2", monkey: "p1" });
+  });
+
+  it("prefers the needed skill only between equally busy heroes", () => {
+    expect(assign(setup("water"), ["giraffe"])).toEqual({ hippo: "p2", monkey: "p1" });
+  });
+
+  it("keeps the hero who already rolled and balances the rest around them", () => {
+    const data = setup();
+    data.room.journal = [rollEntry("e1", { ...roll("monkey", null), playerId: "p2" })];
+    expect(assign(data)).toEqual({ monkey: "p2", hippo: "p1" });
   });
 });

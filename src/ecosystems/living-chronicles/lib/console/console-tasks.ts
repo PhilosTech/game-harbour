@@ -1,5 +1,8 @@
 import { linkedGroups, type CheckDefinition, type CheckRequest } from "@/ecosystems/living-chronicles/game-state";
+import { claimedHeroSlotIds } from "@/session-engine/room-checks";
+import type { RoomState } from "@/session-engine/room-events";
 import type { SessionSceneTaskData } from "@/types/session-scene";
+import { sortRollers } from "./console-dice";
 import type { ConsoleScene, OutcomeGroup, SceneCheckRoll } from "./console-scene";
 
 export type ConsoleTask = {
@@ -54,4 +57,46 @@ export function isTaskDone(item: ConsoleTask, skippedGroups: ReadonlySet<string>
 
 export function isRequestFor(item: ConsoleTask, request: CheckRequest | null): boolean {
   return Boolean(request?.checkId && item.ways.some((way) => way.id === request.checkId));
+}
+
+/**
+ * Who stands in for the roles nobody took, by task id: the hero with the fewest tasks in the
+ * scene, then the best suited. A roll already made keeps its roller.
+ */
+export function assignStandIns(
+  items: ConsoleTask[],
+  room: RoomState,
+  skippedGroups: ReadonlySet<string>,
+): Map<string, string> {
+  const claimed = new Set(claimedHeroSlotIds(room));
+  const active = items.filter((item) => item.settled !== null || !isTaskDone(item, skippedGroups));
+  const load = new Map(
+    room.players.map((player) => {
+      const slotId = player.character?.heroSlotId;
+      return [player.id, slotId ? active.filter((item) => item.task?.heroSlotId === slotId).length : 0];
+    }),
+  );
+  const unclaimed = active.filter((item) => {
+    const slotId = item.ways[0]?.heroSlotId;
+    return slotId != null && !claimed.has(slotId);
+  });
+
+  const standIns = new Map<string, string>();
+  const assign = (item: ConsoleTask, playerId: string) => {
+    standIns.set(item.id, playerId);
+    load.set(playerId, (load.get(playerId) ?? 0) + 1);
+  };
+  for (const item of unclaimed) {
+    const rollerId = item.lastRoll?.check.playerId;
+    if (rollerId && load.has(rollerId)) assign(item, rollerId);
+  }
+  for (const item of unclaimed) {
+    if (standIns.has(item.id)) continue;
+    const [way] = item.ways;
+    const [best] = sortRollers(room.players, room.game, way.requiredTag ?? null, way.traitKey).sort(
+      (a, b) => (load.get(a.id) ?? 0) - (load.get(b.id) ?? 0),
+    );
+    if (best) assign(item, best.id);
+  }
+  return standIns;
 }

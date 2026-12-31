@@ -32,6 +32,10 @@ Stories are grounded in realism: no magic or supernatural elements.
 6. In the last scene the host shows the ending the group reached. In a scene marked "Personal endings of the heroes", outcome texts are kept for this moment and shown after the shared ending, hero by hero.
 7. The host ends the session.
 
+### Fewer players than roles
+
+A game can be played with fewer players than it has roles. The tasks of a role nobody took stay in the game: another hero stands in. The console suggests the hero with the fewest tasks in the scene, gives the host a line to say, and the server adds a flat +4 to the roll (`STAND_IN_BONUS`). The host can pick another player or skip the task. Rolls on a scale die get no bonus.
+
 Host-only notes and preparation material are never sent to players' devices.
 
 ## Creating games

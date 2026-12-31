@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { STAND_IN_BONUS } from "@/ecosystems/living-chronicles/game-state";
 import { planPlayerCheckRoll } from "../room-checks";
 import type { CheckRequestDraft } from "../room-host-action-schema";
 import { planHostAction } from "../room-host-actions";
@@ -72,5 +73,35 @@ describe("checks with dice roles", () => {
     const plain = send(game);
     if (!plain.ok) throw new Error(plain.error);
     expect(plain.events[0]).not.toHaveProperty("request.modifiers");
+  });
+});
+
+describe("standing in for a role nobody took", () => {
+  const withRole = (heroSlotId: string, die = 20): RoomGameData => ({
+    ...game,
+    scenes: [{ ...game.scenes[0], checks: [{ ...game.scenes[0].checks[0], heroSlotId, die }] }],
+  });
+
+  it("adds the flat bonus on the server and to the total", () => {
+    const requested = send(withRole("slot-pilot"), { helperPlayerIds: [], playerId: "p2" });
+    if (!requested.ok) throw new Error(requested.error);
+    expect(requested.events[0]).toMatchObject({ request: { standInBonus: STAND_IN_BONUS } });
+
+    const state = room(withRole("slot-pilot"), requested.events);
+    expect(JSON.stringify(state.checkPrompt)).not.toContain("standInBonus");
+    const rolled = planPlayerCheckRoll(state, "p2", "req-1", () => 0.3);
+    if (!rolled.ok) throw new Error(rolled.error);
+    // d20 = 7, trait 1, stand-in 4
+    expect(rolled.events[0]).toMatchObject({ check: { natural: 7, modifier: 5, total: 12, success: true } });
+  });
+
+  it("gives nothing when the role is taken or the roll is on a scale", () => {
+    const taken = send(withRole("slot-engineer"), { playerId: "p2" });
+    if (!taken.ok) throw new Error(taken.error);
+    expect(taken.events[0]).not.toHaveProperty("request.standInBonus");
+
+    const scale = send(withRole("slot-pilot", 6), { sides: 6 });
+    if (!scale.ok) throw new Error(scale.error);
+    expect(scale.events[0]).not.toHaveProperty("request.standInBonus");
   });
 });

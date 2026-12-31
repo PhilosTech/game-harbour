@@ -34,6 +34,7 @@ export function useRollBreakdown() {
       parts.push(`-d${hindrance.sides} = ${hindrance.value} (${reasons})`);
     }
     if (check.helpBonus) parts.push(t("helpPart", { value: check.helpBonus }));
+    if (check.standInBonus) parts.push(t("standInPart", { value: check.standInBonus }));
     if (check.weaknessPenalty) parts.push(t("weaknessPart", { value: check.weaknessPenalty }));
     const total = check.dc !== null ? t("totalVsDc", { total: check.total, dc: check.dc }) : t("total", { total: check.total });
     const verdict = check.success === null ? "" : ` - ${check.success ? t("success") : t("failure")}`;

@@ -1,3 +1,4 @@
+import { SKILL_DIE_SIDES, STAND_IN_BONUS } from "./constants";
 import type { CheckDefinition, CheckRoll, OutcomeDefinition } from "./types";
 
 export type OutcomeCheck = Pick<CheckRoll, "group" | "success" | "natural">;
@@ -31,11 +32,20 @@ export function isRoleCheck(check: Pick<CheckDefinition, "heroSlotId">): boolean
   return check.heroSlotId !== null;
 }
 
-/** Role checks whose hero nobody took in this session: the console offers "hand to another hero" or "skip". */
+/** Role checks whose hero nobody took in this session: another hero stands in, or the host skips them. */
 export function findUnclaimedRoleChecks<T extends Pick<CheckDefinition, "heroSlotId">>(
   checks: T[],
   claimedHeroSlotIds: Iterable<string>,
 ): T[] {
   const claimed = new Set(claimedHeroSlotIds);
   return checks.filter((check) => check.heroSlotId !== null && !claimed.has(check.heroSlotId));
+}
+
+/** SCALE rolls take no bonuses, so only a skill check of an unclaimed role gets it. */
+export function resolveStandInBonus(
+  check: Pick<CheckDefinition, "heroSlotId" | "die"> | null | undefined,
+  claimedHeroSlotIds: Iterable<string>,
+): number {
+  if (!check || check.die !== SKILL_DIE_SIDES) return 0;
+  return findUnclaimedRoleChecks([check], claimedHeroSlotIds).length > 0 ? STAND_IN_BONUS : 0;
 }
