@@ -5,10 +5,12 @@ import { PlayerLobby } from "@/components/player/player-lobby";
 import { PlayerSceneStage } from "@/components/player/player-scene-stage";
 import { CheckPromptCard } from "@/ecosystems/living-chronicles/components/player/check-prompt-card";
 import { CheckVerdictLayer } from "@/ecosystems/living-chronicles/components/player/check-verdict-layer";
+import { PlayerItems } from "@/ecosystems/living-chronicles/components/player/player-items";
 import { PlayerVariablesStrip } from "@/ecosystems/living-chronicles/components/player/player-variables-strip";
 import { usePlayerStageContent } from "@/ecosystems/living-chronicles/components/player/use-player-stage-content";
 import { clearPlayerSession } from "@/lib/player-session-storage";
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
+import { hasAddOn } from "@/session-engine/room-add-ons";
 import { claimedHeroSlotIds } from "@/session-engine/room-checks";
 import { useRoomSocket } from "@/hooks/use-room-socket";
 import { useTranslations } from "next-intl";
@@ -40,6 +42,7 @@ export function SessionRoom({
     error,
     submitCheckRoll,
     submitTaskChoice,
+    submitHelpOffer,
     submitLobbyAction,
   } = useRoomSocket({
     role: "player",
@@ -71,6 +74,7 @@ export function SessionRoom({
     myCharacter.rolledTraits.length > 0;
   const activeScene = roomState?.activeScene ?? null;
   const hasBackground = Boolean(activeScene?.imageUrl);
+  const hasPhoneHelp = roomState ? hasAddOn(roomState.game, "PHONE_HELP") : false;
 
   useEffect(() => {
     if (roomState?.phase === "ENDED") {
@@ -105,14 +109,30 @@ export function SessionRoom({
           isConnected={isConnected}
           activeScene={activeScene}
           claimedHeroSlotIds={claimedHeroSlotIds(roomState)}
-          onChooseWay={roomState.checkPrompt ? undefined : submitTaskChoice}
+          playerId={playerId}
+          canVote={hasPhoneHelp}
+          onOfferHelp={hasPhoneHelp ? submitHelpOffer : undefined}
+          helplessHeroSlotIds={roomState.heroSheet?.relations.flatMap((relation) =>
+            relation.kind === "CONFLICT" ? [relation.heroSlotId] : [],
+          )}
+          onChooseWay={
+            roomState.checkPrompt && !hasAddOn(roomState.game, "PAIR_TASKS")
+              ? undefined
+              : submitTaskChoice
+          }
           mainText={stageContent.mainText}
           stateStrip={
-            <PlayerVariablesStrip
-              definitions={stageContent.variableDefinitions}
-              values={stageContent.variableValues}
-              isOnImage={hasBackground}
-            />
+            <>
+              <PlayerVariablesStrip
+                definitions={stageContent.variableDefinitions}
+                values={stageContent.variableValues}
+                isOnImage={hasBackground}
+              />
+              <PlayerItems
+                items={roomState.inventory ?? []}
+                isOnImage={hasBackground}
+              />
+            </>
           }
           checkCard={
             stageContent.ownPrompt ? (
@@ -140,7 +160,7 @@ export function SessionRoom({
 
         <CheckVerdictLayer
           verdict={stageContent.verdict}
-          rollerName={stageContent.rollerName}
+          rollerNameOf={stageContent.rollerNameOf}
         />
 
         {myCharacter && canShowCard ? (

@@ -12,6 +12,7 @@ import {
   type ModifierPlan,
 } from "@/ecosystems/living-chronicles/game-state";
 import { relationKindBetween, sortRollers } from "@/ecosystems/living-chronicles/lib/console/console-dice";
+import { canUseItem, ITEM_DC_BONUS, twistDcShift } from "@/session-engine/room-add-ons";
 import { buildHeroTraits, claimedHeroSlotIds, planDraftModifiers } from "@/session-engine/room-checks";
 import type { RoomState } from "@/session-engine/room-events";
 import type { CheckRequestDraft } from "@/session-engine/room-host-action-schema";
@@ -46,6 +47,7 @@ type Choice = {
   weaknessActive: boolean;
   freeTraitKey: string | null;
   freeDc: number | null;
+  itemKey: string | null;
   /** Kept only for the check and roller it was made for. */
   override: { key: string; value: DiceOverride } | null;
 };
@@ -78,6 +80,7 @@ export function useRollHelper(
     weaknessActive: false,
     freeTraitKey: null,
     freeDc: 12,
+    itemKey: null,
     override: null,
   }));
 
@@ -103,7 +106,10 @@ export function useRollHelper(
   const traitKey = check ? check.traitKey : choice.freeTraitKey;
   const sides = check?.die ?? SKILL_DIE_SIDES;
   const isSkill = sides === SKILL_DIE_SIDES;
-  const dc = check ? check.dc : choice.freeDc;
+  const itemKey = isSkill && choice.itemKey && canUseItem(room, choice.itemKey) ? choice.itemKey : null;
+  const baseDc = check ? check.dc : choice.freeDc;
+  const dcShift = (isSkill ? twistDcShift(room, traitKey) : 0) - (itemKey ? ITEM_DC_BONUS : 0);
+  const dc = baseDc === null ? null : Math.max(1, baseDc + dcShift);
 
   const buildPreview = (): RollPreview | null => {
     const player = room.players.find((item) => item.id === playerId);
@@ -142,6 +148,7 @@ export function useRollHelper(
       dc: isSkill ? dc : null,
       weaknessActive: isSkill && choice.weaknessActive,
       ...(isSkill && preview?.plan ? { diceOverride: override } : {}),
+      ...(itemKey ? { itemKey } : {}),
       rolledByHost,
     };
   };
@@ -157,6 +164,7 @@ export function useRollHelper(
     sides,
     isSkill,
     dc,
+    itemKey,
     isUnclaimedRole,
     /** The task names its roller, so the host rarely needs to pick one. */
     hasBoundRoller: boundRollerId !== null,
@@ -164,7 +172,7 @@ export function useRollHelper(
     override,
     setBonusOverride: (bonus: DiceOverride["bonus"]) => setOverride({ bonus }),
     setHindranceOverride: (hindrance: boolean) => setOverride({ hindrance }),
-    selectCheck: (id: string) => setChoice((current) => ({ ...current, checkId: id, playerId: null, helperIds: [], weaknessActive: false, override: null })),
+    selectCheck: (id: string) => setChoice((current) => ({ ...current, checkId: id, playerId: null, helperIds: [], weaknessActive: false, override: null, itemKey: null })),
     setPlayerId: (id: string) => update({ playerId: id, override: null }),
     toggleHelper: (id: string) =>
       update({ helperIds: helperIds.includes(id) ? helperIds.filter((item) => item !== id) : [...helperIds, id] }),
@@ -176,6 +184,7 @@ export function useRollHelper(
     setWeaknessActive: (value: boolean) => update({ weaknessActive: value }),
     setFreeTraitKey: (key: string | null) => update({ freeTraitKey: key }),
     setFreeDc: (value: number | null) => update({ freeDc: value }),
+    setItemKey: (key: string | null) => update({ itemKey: key }),
     buildDraft,
   };
 }

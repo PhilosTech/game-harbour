@@ -16,6 +16,12 @@ type SessionScenePanelProps = {
   phase: "LOBBY" | "ACTIVE" | "ENDED";
   activeScene: ActiveSceneState | null;
   onHostAction: (event: HostAction) => Promise<unknown>;
+  /** null = nothing to show to players. */
+  buildStartAction: (scene: SessionSceneData) => HostAction | null;
+  /** The alternative scene the group's decision did not open. */
+  isSceneClosed?: (scene: SessionSceneData) => boolean;
+  /** True when the text players see may be longer than the scene's own. */
+  addsText?: (scene: SessionSceneData) => boolean;
 };
 
 export function SessionScenePanel({
@@ -23,8 +29,12 @@ export function SessionScenePanel({
   phase,
   activeScene,
   onHostAction,
+  buildStartAction,
+  isSceneClosed,
+  addsText,
 }: SessionScenePanelProps) {
   const t = useTranslations("session");
+  const tAddOns = useTranslations("addOns.console");
   const locale = useLocale();
   const [isBusy, setIsBusy] = useState(false);
 
@@ -55,30 +65,8 @@ export function SessionScenePanel({
     );
 
   const startScene = async (scene: SessionSceneData) => {
-    const text = pickLocalizedGameText(
-      locale,
-      scene.contentRu,
-      scene.contentEn,
-    );
-    const hasContent =
-      text.trim().length > 0 ||
-      Boolean(scene.imageUrl) ||
-      scene.illustrations.some((item) => item.imageUrl) ||
-      scene.tasks.some((task) =>
-        pickLocalizedGameText(locale, task.textRu, task.textEn).trim(),
-      );
-
-    if (!hasContent) {
-      return;
-    }
-
-    await runAction({
-      type: "scene_started",
-      sceneKey: scene.sceneKey,
-      sceneOrder: scene.order,
-      text: text.trim(),
-      imageUrl: scene.imageUrl ?? undefined,
-    });
+    const action = buildStartAction(scene);
+    if (action) await runAction(action);
   };
 
   const isIllustrationVisible = (illustrationId: string) =>
@@ -104,6 +92,7 @@ export function SessionScenePanel({
           );
           const isNote = scene.type === SceneType.NOTE;
           const active = isSceneActive(scene);
+          const isClosed = !isNote && !active && isSceneClosed?.(scene);
           const noteText = preview || scene.hostOnlyNotes || "";
 
           return (
@@ -125,6 +114,11 @@ export function SessionScenePanel({
                         {t("currentScene")}
                       </span>
                     ) : null}
+                    {isClosed ? (
+                      <span className="ml-2 text-xs text-muted">
+                        {tAddOns("sceneClosed")}
+                      </span>
+                    ) : null}
                   </p>
                   {isNote ? (
                     <p className="whitespace-pre-wrap text-xs text-muted">
@@ -132,7 +126,7 @@ export function SessionScenePanel({
                     </p>
                   ) : active && preview ? (
                     <p className="whitespace-pre-wrap text-base leading-relaxed">
-                      {preview}
+                      {addsText?.(scene) ? activeScene?.text : preview}
                     </p>
                   ) : preview ? (
                     <p className="line-clamp-2 text-xs text-muted">{preview}</p>

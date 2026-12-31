@@ -4,6 +4,7 @@ import {
   type PlayerStageTask,
   useTaskSheet,
 } from "@/components/player/use-task-sheet";
+import { HelpOffer, type OfferHelp } from "@/components/player/help-offer";
 import { TaskOptions, type ChooseWay } from "@/components/player/task-options";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
@@ -14,6 +15,10 @@ type SceneTaskSheetProps = {
   claimedHeroSlotIds?: string[];
   /** Undefined while a roll is on: the ways are only listed. */
   onChooseWay?: ChooseWay;
+  playerId?: string;
+  canVote?: boolean;
+  onOfferHelp?: OfferHelp;
+  helplessHeroSlotIds?: string[];
 };
 
 export function SceneTaskSheet({
@@ -21,6 +26,10 @@ export function SceneTaskSheet({
   ownHeroSlotId,
   claimedHeroSlotIds = [],
   onChooseWay,
+  playerId,
+  canVote = false,
+  onOfferHelp,
+  helplessHeroSlotIds = [],
 }: SceneTaskSheetProps) {
   const t = useTranslations("playerStage");
   const listId = useId();
@@ -87,13 +96,27 @@ export function SceneTaskSheet({
             {task.isDone ? null : (
               <TaskOptions
                 task={task}
+                isVote={canVote && !task.heroSlotId}
                 onChoose={
-                  task.isOwn || (task.heroSlotId && !claimedHeroSlotIds.includes(task.heroSlotId))
+                  task.isOwn ||
+                  (task.heroSlotId ? !claimedHeroSlotIds.includes(task.heroSlotId) : canVote)
                     ? onChooseWay
                     : undefined
                 }
               />
             )}
+            {onOfferHelp &&
+            playerId &&
+            !task.isDone &&
+            !task.isOwn &&
+            task.heroSlotId &&
+            !helplessHeroSlotIds.includes(task.heroSlotId) ? (
+              <HelpOffer
+                taskId={task.id}
+                isOffered={task.helpers?.includes(playerId) ?? false}
+                onOffer={onOfferHelp}
+              />
+            ) : null}
           </li>
         ))}
       </ol>

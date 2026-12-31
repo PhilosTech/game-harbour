@@ -50,6 +50,23 @@ Host-only notes and preparation material are never sent to players' devices.
 
 Hosts build games in the Master Bridge editor: heroes, scenes, tasks, illustrations and notes for the host. Games can be private or public, and a public game can be duplicated by another host as a starting point. Scene drafts can also be prepared with an external AI model and imported into the editor.
 
+### Add-ons
+
+Optional mechanics, off by default. The host switches them on next to the level in the editor; a game without them plays exactly as before. To extend a finished game, duplicate it and switch them on in the copy.
+
+| Add-on | What it does |
+| --- | --- |
+| Help and voting on phones | Players offer help and vote on group decisions; the host decides |
+| Paired tasks | Two heroes are asked to roll at the same time |
+| Success at a cost | A miss by 1-3 can become a success for one step of a counter |
+| Echoes of the past | Paragraphs added to a scene when earlier decisions meet their conditions |
+| Mid-game twist | One event that makes checks on one trait harder and on another easier until the end |
+| Personal goals | Every hero has a secret goal; the host reveals the result in the finale |
+| Items | Success in a task gives a thing that makes one later roll easier |
+| Branch | Of two consecutive scenes only the one whose conditions hold is played |
+
+The first and third are rules only. The others need content: the editor builds a separate AI prompt for the saved game, checks the answer and saves it. The list of add-ons is in `GameTemplate.generationSettings.addOns`, the content in `addOnData` of `GameTemplate` and `GameScene`. Code: `src/ecosystems/living-chronicles/add-ons/` (types, checks) and `src/session-engine/room-add-ons.ts` (rules in a session).
+
 ## Main data models
 
 `GameTemplate` (a game), `GameHeroSlot`, `GameTrait`, `GameScene`, `GameSceneTask`, `GameSceneIllustration`, `LiveSession` (a room), `SessionPlayer` and `SessionEvent` (the event log the room state is built from). See `prisma/schema.prisma`.

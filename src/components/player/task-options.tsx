@@ -7,16 +7,19 @@ import { useState } from "react";
 export type ChooseWay = (taskId: string, optionIndex: number) => Promise<{ ok: boolean }>;
 
 type TaskOptionsProps = {
-  task: Pick<VisibleSceneTask, "id" | "options" | "chosenOption">;
+  task: Pick<VisibleSceneTask, "id" | "options" | "chosenOption" | "voteCounts">;
+  /** A group decision: everyone picks, the host sees the count. */
+  isVote?: boolean;
   /** Undefined when this player cannot choose: the ways are only listed. */
   onChoose?: ChooseWay;
 };
 
 /** Ways to do a task; the host sees the player's choice at once. */
-export function TaskOptions({ task, onChoose }: TaskOptionsProps) {
+export function TaskOptions({ task, isVote = false, onChoose }: TaskOptionsProps) {
   const t = useTranslations("playerStage");
+  const tAddOns = useTranslations("addOns.player");
   const [hasFailed, setHasFailed] = useState(false);
-  const { options = [], chosenOption } = task;
+  const { options = [], chosenOption, voteCounts } = task;
   if (options.length === 0) return null;
 
   if (!onChoose || options.length === 1) {
@@ -35,7 +38,7 @@ export function TaskOptions({ task, onChoose }: TaskOptionsProps) {
 
   return (
     <div className="mt-2 space-y-2 text-sm">
-      <p className="text-muted">{t("taskOptions")}</p>
+      <p className="text-muted">{isVote ? tAddOns("vote") : t("taskOptions")}</p>
       {options.map((option, index) => (
         <button
           key={index}
@@ -47,7 +50,12 @@ export function TaskOptions({ task, onChoose }: TaskOptionsProps) {
           }`}
         >
           <span aria-hidden>{index === chosenOption ? "●" : "○"}</span>
-          {option}
+          <span className="min-w-0 flex-1">{option}</span>
+          {isVote && voteCounts?.[index] ? (
+            <span className="tabular-nums" aria-label={tAddOns("voteCount", { count: voteCounts[index] })}>
+              {voteCounts[index]}
+            </span>
+          ) : null}
         </button>
       ))}
       {hasFailed ? (

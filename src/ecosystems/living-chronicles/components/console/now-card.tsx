@@ -4,7 +4,9 @@ import { SceneType } from "@prisma/client";
 import { useTranslations } from "next-intl";
 import { buildSceneStartedAction } from "@/ecosystems/living-chronicles/lib/console/console-actions";
 import { computeNowSteps } from "@/ecosystems/living-chronicles/lib/console/console-steps";
+import { listEchoes } from "@/session-engine/room-add-ons";
 import type { SessionSceneData } from "@/types/session-scene";
+import { AddOnsStatus } from "./add-ons-status";
 import { AbsentHeroesNote } from "./absent-heroes-note";
 import { useHostConsole } from "./console-context";
 import { ConsolePanel } from "./console-panel";
@@ -12,13 +14,14 @@ import { primaryButtonClass } from "./console-styles";
 import { HiddenEventCard } from "./hidden-event-card";
 import { NowStepAction } from "./now-step-action";
 import { PlayersSeeLine } from "./players-see-line";
+import { TwistCard } from "./twist-card";
 
 export function NowCard() {
   const t = useTranslations("hostConsole.now");
   const { room, scenes, scene, locale, run, isBusy, skippedGroups } = useHostConsole();
 
   const startScene = (target: SessionSceneData) => {
-    const action = buildSceneStartedAction(target, locale);
+    const action = buildSceneStartedAction(target, locale, listEchoes(room, target.sceneKey));
     if (action) void run(action);
   };
 
@@ -69,7 +72,9 @@ export function NowCard() {
           );
         })}
       </ol>
+      <TwistCard sceneKey={scene.scene.sceneKey} />
       <HiddenEventCard sceneKey={scene.scene.sceneKey} />
+      <AddOnsStatus />
       <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
         <input
           type="checkbox"

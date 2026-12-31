@@ -20,6 +20,7 @@ export function JournalEntryRow({ entry }: { entry: JournalEntry }) {
   const t = useTranslations("hostConsole.journal");
   const tOutcomes = useTranslations("hostConsole.outcomes");
   const tDice = useTranslations("diceSession.hidden");
+  const tAddOns = useTranslations("addOns.console");
   const { room, locale, run, isBusy } = useHostConsole();
   const flags = useFlagLabels();
   const breakdown = useRollBreakdown();
@@ -53,6 +54,10 @@ export function JournalEntryRow({ entry }: { entry: JournalEntry }) {
         const effects = item.effects.map((effect) => formatEffect(effect, room.game, locale, flags)).join(", ");
         return tDice("journalApplied", { effects });
       }
+      case "twist_applied": {
+        const effects = item.effects.map((effect) => formatEffect(effect, room.game, locale, flags)).join(", ");
+        return effects ? `${tAddOns("twistTitle")}: ${effects}` : tAddOns("twistTitle");
+      }
       case "event_undone": {
         const target = room.journal.find((other) => other.eventId === item.targetEventId);
         return t("undoneEvent", { label: target ? describe(target) : "" });
@@ -66,7 +71,10 @@ export function JournalEntryRow({ entry }: { entry: JournalEntry }) {
   };
 
   const isUndoable =
-    entry.kind === "outcome_applied" || entry.kind === "variable_adjusted" || entry.kind === "hidden_applied";
+    entry.kind === "outcome_applied" ||
+    entry.kind === "variable_adjusted" ||
+    entry.kind === "hidden_applied" ||
+    entry.kind === "twist_applied";
   const undone = isUndoable && entry.undone;
   const atLimit = isUndoable ? entry.atLimit : [];
 

@@ -1,3 +1,4 @@
+import type { Echo } from "@/ecosystems/living-chronicles/add-ons/types";
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
 import type { NarrationKind, RoomState } from "@/session-engine/room-events";
 import {
@@ -8,9 +9,15 @@ import type { HostAction } from "@/session-engine/room-host-action-schema";
 import type { SessionSceneData } from "@/types/session-scene";
 import type { ConsoleTask } from "./console-tasks";
 
-/** Null when the scene has nothing to show to players. */
-export function buildSceneStartedAction(scene: SessionSceneData, locale: string): HostAction | null {
-  const text = pickLocalizedGameText(locale, scene.contentRu, scene.contentEn).trim();
+/** Null when the scene has nothing to show to players. `echoes` are fixed here: later changes do not rewrite the text. */
+export function buildSceneStartedAction(scene: SessionSceneData, locale: string, echoes: Echo[] = []): HostAction | null {
+  const text = [
+    pickLocalizedGameText(locale, scene.contentRu, scene.contentEn),
+    ...echoes.map((echo) => pickLocalizedGameText(locale, echo.textRu, echo.textEn)),
+  ]
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join("\n\n");
   const hasContent =
     text.length > 0 ||
     Boolean(scene.imageUrl) ||

@@ -2,6 +2,7 @@
 
 import { PlayerStageHeader } from "@/components/player/player-stage-header";
 import { SceneMainContent } from "@/components/player/scene-main-content";
+import type { OfferHelp } from "@/components/player/help-offer";
 import type { ChooseWay } from "@/components/player/task-options";
 import { SceneTaskSheet } from "@/components/player/scene-task-sheet";
 import type { MainTextItem } from "@/ecosystems/living-chronicles/components/player/main-text-slot";
@@ -17,6 +18,12 @@ type PlayerSceneStageProps = {
   activeScene: ActiveSceneState | null;
   claimedHeroSlotIds?: string[];
   onChooseWay?: ChooseWay;
+  playerId?: string;
+  /** Group tasks are put to the vote on the phones. */
+  canVote?: boolean;
+  onOfferHelp?: OfferHelp;
+  /** Heroes this one is in conflict with. */
+  helplessHeroSlotIds?: string[];
   mainText: MainTextItem | null;
   /** Visible game variables, right under the header. */
   stateStrip?: ReactNode;
@@ -39,6 +46,10 @@ export function PlayerSceneStage({
   activeScene,
   claimedHeroSlotIds,
   onChooseWay,
+  playerId,
+  canVote,
+  onOfferHelp,
+  helplessHeroSlotIds,
   mainText,
   stateStrip,
   checkCard,
@@ -97,6 +108,10 @@ export function PlayerSceneStage({
             ownHeroSlotId={heroSlotId}
             claimedHeroSlotIds={claimedHeroSlotIds}
             onChooseWay={onChooseWay}
+            playerId={playerId}
+            canVote={canVote}
+            onOfferHelp={onOfferHelp}
+            helplessHeroSlotIds={helplessHeroSlotIds}
           />
         ) : null}
       </div>

@@ -15,26 +15,28 @@ export function usePlayerStageContent(
     roomState?.narrations ?? [],
     locale,
   );
-  const prompt = roomState?.checkPrompt ?? null;
-  const ownPrompt = prompt?.playerId === playerId ? prompt : null;
-  const verdict = roomState?.lastVerdict ?? null;
-  const roller = verdict
-    ? roomState?.players.find((player) => player.id === verdict.playerId)
-    : undefined;
-  const rollerHero = roller?.character?.heroSlotId
-    ? pickLocalizedGameText(
-        locale,
-        roller.character.heroLabelRu,
-        roller.character.heroLabelEn,
-      )
-    : "";
+  const ownPrompt =
+    [roomState?.checkPrompt, roomState?.pairedPrompt].find(
+      (prompt) => prompt?.playerId === playerId,
+    ) ?? null;
+  const rollerNameOf = (rollerId: string) => {
+    const roller = roomState?.players.find((player) => player.id === rollerId);
+    const hero = roller?.character?.heroSlotId
+      ? pickLocalizedGameText(
+          locale,
+          roller.character.heroLabelRu,
+          roller.character.heroLabelEn,
+        )
+      : "";
+    return hero || roller?.displayName || "";
+  };
 
   return {
     mainText,
     variableDefinitions: roomState?.game.variables ?? [],
     variableValues: roomState?.variables ?? {},
     ownPrompt,
-    verdict,
-    rollerName: rollerHero || roller?.displayName || "",
+    verdict: roomState?.lastVerdict ?? null,
+    rollerNameOf,
   };
 }

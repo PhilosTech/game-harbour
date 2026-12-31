@@ -16,7 +16,7 @@ const DiceRollSceneClient = dynamic(
 
 type CheckVerdictLayerProps = {
   verdict: CheckVerdict | null;
-  rollerName: string;
+  rollerNameOf: (playerId: string) => string;
 };
 
 const DIE_SIGN = { bonus: "+", hindrance: "-" } as const;
@@ -32,11 +32,12 @@ function toDiceThrows(dice: CheckVerdict["dice"]) {
 
 /** 3D dice above everything, then a short verdict plaque: dice faces and success only. */
 export function CheckVerdictLayer({
-  verdict,
-  rollerName,
+  verdict: incoming,
+  rollerNameOf,
 }: CheckVerdictLayerProps) {
   const t = useTranslations("playerStage");
-  const { phase, hasStartedDice, finishRoll } = useCheckVerdict(verdict);
+  const { verdict, phase, hasStartedDice, finishRoll } = useCheckVerdict(incoming);
+  const rollerName = verdict ? rollerNameOf(verdict.playerId) : "";
   const isRolling = phase === "rolling" && verdict !== null;
   const diceLabel = verdict
     ? verdict.dice.map((die) => `${die.role ? DIE_SIGN[die.role] : ""}d${die.sides}: ${die.value}`).join(" · ")

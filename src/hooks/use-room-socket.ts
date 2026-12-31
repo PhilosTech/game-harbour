@@ -167,6 +167,29 @@ export function useRoomSocket(options: UseRoomSocketOptions | null) {
     [options],
   );
 
+  const submitHelpOffer = useCallback(
+    (taskId: string, offered: boolean) => {
+      if (!options || options.role !== "player") {
+        return Promise.resolve({ ok: false, error: "Not a player" });
+      }
+
+      const socket = getRealtimeSocket();
+      return new Promise<ActionAck>((resolve) => {
+        socket.emit(
+          "player:help_offer",
+          {
+            sessionId: options.sessionId,
+            playerId: options.playerId,
+            taskId,
+            offered,
+          },
+          (ack: ActionAck) => resolve(ack),
+        );
+      });
+    },
+    [options],
+  );
+
   const submitLobbyAction = useCallback(
     (
       action: "claim_slot" | "reroll_traits" | "mark_ready",
@@ -200,6 +223,7 @@ export function useRoomSocket(options: UseRoomSocketOptions | null) {
     emitHostAction,
     submitCheckRoll,
     submitTaskChoice,
+    submitHelpOffer,
     submitLobbyAction,
   };
 }

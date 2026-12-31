@@ -12,6 +12,7 @@ import type { HostAction } from "@/session-engine/room-host-action-schema";
 import type { RoomOutcomeDefinition } from "@/session-engine/room-game";
 import { useFlagLabels, useHostConsole } from "./console-context";
 import { buttonClass, limitBadgeClass, primaryButtonClass } from "./console-styles";
+import { CostlySuccessOffer } from "./costly-success-offer";
 
 type AppliedOutcomeCardProps = {
   outcome: RoomOutcomeDefinition;
@@ -70,6 +71,7 @@ export function AppliedOutcomeCard({ outcome, eventId, reroll, standIn }: Applie
           ) : null}
         </>
       ) : null}
+      <CostlySuccessOffer eventId={eventId} />
       <div className="flex flex-wrap gap-2">
         {hasTransitionText(outcome) && !isKeptForFinale ? (
           <button

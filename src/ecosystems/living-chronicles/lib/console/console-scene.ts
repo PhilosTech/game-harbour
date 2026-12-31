@@ -1,6 +1,7 @@
 import { SceneType } from "@prisma/client";
 import type { CheckRoll } from "@/ecosystems/living-chronicles/game-state";
 import type { AppliedOutcome, RoomState } from "@/session-engine/room-events";
+import { isSceneOpen } from "@/session-engine/room-add-ons";
 import {
   findSceneGameData,
   type RoomOutcomeDefinition,
@@ -51,7 +52,9 @@ export function buildConsoleScene(room: RoomState, scenes: SessionSceneData[]): 
 
   const game = findSceneGameData(room.game, scene.sceneKey);
   const nextScene =
-    scenes.find((item) => item.order > scene.order && item.type !== SceneType.NOTE) ?? null;
+    scenes.find(
+      (item) => item.order > scene.order && item.type !== SceneType.NOTE && isSceneOpen(room, item.sceneKey),
+    ) ?? null;
   const rolls = room.journal.flatMap((entry) =>
     entry.kind === "check_rolled" && entry.check.sceneKey === scene.sceneKey
       ? [{ eventId: entry.eventId, check: entry.check }]

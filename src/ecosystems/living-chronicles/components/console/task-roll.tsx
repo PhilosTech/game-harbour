@@ -5,12 +5,14 @@ import { useRollHelper } from "@/ecosystems/living-chronicles/hooks/use-roll-hel
 import { buildTaskVisibilityAction, listTaskChoices } from "@/ecosystems/living-chronicles/lib/console/console-actions";
 import { traitLabelFor } from "@/ecosystems/living-chronicles/lib/console/console-labels";
 import { isRequestFor, type ConsoleTask } from "@/ecosystems/living-chronicles/lib/console/console-tasks";
+import { hasAddOn } from "@/session-engine/room-add-ons";
 import { AppliedOutcomeCard } from "./applied-outcome-card";
 import { useHostConsole } from "./console-context";
 import { buttonClass, primaryButtonClass } from "./console-styles";
 import { DicePlanControls } from "./dice-plan-controls";
 import { DiceQuickToggles } from "./dice-quick-toggles";
 import { PendingRoll } from "./pending-roll";
+import { RollAddOns } from "./roll-add-ons";
 import { RollParticipants } from "./roll-participants";
 import { RollPreviewLine } from "./roll-preview-line";
 import { RollRoleNotice } from "./roll-role-notice";
@@ -22,8 +24,10 @@ import { TaskWays } from "./task-ways";
 export function TaskRoll({ item, standInId }: { item: ConsoleTask; standInId: string | null }) {
   const t = useTranslations("hostConsole.tasks");
   const tr = useTranslations("hostConsole.roll");
+  const tAddOns = useTranslations("addOns.console");
   const { room, scene, locale, run, isBusy } = useHostConsole();
-  const chosenIndex = room.activeScene?.visibleTasks.find((task) => task.id === item.task?.id)?.chosenOption;
+  const visibleTask = room.activeScene?.visibleTasks.find((task) => task.id === item.task?.id);
+  const chosenIndex = visibleTask?.chosenOption;
   const chosenWayId = chosenIndex === undefined ? null : (listTaskChoices(item, locale)[chosenIndex]?.id ?? null);
   const helper = useRollHelper(room, scene?.scene.sceneKey ?? "", item.ways, {
     standInId,
@@ -45,18 +49,24 @@ export function TaskRoll({ item, standInId }: { item: ConsoleTask; standInId: st
       />
     );
   }
-  if (pending && isRequestFor(item, pending)) return <PendingRoll request={pending} />;
+  const ownRequest = [pending, room.pairedCheck].find((request) => isRequestFor(item, request));
+  if (ownRequest) return <PendingRoll request={ownRequest} />;
   if (room.players.length === 0) return <p className="text-sm text-muted">{tr("noPlayers")}</p>;
 
-  const isDisabled = isBusy || !helper.playerId || pending !== null;
-  const isShown = room.activeScene?.visibleTasks.some((task) => task.id === item.task?.id) ?? false;
+  const canRollAlongside =
+    pending !== null &&
+    hasAddOn(room.game, "PAIR_TASKS") &&
+    room.pairedCheck === null &&
+    pending.playerId !== helper.playerId;
+  const isDisabled = isBusy || !helper.playerId || (pending !== null && !canRollAlongside);
+  const isShown = visibleTask !== undefined;
   const showTask = isShown ? null : buildTaskVisibilityAction(item, true, locale);
 
   const send = (rolledByHost: boolean) => {
     const traitLabel = traitLabelFor(helper.traitKey, room.game, room.lobby, locale);
     const request = helper.buildDraft(traitLabel, rolledByHost);
     // Players must see what the roll is for.
-    if (request) void run(...(showTask ? [showTask] : []), { type: "check_requested", request });
+    if (request) void run(...(showTask ? [showTask] : []), { type: "check_requested", request, ...(canRollAlongside ? { alongside: true } : {}) });
   };
 
   return (
@@ -66,6 +76,7 @@ export function TaskRoll({ item, standInId }: { item: ConsoleTask; standInId: st
       {helper.hasBoundRoller ? null : <RollerSelect helper={helper} />}
       <RollPreviewLine helper={helper} />
       <DiceQuickToggles helper={helper} />
+      <RollAddOns helper={helper} offeredIds={visibleTask?.helpers ?? []} />
       <div className="flex flex-wrap gap-2">
         <button type="button" className={primaryButtonClass} disabled={isDisabled} onClick={() => send(false)}>
           {tr("request")}
@@ -74,7 +85,9 @@ export function TaskRoll({ item, standInId }: { item: ConsoleTask; standInId: st
           {tr("rollForPlayer")}
         </button>
       </div>
-      {pending ? <p className="text-xs text-muted">{t("otherPending")}</p> : null}
+      {pending ? (
+        <p className="text-xs text-muted">{canRollAlongside ? tAddOns("alongside") : t("otherPending")}</p>
+      ) : null}
       <details>
         <summary className="flex min-h-11 cursor-pointer items-center text-sm text-muted">{t("conditions")}</summary>
         <RollParticipants helper={helper} />

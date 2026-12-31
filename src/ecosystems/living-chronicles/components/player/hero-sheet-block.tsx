@@ -14,10 +14,19 @@ type HeroSheetBlockProps = {
 /** The player's own skills and relations, to play them out. */
 export function HeroSheetBlock({ sheet, heroSlots }: HeroSheetBlockProps) {
   const t = useTranslations("diceSession.player");
+  const tAddOns = useTranslations("addOns.player");
   const locale = useLocale();
 
   return (
     <>
+      {sheet.goal ? (
+        <div className="space-y-1">
+          <p className="text-xs font-medium text-muted">{tAddOns("goal")}</p>
+          <p className="rounded-lg border border-accent/50 bg-background px-3 py-1.5">
+            {pickLocalizedGameText(locale, sheet.goal.textRu, sheet.goal.textEn)}
+          </p>
+        </div>
+      ) : null}
       {sheet.skills.length > 0 ? (
         <div className="space-y-1">
           <p className="text-xs font-medium text-muted">{t("skills")}</p>

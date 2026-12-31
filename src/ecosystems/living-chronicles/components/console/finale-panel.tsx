@@ -6,6 +6,7 @@ import { formatMissing } from "@/ecosystems/living-chronicles/lib/console/consol
 import { useFlagLabels, useHostConsole } from "./console-context";
 import { ConsolePanel } from "./console-panel";
 import { EndingNarrationCard } from "./ending-narration-card";
+import { GoalsList } from "./goals-list";
 import { PersonalEndings } from "./personal-endings";
 
 /** Last scene only: the ending the group reached, the heroes' personal endings and every alternative and what it needed. */
@@ -32,6 +33,7 @@ export function FinalePanel() {
         />
       ) : null}
       <PersonalEndings />
+      <GoalsList canReveal />
       {alternatives.length > 0 ? (
         <div className="space-y-2">
           <h3 className="text-sm text-muted">{t("alternatives")}</h3>
