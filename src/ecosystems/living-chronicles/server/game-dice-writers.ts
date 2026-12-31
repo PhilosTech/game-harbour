@@ -28,6 +28,9 @@ export async function writeSkillTags(tx: Tx, gameId: string, skills: GameDiceInp
     labelRu: row.labelRu,
     labelEn: row.labelEn,
   });
+  // Keys are unique per game, so renamed rows step aside first: skills may swap keys.
+  const renamed = existing.filter((row) => skills.some((skill) => skill.id === row.id && skill.key !== row.key));
+  for (const { id } of renamed) await tx.gameSkillTag.update({ where: { id }, data: { key: `renaming:${id}` } });
   await syncById(
     existing.map((row) => row.id),
     skills,
