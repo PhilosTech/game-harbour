@@ -26,7 +26,8 @@ export type RollPreview = {
 };
 
 type Choice = {
-  checkId: string;
+  /** null until the host picks: scene checks may arrive after the form is mounted. */
+  checkId: string | null;
   playerId: string | null;
   helperIds: string[];
   isGroupRoll: boolean;
@@ -48,7 +49,7 @@ function rollerFor(check: CheckDefinition | undefined, room: RoomState): string 
 export function useRollHelper(room: RoomState, sceneKey: string, checks: CheckDefinition[]) {
   const firstCheckId = checks[0]?.id ?? FREE_CHECK;
   const [choice, setChoice] = useState<Choice>(() => ({
-    checkId: firstCheckId,
+    checkId: null,
     playerId: null,
     helperIds: [],
     isGroupRoll: false,
@@ -60,7 +61,7 @@ export function useRollHelper(room: RoomState, sceneKey: string, checks: CheckDe
 
   // A new scene brings new checks: fall back to the first one when the old id is gone.
   const checkId =
-    choice.checkId === FREE_CHECK || checks.some((check) => check.id === choice.checkId)
+    choice.checkId !== null && (choice.checkId === FREE_CHECK || checks.some((check) => check.id === choice.checkId))
       ? choice.checkId
       : firstCheckId;
   const check = checks.find((item) => item.id === checkId);
