@@ -1,7 +1,9 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { AccountButton } from "@/components/bridge/account-button";
+import { ArchivedGames } from "@/components/bridge/archived-games";
 import { DuplicateGameButton } from "@/components/bridge/duplicate-game-button";
+import { GameActionButton } from "@/components/bridge/game-action-button";
 import { PublishGameButton } from "@/components/bridge/publish-game-button";
 import { ReturnToSessionLink } from "@/components/bridge/return-to-session-link";
 import { RoomCodeCopy } from "@/components/bridge/room-code-copy";
@@ -9,6 +11,7 @@ import { SignOutButton } from "@/components/bridge/sign-out-button";
 import { StartSessionButton } from "@/components/bridge/start-session-button";
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
 import { auth } from "@/lib/auth";
+import { getHostArchivedGames } from "@/server/game-lifecycle";
 import { getCommunityGames, getHostOwnGames } from "@/server/games";
 import { getHostActiveLiveSessions } from "@/server/sessions";
 import { redirect } from "next/navigation";
@@ -27,8 +30,9 @@ export default async function BridgePage({ params }: Props) {
     redirect(routes.account.login(locale));
   }
 
-  const [myGames, communityGames, activeLiveSessions] = await Promise.all([
+  const [myGames, archivedGames, communityGames, activeLiveSessions] = await Promise.all([
     getHostOwnGames(session.user.id),
+    getHostArchivedGames(session.user.id),
     getCommunityGames(session.user.id),
     getHostActiveLiveSessions(session.user.id),
   ]);
@@ -177,12 +181,20 @@ export default async function BridgePage({ params }: Props) {
                         sceneCount={game._count.scenes}
                       />
                     )}
+                    {activeSessionByGameId.has(game.id) ? null : (
+                      <GameActionButton
+                        path={`/api/games/${game.id}/${game.visibility === "PUBLIC" ? "publish" : "archive"}`}
+                        method={game.visibility === "PUBLIC" ? "DELETE" : "POST"}
+                        label={t(game.visibility === "PUBLIC" ? "makePrivate" : "archiveGame")}
+                      />
+                    )}
                   </div>
                 </div>
               </li>
             ))}
           </ul>
         )}
+        <ArchivedGames games={archivedGames} />
       </section>
 
       <section className="space-y-4">

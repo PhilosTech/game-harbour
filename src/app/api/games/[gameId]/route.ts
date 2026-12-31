@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
+import { deleteArchivedGame } from "@/server/game-lifecycle";
 import { GameError, updateHostGame } from "@/server/games";
+import { gameErrorResponse } from "../game-error-response";
 
 type RouteContext = {
   params: Promise<{ gameId: string }>;
@@ -39,5 +41,21 @@ export async function PATCH(request: Request, context: RouteContext) {
       );
     }
     return NextResponse.json({ error: "Internal error" }, { status: 500 });
+  }
+}
+
+/** Only for archived games. */
+export async function DELETE(_request: Request, context: RouteContext) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  try {
+    const { gameId } = await context.params;
+    await deleteArchivedGame(session.user.id, gameId);
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    return gameErrorResponse(error);
   }
 }

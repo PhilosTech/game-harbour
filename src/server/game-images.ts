@@ -2,15 +2,23 @@ import { db } from "@/lib/db";
 import {
   buildImageKey,
   findImageKey,
-  GAME_IMAGES_PREFIX,
+  GAME_IMAGE_PREFIXES,
   ownImageKey,
   selectUnusedKeys,
+  type ImageGame,
   type ImageKind,
 } from "@/lib/image-keys";
 import { copyObject, deleteObject, formatStorageErrorForLog, getPublicAssetUrl, listObjects } from "@/lib/storage";
 
 const MAX_DELETIONS_PER_RUN = 500;
 const DELETE_BATCH = 20;
+
+/** What a picture address is built from. */
+export const IMAGE_GAME_SELECT = {
+  id: true,
+  slug: true,
+  host: { select: { id: true, displayName: true } },
+} as const;
 
 const publicBase = () => getPublicAssetUrl("").replace(/\/$/, "");
 
@@ -25,6 +33,19 @@ export async function listSceneImageUrls(where: { gameId: string; id?: string })
     .filter((url): url is string => Boolean(url));
 }
 
+/** All pictures of a game, including those shown in its played sessions. */
+export async function listGameImageUrls(gameId: string): Promise<string[]> {
+  const [game, sceneUrls, shown] = await Promise.all([
+    db.gameTemplate.findUnique({ where: { id: gameId }, select: { coverUrl: true } }),
+    listSceneImageUrls({ gameId }),
+    db.$queryRaw<{ url: string }[]>`
+      SELECT DISTINCT event."payload"->>'imageUrl' AS "url"
+      FROM "SessionEvent" event JOIN "LiveSession" session ON session."id" = event."sessionId"
+      WHERE session."gameId" = ${gameId} AND event."payload"->>'imageUrl' IS NOT NULL`,
+  ]);
+  return [...(game?.coverUrl ? [game.coverUrl] : []), ...sceneUrls, ...shown.map((row) => row.url)];
+}
+
 /** Everything still in use: games, their scenes and the events of played sessions. */
 async function loadReferencedImageKeys(): Promise<Set<string>> {
   const [games, scenes, illustrations, events] = await Promise.all([
@@ -32,9 +53,9 @@ async function loadReferencedImageKeys(): Promise<Set<string>> {
     db.gameScene.findMany({ where: { imageUrl: { not: null } }, select: { imageUrl: true } }),
     db.gameSceneIllustration.findMany({ where: { imageUrl: { not: null } }, select: { imageUrl: true } }),
     db.$queryRaw<{ key: string }[]>`
-      SELECT DISTINCT (regexp_matches("payload"::text, 'games/[A-Za-z0-9._/-]+', 'g'))[1] AS "key"
+      SELECT DISTINCT (regexp_matches("payload"::text, '((?:users|games)/[A-Za-z0-9._/-]+)', 'g'))[1] AS "key"
       FROM "SessionEvent"
-      WHERE "payload"::text LIKE '%games/%'`,
+      WHERE "payload"::text ~ '(users|games)/'`,
   ]);
   const urls = [...games.map((game) => game.coverUrl), ...[...scenes, ...illustrations].map((row) => row.imageUrl)];
   const keys = urls.map(findImageKey).filter((key): key is string => key !== null);
@@ -69,7 +90,7 @@ export async function deleteReleasedImages(urls: string[]): Promise<void> {
   }
 }
 
-async function copyImage(game: { id: string; slug: string }, sceneId: string, kind: ImageKind, url: string | null) {
+async function copyImage(game: ImageGame, sceneId: string, kind: ImageKind, url: string | null) {
   const source = ownImageKey(url, publicBase());
   if (!source) return null;
   try {
@@ -83,7 +104,8 @@ async function copyImage(game: { id: string; slug: string }, sceneId: string, ki
 }
 
 /** Gives a cloned game its own files. A failed copy keeps the shared address, which is safe: shared files are not deleted. */
-export async function copyGameImages(game: { id: string; slug: string }): Promise<void> {
+export async function copyGameImages(gameId: string): Promise<void> {
+  const game = await db.gameTemplate.findUniqueOrThrow({ where: { id: gameId }, select: IMAGE_GAME_SELECT });
   const scenes = await db.gameScene.findMany({
     where: { gameId: game.id },
     select: { id: true, imageUrl: true, illustrations: { select: { id: true, imageUrl: true } } },
@@ -105,7 +127,7 @@ export type ImageCleanupResult = { stored: number; unused: number; deleted: numb
 
 export async function cleanUpImages(now = new Date()): Promise<ImageCleanupResult> {
   // Files first, references second: a picture saved in between is seen as used.
-  const objects = await listObjects(GAME_IMAGES_PREFIX);
+  const objects = (await Promise.all(GAME_IMAGE_PREFIXES.map(listObjects))).flat();
   const referenced = await loadReferencedImageKeys();
   if (objects.length > 0 && !objects.some(({ key }) => referenced.has(key))) {
     throw new Error("No stored image is used by this database; it may belong to another one, nothing was deleted");

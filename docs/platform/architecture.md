@@ -87,7 +87,7 @@ Game models belong to their ecosystem. The schema has no "ecosystem" field yet; 
 
 Content is bilingual: `*Ru` / `*En` field pairs.
 
-Storage: keys are built in `src/lib/image-keys.ts` (`games/<game slug>_<game id>/scenes/<scene id>/...`), a new key for every upload; the public URL is `S3_PUBLIC_URL`. `src/server/game-images.ts` copies files for a cloned game and deletes files a save has released, unless another game or a played session still uses them. A daily job (`vercel.json`, `/api/cron/clean-images`) removes files older than 7 days that nothing refers to. A bucket must therefore serve one database only.
+Storage: keys are built in `src/lib/image-keys.ts` (`users/<host display name>_<host id>/<game slug>_<game id>/scenes/<scene id>/...`; older files stay under `games/`), a new key for every upload; the public URL is `S3_PUBLIC_URL`. `src/server/game-images.ts` copies files for a cloned game and deletes files a save has released, unless another game or a played session still uses them. A daily job (`vercel.json`, `/api/cron/clean-images`) removes files older than 7 days that nothing refers to. A bucket must therefore serve one database only.
 
 ---
 

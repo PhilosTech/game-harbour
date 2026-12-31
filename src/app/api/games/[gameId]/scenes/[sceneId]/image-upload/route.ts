@@ -9,6 +9,7 @@ import {
   StorageConfigError,
   uploadObject,
 } from "@/lib/storage";
+import { IMAGE_GAME_SELECT } from "@/server/game-images";
 import { assertGameIsEditable, GameError } from "@/server/games";
 import { db } from "@/lib/db";
 
@@ -65,7 +66,7 @@ export async function POST(request: Request, context: RouteContext) {
 
     const scene = await db.gameScene.findFirst({
       where: { id: sceneId, gameId },
-      select: { id: true, game: { select: { id: true, slug: true } } },
+      select: { id: true, game: { select: IMAGE_GAME_SELECT } },
     });
 
     if (!scene) {

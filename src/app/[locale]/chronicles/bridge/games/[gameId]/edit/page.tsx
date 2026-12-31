@@ -25,7 +25,7 @@ export default async function EditGamePage({ params }: Props) {
   try {
     game = await getEditableHostGame(session.user.id, gameId);
   } catch (error) {
-    if (error instanceof GameError && error.code === "NOT_EDITABLE") {
+    if (error instanceof GameError && ["NOT_EDITABLE", "ARCHIVED"].includes(error.code)) {
       redirect(routes.chronicles.bridge(locale));
     }
     notFound();

@@ -2,13 +2,23 @@ import { describe, expect, it } from "vitest";
 import { buildImageKey, findImageKey, ownImageKey, selectUnusedKeys } from "../image-keys";
 
 const BASE = "https://files.test/bucket";
-const input = { game: { id: "g1", slug: "my-game" }, sceneId: "s1", kind: "background", extension: "webp" } as const;
+const input = { game: { id: "g1", slug: "my-game", host: { id: "u1", displayName: "Ann Lee" } }, sceneId: "s1", kind: "background", extension: "webp" } as const;
 
 describe("image keys", () => {
-  it("puts the game name in the folder and never repeats a key", () => {
+  it("puts the host and the game in the folder and never repeats a key", () => {
     const key = buildImageKey(input);
-    expect(key).toMatch(/^games\/my-game_g1\/scenes\/s1\/background-[\w-]+\.webp$/);
+    expect(key).toMatch(/^users\/ann-lee_u1\/my-game_g1\/scenes\/s1\/background-[\w-]+\.webp$/);
     expect(buildImageKey(input)).not.toBe(key);
+  });
+
+  it("falls back when the display name gives no latin letters", () => {
+    const host = { id: "u1", displayName: "Аня" };
+    expect(buildImageKey({ ...input, game: { ...input.game, host } })).toMatch(/^users\/host_u1\//);
+    expect(buildImageKey({ ...input, game: { ...input.game, host: null } })).toMatch(/^users\/shared\//);
+  });
+
+  it("still finds files uploaded before host folders", () => {
+    expect(ownImageKey(`${BASE}/games/g1/scenes/s1/background.webp`, BASE)).toBe("games/g1/scenes/s1/background.webp");
   });
 
   it("finds the key it has built in an address", () => {

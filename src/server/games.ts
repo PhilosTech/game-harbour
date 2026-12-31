@@ -55,7 +55,11 @@ export class GameError extends Error {
       | "FORBIDDEN"
       | "NO_SCENES"
       | "NOT_EDITABLE"
-      | "SCENE_KEY_TAKEN",
+      | "SCENE_KEY_TAKEN"
+      | "ARCHIVED"
+      | "NOT_ARCHIVED"
+      | "PUBLIC_GAME"
+      | "HAS_ACTIVE_SESSION",
   ) {
     super(message);
     this.name = "GameError";
@@ -105,7 +109,7 @@ export const updateSceneSchema = z
 
 export async function getHostOwnGames(hostId: string) {
   return db.gameTemplate.findMany({
-    where: { hostId },
+    where: { hostId, archivedAt: null },
     orderBy: { updatedAt: "desc" },
     include: {
       _count: { select: { scenes: true } },
@@ -118,6 +122,7 @@ export async function getCommunityGames(excludeHostId: string) {
     where: {
       hostId: { not: null, notIn: [excludeHostId] },
       visibility: GameVisibility.PUBLIC,
+      archivedAt: null,
     },
     orderBy: { updatedAt: "desc" },
     include: {
@@ -191,6 +196,7 @@ export async function duplicateGameForHost(
   if (!canDuplicate) {
     throw new GameError("Forbidden", "FORBIDDEN");
   }
+  assertNotArchived(source);
 
   const slug = await createUniqueGameSlug(`${source.slug}-copy`);
 
@@ -298,7 +304,7 @@ export async function duplicateGameForHost(
 
     return game;
   });
-  await copyGameImages(copy);
+  await copyGameImages(copy.id);
   return copy;
 }
 
@@ -867,10 +873,14 @@ export async function deleteGameScene(
   await deleteReleasedImages(images);
 }
 
+function assertNotArchived(game: { archivedAt: Date | null }) {
+  if (game.archivedAt) throw new GameError("The game is archived", "ARCHIVED");
+}
+
 export async function assertGameIsEditable(hostId: string, gameId: string) {
   const game = await db.gameTemplate.findUnique({
     where: { id: gameId },
-    select: { hostId: true, visibility: true },
+    select: { hostId: true, visibility: true, archivedAt: true },
   });
 
   if (!game) {
@@ -880,6 +890,7 @@ export async function assertGameIsEditable(hostId: string, gameId: string) {
   if (game.hostId !== hostId) {
     throw new GameError("Forbidden", "FORBIDDEN");
   }
+  assertNotArchived(game);
 
   if (game.visibility === GameVisibility.PUBLIC) {
     throw new GameError("Public games cannot be edited", "NOT_EDITABLE");
@@ -891,7 +902,7 @@ export async function assertGameIsEditable(hostId: string, gameId: string) {
 export async function makeGamePublic(hostId: string, gameId: string) {
   const game = await db.gameTemplate.findUnique({
     where: { id: gameId },
-    select: { hostId: true, visibility: true },
+    select: { hostId: true, visibility: true, archivedAt: true },
   });
 
   if (!game) {
@@ -901,6 +912,7 @@ export async function makeGamePublic(hostId: string, gameId: string) {
   if (game.hostId !== hostId) {
     throw new GameError("Forbidden", "FORBIDDEN");
   }
+  assertNotArchived(game);
 
   if (game.visibility === GameVisibility.PUBLIC) {
     return db.gameTemplate.findUniqueOrThrow({
@@ -938,20 +950,16 @@ export async function assertHostOwnsGame(hostId: string, gameId: string) {
 export async function assertHostCanRunGame(hostId: string, gameId: string) {
   const game = await db.gameTemplate.findUnique({
     where: { id: gameId },
-    select: { hostId: true, status: true, visibility: true },
+    select: { hostId: true, status: true, visibility: true, archivedAt: true },
   });
 
   if (!game) {
     throw new GameError("Game not found", "NOT_FOUND");
   }
 
-  if (game.hostId === hostId) {
-    return game;
+  if (game.hostId !== hostId && game.visibility !== GameVisibility.PUBLIC) {
+    throw new GameError("Forbidden", "FORBIDDEN");
   }
-
-  if (game.visibility === GameVisibility.PUBLIC) {
-    return game;
-  }
-
-  throw new GameError("Forbidden", "FORBIDDEN");
+  assertNotArchived(game);
+  return game;
 }

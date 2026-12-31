@@ -1,8 +1,10 @@
-/** Every uploaded game image lives under this prefix; nothing outside it is ever deleted. */
-export const GAME_IMAGES_PREFIX = "games/";
+import { slugify } from "@/lib/slugify";
+
+/** Game images live only here ("games/" holds uploads made before host folders); nothing outside is ever deleted. */
+export const GAME_IMAGE_PREFIXES = ["users/", "games/"];
 
 /** Same pattern as in `loadReferencedImageKeys` SQL. */
-const IMAGE_KEY_PATTERN = /games\/[A-Za-z0-9._/-]+/;
+const IMAGE_KEY_PATTERN = /(?:users|games)\/[A-Za-z0-9._/-]+/;
 
 export const UNUSED_IMAGE_GRACE_DAYS = 7;
 
@@ -10,16 +12,28 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 export type ImageKind = "background" | "illustration";
 
+export type ImageGame = {
+  id: string;
+  slug: string;
+  /** null for a built-in game without a host. */
+  host: { id: string; displayName: string | null } | null;
+};
+
 type ImageKeyInput = {
-  game: { id: string; slug: string };
+  game: ImageGame;
   sceneId: string;
   kind: ImageKind;
   extension: string;
 };
 
+/** The address is public, so the folder shows the display name, never the login. */
+function hostFolder(host: ImageGame["host"]): string {
+  return host ? `${slugify(host.displayName ?? "") || "host"}_${host.id}` : "shared";
+}
+
 /** A new key for every upload: a file is never overwritten, so browsers cannot show a cached old picture. */
 export function buildImageKey({ game, sceneId, kind, extension }: ImageKeyInput): string {
-  return `${GAME_IMAGES_PREFIX}${game.slug}_${game.id}/scenes/${sceneId}/${kind}-${crypto.randomUUID()}.${extension}`;
+  return `users/${hostFolder(game.host)}/${game.slug}_${game.id}/scenes/${sceneId}/${kind}-${crypto.randomUUID()}.${extension}`;
 }
 
 /** Finds the key in any address, whatever the public host: used to decide what must be kept. */

@@ -113,6 +113,8 @@ model GameTemplate {
   masterNotes            String?   @db.Text
   // { level: "STANDARD" | "EXTENDED", endingCount, focusHeroes, variableCount, languages }
   generationSettings     Json?
+  // set = in the archive: hidden, cannot be edited or run, may be deleted
+  archivedAt             DateTime?
   // DiceConfig; null = defaults from the level
   diceConfig           Json?
   createdAt              DateTime @default(now())
