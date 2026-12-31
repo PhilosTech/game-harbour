@@ -3,12 +3,15 @@
 import * as limits from "@/ecosystems/living-chronicles/lib/generation-settings";
 import type { FocusHeroes, GenerationSettings } from "@/ecosystems/living-chronicles/types/game-state-dto";
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 import { inputClass, textareaClass } from "../editor/editor-styles";
 import { LevelFields } from "./level-fields";
 
 type SettingsStepProps = {
   settings: GenerationSettings;
   onChange: (settings: GenerationSettings) => void;
+  /** Shown right under the level. */
+  children?: ReactNode;
 };
 
 const range = (min: number, max: number) => Array.from({ length: max - min + 1 }, (_, index) => min + index);
@@ -19,7 +22,7 @@ const COUNTS = [
   { name: "variableCount", values: range(limits.VARIABLE_COUNT_MIN, limits.VARIABLE_COUNT_MAX) },
 ] as const;
 
-export function SettingsStep({ settings, onChange }: SettingsStepProps) {
+export function SettingsStep({ settings, onChange, children }: SettingsStepProps) {
   const t = useTranslations("generation.settings");
   const te = useTranslations("gameEditor");
 
@@ -31,6 +34,7 @@ export function SettingsStep({ settings, onChange }: SettingsStepProps) {
   return (
     <div className="space-y-3">
       <LevelFields settings={settings} onChange={onChange} />
+      {children}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {COUNTS.map(({ name, values }) => (
           <label key={name} className="block space-y-2">

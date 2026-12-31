@@ -10,6 +10,7 @@ import type {
   VariableKind,
   VariableValue,
 } from "@/ecosystems/living-chronicles/game-state";
+import type { AddOn } from "@/ecosystems/living-chronicles/add-ons/types";
 import type { FocusHeroes } from "@/ecosystems/living-chronicles/types/game-state-dto";
 import type { SceneType } from "@prisma/client";
 
@@ -57,6 +58,8 @@ export type GenerationGameData = {
   traits: GenerationTrait[];
   /** Skills the game already has. */
   skills: GenerationSkill[];
+  /** Optional mechanics the host switched on. */
+  addOns?: AddOn[];
 };
 
 export type SkeletonVariable = {

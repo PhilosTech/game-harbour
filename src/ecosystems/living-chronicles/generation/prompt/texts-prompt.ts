@@ -1,5 +1,6 @@
 import type { GameSkeleton, GenerationGameData, GenerationLanguage, GenerationParams } from "../types";
 import type { TextBatch } from "./batches";
+import { buildAddOnHints } from "./add-on-hints";
 import { createPromptContext, joinSections, section, type PromptContext } from "./context";
 import { buildDataBlock } from "./data-block";
 import { buildIntro } from "./intro";
@@ -57,6 +58,7 @@ export function buildTextsPrompt(
     buildDataBlock(context),
     section(t("Проверенный каркас", "Approved skeleton"), [dumpSkeleton(context, skeleton)]),
     buildRequest(context, skeleton, request),
+    buildAddOnHints(context, "texts"),
     buildWritingRules(context),
     buildStoryRules(context),
     buildHostNotesRules(context, "texts"),

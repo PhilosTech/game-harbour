@@ -4,6 +4,9 @@ import {
   GameSetupEditor,
   type SetupLabel,
 } from "@/components/bridge/game-setup-editor";
+import { AddOnsPanel } from "@/ecosystems/living-chronicles/components/add-ons/add-ons-panel";
+import { gameLanguages } from "@/ecosystems/living-chronicles/add-ons/story";
+import type { GameAddOnsDto } from "@/ecosystems/living-chronicles/add-ons/types";
 import { GenerationPanel } from "@/ecosystems/living-chronicles/components/generation/generation-panel";
 import { toGenerationGameData } from "@/ecosystems/living-chronicles/generation/draft/game-data";
 import { DiceEditor } from "@/ecosystems/living-chronicles/components/editor/dice-editor";
@@ -37,6 +40,7 @@ type GameEditorProps = {
   gameState: GameStateDto;
   dice: GameDiceDto;
   generationSettings: GenerationSettings;
+  addOns: GameAddOnsDto;
 };
 
 function hasEnglishText(...values: string[]) {
@@ -63,6 +67,7 @@ export function GameEditor({
   gameState,
   dice,
   generationSettings,
+  addOns,
 }: GameEditorProps) {
   const t = useTranslations("bridge");
   const router = useRouter();
@@ -116,8 +121,21 @@ export function GameEditor({
         heroSlots,
         traits,
         skills: dice.skills,
+        addOns: addOns.addOns,
       }),
-    [titleRu, titleEn, descriptionRu, descriptionEn, masterNotes, heroSlots, traits, dice.skills],
+    [titleRu, titleEn, descriptionRu, descriptionEn, masterNotes, heroSlots, traits, dice.skills, addOns.addOns],
+  );
+
+  const addOnStory = useMemo(
+    () => ({
+      variables: gameState.variables,
+      endings: gameState.endings,
+      scenes,
+      heroes: savedHeroes,
+      traitKeys: traits.flatMap((trait) => (trait.key ? [trait.key] : [])),
+      languages: gameLanguages({ titleRu, titleEn }),
+    }),
+    [gameState, scenes, savedHeroes, traits, titleRu, titleEn],
   );
 
   const saveMetadata = async (event: FormEvent<HTMLFormElement>) => {
@@ -332,6 +350,14 @@ export function GameEditor({
         initialSettings={generationSettings}
         existingSceneCount={scenes.length}
         existingImageCount={scenes.reduce((sum, scene) => sum + countSceneImages(scene), 0)}
+      />
+
+      <AddOnsPanel
+        gameId={gameId}
+        saved={addOns}
+        story={addOnStory}
+        gameData={generationData}
+        params={generationSettings}
       />
 
       <section className="space-y-4">

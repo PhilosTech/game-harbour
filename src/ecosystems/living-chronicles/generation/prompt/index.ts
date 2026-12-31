@@ -1,3 +1,4 @@
+export * from "./add-ons-prompt";
 export * from "./batches";
 export * from "./fix-prompt";
 export * from "./forbidden-words";

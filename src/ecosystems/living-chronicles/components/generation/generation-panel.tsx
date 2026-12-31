@@ -5,6 +5,7 @@ import { useGenerationFlow } from "@/ecosystems/living-chronicles/hooks/use-gene
 import { useGenerationSave } from "@/ecosystems/living-chronicles/hooks/use-generation-save";
 import type { GenerationSettings } from "@/ecosystems/living-chronicles/types/game-state-dto";
 import { useTranslations } from "next-intl";
+import { AddOnToggles } from "../add-ons/add-on-toggles";
 import { ValidationIssueList } from "../editor/validation-issue-list";
 import { AnswerStep } from "./answer-step";
 import { CopyPromptButton } from "./copy-prompt-button";
@@ -41,7 +42,9 @@ export function GenerationPanel({
         <h2 className="text-lg font-semibold">{t("title")}</h2>
         <p className="text-sm text-muted">{t("hint")}</p>
       </div>
-      <SettingsStep settings={flow.settings} onChange={(settings) => flow.update({ settings })} />
+      <SettingsStep settings={flow.settings} onChange={(settings) => flow.update({ settings })}>
+        <AddOnToggles gameId={gameId} saved={gameData.addOns ?? []} />
+      </SettingsStep>
       <ValidationIssueList issues={flow.settingsIssues} tone="error" />
       <CopyPromptButton label={t("copySkeleton")} build={flow.skeletonPrompt} onCopy={flow.saveSettings} isPrimary />
       <AnswerStep answer={draft.answer} onPaste={flow.paste} />

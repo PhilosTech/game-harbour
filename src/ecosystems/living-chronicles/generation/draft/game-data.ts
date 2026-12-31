@@ -1,3 +1,4 @@
+import type { AddOn } from "@/ecosystems/living-chronicles/add-ons/types";
 import type { HeroSlotSetup } from "@/types/hero-slot-setup";
 import type { GenerationGameData } from "../types";
 
@@ -10,6 +11,7 @@ export type GameDataSource = {
   heroSlots: HeroSlotSetup[];
   traits: { key?: string; labelRu: string; labelEn: string }[];
   skills: { key: string; labelRu: string; labelEn: string }[];
+  addOns?: AddOn[];
 };
 
 /** Used by both the form and the save service; only saved (keyed) heroes and traits count. */
@@ -37,5 +39,6 @@ export function toGenerationGameData(game: GameDataSource): GenerationGameData {
     ),
     traits: game.traits.flatMap(({ key, labelRu, labelEn }) => (key ? [{ key, labelRu, labelEn }] : [])),
     skills: game.skills.map(({ key, labelRu, labelEn }) => ({ key, labelRu, labelEn })),
+    ...(game.addOns?.length ? { addOns: game.addOns } : {}),
   };
 }

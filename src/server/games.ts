@@ -13,6 +13,8 @@ import { assignStableKeys } from "@/lib/setup-key";
 import { importedSceneSchema } from "@/lib/ai-scene-import";
 import type { saveGenerationSchema } from "@/ecosystems/living-chronicles/server/generation-rows";
 import { saveGeneration } from "@/ecosystems/living-chronicles/server/generation-save-service";
+import { updateAddOnsSchema } from "@/ecosystems/living-chronicles/add-ons/schema";
+import { saveGameAddOns, toGameAddOnsDto } from "@/ecosystems/living-chronicles/server/add-ons-service";
 import { getGameDice, saveGameDice } from "@/ecosystems/living-chronicles/server/game-dice-service";
 import { sceneDiceData } from "@/ecosystems/living-chronicles/server/game-dice-writers";
 import {
@@ -230,6 +232,7 @@ async function copyGame(
         defaultWeaknessValue: source.defaultWeaknessValue,
         generationSettings: source.generationSettings ?? Prisma.DbNull,
         diceConfig: asNullableJson(source.diceConfig),
+        addOnData: asNullableJson(source.addOnData),
       },
     });
 
@@ -286,6 +289,7 @@ async function copyGame(
           isHazardous: scene.isHazardous,
           hasPersonalEndings: scene.hasPersonalEndings,
           hiddenTable: asNullableJson(scene.hiddenTable),
+          addOnData: asNullableJson(scene.addOnData),
         },
       });
 
@@ -358,6 +362,7 @@ export async function getEditableHostGame(hostId: string, gameId: string) {
     gameState: await getGameState(gameId),
     dice: await getGameDice(gameId),
     generationSettings: readGenerationSettings(game.generationSettings),
+    addOns: toGameAddOnsDto(game),
   };
 }
 
@@ -377,6 +382,11 @@ export async function updateGameDice(
 ) {
   await assertGameIsEditable(hostId, gameId);
   return saveGameDice(gameId, gameDiceInputSchema.parse(input));
+}
+
+export async function updateGameAddOns(hostId: string, gameId: string, input: unknown) {
+  await assertGameIsEditable(hostId, gameId);
+  return saveGameAddOns(gameId, updateAddOnsSchema.parse(input));
 }
 
 export async function updateGenerationSettings(

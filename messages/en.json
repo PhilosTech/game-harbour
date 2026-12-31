@@ -977,7 +977,23 @@
       "variable_constant": "The variable ends with the same value in every game, so it decides nothing.",
       "small_table": "With {players} players this ending comes up in {few}% of games, with all roles in {all}%.",
       "counter_exhausted": "The counter runs out in {share}% of games.",
-      "extended_part_dropped": "Removed parts this level does not use: {keys}."
+      "extended_part_dropped": "Removed parts this level does not use: {keys}.",
+      "add_on_scene_unknown": "There is no such scene in the game.",
+      "echoes_too_many": "Too many echoes: at most {max} per scene.",
+      "add_on_conditions_missing": "At least one condition is needed.",
+      "twist_same_trait": "The same trait gets both harder and easier.",
+      "twist_changes_nothing": "The twist changes nothing.",
+      "twist_not_in_middle": "The twist cannot be in the first or the last scene.",
+      "twist_too_many": "There must be only one twist per game.",
+      "pair_invalid": "Two tasks of this scene for different roles are needed, both with a roll.",
+      "branch_not_paired": "Branch scenes must come as a consecutive pair, not at the start of the game.",
+      "branch_not_either_or": "For any values exactly one of the two scenes must open.",
+      "goal_duplicate": "The role has more than one personal goal.",
+      "goal_missing": "No personal goal for: {roles}.",
+      "item_duplicate": "The item key is used twice.",
+      "item_task_invalid": "The item must belong to a task with a skill check in its scene.",
+      "item_too_late": "An item from the last scene cannot be used.",
+      "add_ons_empty": "The answer has no add-ons."
     }
   },
   "diceEditor": {
@@ -1057,6 +1073,82 @@
       "heroSlots": "Heroes",
       "relations": "Relations",
       "hiddenTable": "Hidden event"
+    }
+  },
+  "addOns": {
+    "title": "Add-ons (optional)",
+    "saveFailed": "Could not save the add-ons. Please try again.",
+    "names": {
+      "PHONE_HELP": "Help and voting on phones",
+      "PAIR_TASKS": "Paired tasks",
+      "COSTLY_SUCCESS": "Success at a cost",
+      "ECHOES": "Echoes of the past",
+      "TWIST": "Mid-game twist",
+      "PERSONAL_GOALS": "Personal goals",
+      "ITEMS": "Items",
+      "BRANCHES": "Branch"
+    },
+    "hints": {
+      "PHONE_HELP": "Players offer help and vote on group decisions. The host has the last word.",
+      "PAIR_TASKS": "Two heroes roll at the same time.",
+      "COSTLY_SUCCESS": "When a roll misses by 1-3, the host may offer a success for one step of a counter.",
+      "ECHOES": "The scene text gains a paragraph about the results of earlier decisions.",
+      "TWIST": "One event changes the situation: some checks get harder until the end, some easier.",
+      "PERSONAL_GOALS": "Each hero has a secret goal, revealed in the finale.",
+      "ITEMS": "Success in a task gives a thing that makes one later roll easier.",
+      "BRANCHES": "The group's decision opens one of two scenes."
+    },
+    "editor": {
+      "title": "Add-on content",
+      "hint": "Copy the prompt into AI, paste the answer, check the texts and save. The game itself does not change.",
+      "copyPrompt": "Copy the add-ons prompt",
+      "copyFix": "Copy the fix request",
+      "save": "Save add-ons",
+      "saving": "Saving...",
+      "saved": "Add-ons saved.",
+      "goal": "Role {role}. Comes true if: {conditions}",
+      "item": "Scene {scene}, task {task}",
+      "onlyIf": "The scene opens if: {conditions}",
+      "pair": "At the same time: {tasks}",
+      "echo": "Appears if: {conditions}",
+      "twist": "Harder: {harder}. Easier: {easier}. Counters: {effects}"
+    },
+    "console": {
+      "costlyHint": "A near miss. You can offer “{outcome}” at a cost:",
+      "costlyPrice": "Success, cost: {price}",
+      "twistTitle": "Twist",
+      "twistHarder": "{trait}: harder by {value}",
+      "twistEasier": "{trait}: easier by {value}",
+      "twistChanges": "What changes: {changes}",
+      "twistStart": "Start the twist",
+      "twistShow": "Show the text to players",
+      "twistHide": "Hide the text",
+      "twistUndo": "Undo the twist",
+      "helpOffer": "{player} offers to help",
+      "useItem": "{item}: easier by {value}",
+      "items": "Items: {items}",
+      "itemUsed": "{item} (used)",
+      "goals": "Personal goals",
+      "goalsSecret": "Heroes' personal goals (players see only their own)",
+      "goalMet": "Comes true",
+      "goalNotMet": "Not yet",
+      "goalShow": "Show the result to players",
+      "goalHide": "Hide the result",
+      "alongside": "Another roll is in progress. This one can be requested at the same time.",
+      "pairWith": "at the same time as: {hero}",
+      "voteLine": "{option} - {count}",
+      "votes": "Votes: {votes}",
+      "sceneClosed": "not opened by the group's decision"
+    },
+    "player": {
+      "items": "The group's items",
+      "itemUsed": "used",
+      "offerHelp": "I can help",
+      "helpOffered": "You have offered to help",
+      "helpFailed": "That did not work. Please try again.",
+      "vote": "Your vote:",
+      "voteCount": "{count, plural, one {# vote} other {# votes}}",
+      "goal": "Your personal goal"
     }
   }
 }

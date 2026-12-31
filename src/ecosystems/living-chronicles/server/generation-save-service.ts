@@ -1,4 +1,4 @@
-import type { Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import type { z } from "zod";
 import { toGenerationGameData } from "@/ecosystems/living-chronicles/generation/draft/game-data";
 import { db } from "@/lib/db";
@@ -108,6 +108,8 @@ export async function saveGeneration(gameId: string, input: z.infer<typeof saveG
         where: { id: gameId },
         data: {
           generationSettings: { ...settings, ...data.params },
+          // Goals and items point at the replaced scenes.
+          ...(isReplace ? { addOnData: Prisma.DbNull } : {}),
           masterNotes: isReplace
             ? notes || game.masterNotes
             : [game.masterNotes, notes].filter(Boolean).join("\n\n") || null,

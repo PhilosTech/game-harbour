@@ -1,4 +1,5 @@
 import type { GenerationGameData, GenerationLanguage, GenerationParams } from "../types";
+import { buildAddOnHints } from "./add-on-hints";
 import { createPromptContext, joinSections, section } from "./context";
 import { buildDataBlock } from "./data-block";
 import { buildDiceRules, buildHiddenEventRules, buildRelationRules, buildSkillRules } from "./dice";
@@ -41,6 +42,7 @@ export function buildSkeletonPrompt(
     buildOutcomeRules(context),
     buildEndingRules(context),
     buildFocusRules(context),
+    buildAddOnHints(context, "skeleton"),
     buildHostNotesRules(context, "skeleton"),
     buildIllustrationRules(context),
     buildContentLimits(context),

@@ -76,6 +76,7 @@ export default async function EditGamePage({ params }: Props) {
         gameState={game.gameState}
         dice={game.dice}
         generationSettings={game.generationSettings}
+        addOns={game.addOns}
       />
     </main>
   );
