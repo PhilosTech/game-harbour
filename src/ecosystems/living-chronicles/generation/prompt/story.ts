@@ -26,12 +26,15 @@ export function buildStoryRules({ t }: PromptContext): string {
   ]);
 }
 
-export function buildWritingRules({ t, hasHeroes }: PromptContext): string {
+export function buildWritingRules({ t, params, hasHeroes }: PromptContext): string {
   return section(t("Стиль текста и задания", "Writing style and tasks"), [
     t(
       `- Текст сцены: живая короткая проза, ${SCENE_TEXT_LENGTH} символов на каждом языке. Показывай сцену, не пересказывай правила и не решай за игроков.`,
       `- Scene text: vivid short prose, ${SCENE_TEXT_LENGTH} characters in each language. Show the scene, do not narrate rules or decide for players.`,
     ),
+    params.languages.includes("en")
+      ? t("- В английских текстах - английские кавычки “ ”, не «ёлочки».", "- English texts use English quotation marks “ ”, not « ».")
+      : null,
     t("- Первая сцена - атмосферное вступление, последняя - сильный финал.", "- The first scene is an atmospheric opening, the last a strong finale."),
     t(
       "- Задание: до 120 символов, повелительное, с выбором, ставкой или эмоцией; не повторяет текст сцены. Рутина без риска и спора - плохое задание.",
