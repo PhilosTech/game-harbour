@@ -17,6 +17,8 @@ export function buildDataBlock({ gameData, params, t, hasHeroes }: PromptContext
   );
   const traits = gameData.traits.map((trait) => `- \`${trait.key}\`: ${pick(trait, "label")}`);
 
+  const skills = gameData.skills.map((skill) => `- \`${skill.key}\`: ${pick(skill, "label")}`);
+
   return section(t("Данные игры (обязательны к использованию)", "Game data (must be used)"), [
     `${t("Название", "Title")}: ${text(pick(gameData, "title"))}`,
     `${t("Описание", "Description")}: ${text(pick(gameData, "description"))}`,
@@ -33,5 +35,6 @@ export function buildDataBlock({ gameData, params, t, hasHeroes }: PromptContext
       ? t("Общие характеристики (ключ: название):", "Shared traits (key: name):")
       : t("Общие характеристики не заданы.", "No shared traits are set."),
     ...traits,
+    ...(skills.length ? ["", t("Умения, уже заданные в игре (ключ: название):", "Skills the game already has (key: name):"), ...skills] : []),
   ]);
 }

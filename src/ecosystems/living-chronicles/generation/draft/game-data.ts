@@ -9,6 +9,7 @@ export type GameDataSource = {
   masterNotes: string | null;
   heroSlots: HeroSlotSetup[];
   traits: { key?: string; labelRu: string; labelEn: string }[];
+  skills: { key: string; labelRu: string; labelEn: string }[];
 };
 
 /** Used by both the form and the save service; only saved (keyed) heroes and traits count. */
@@ -35,5 +36,6 @@ export function toGenerationGameData(game: GameDataSource): GenerationGameData {
         : [],
     ),
     traits: game.traits.flatMap(({ key, labelRu, labelEn }) => (key ? [{ key, labelRu, labelEn }] : [])),
+    skills: game.skills.map(({ key, labelRu, labelEn }) => ({ key, labelRu, labelEn })),
   };
 }

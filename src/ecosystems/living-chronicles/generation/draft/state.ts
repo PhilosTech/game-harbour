@@ -3,6 +3,7 @@ import {
   applyTextsBatch,
   checkSkeleton,
   checkTexts,
+  DROPPED_PART_CODE,
   hasErrors,
   listMissingTexts,
   parseAnswer,
@@ -12,7 +13,7 @@ import { problem } from "../import/problems";
 import type { GenerationPass } from "../prompt";
 import type { GameSkeleton, GameTexts, GenerationParams, ImportProblem } from "../types";
 import { pruneTexts } from "./prune";
-import { applySkeletonPatch } from "./skeleton";
+import { applySkeletonPatch, upgradeSkeleton } from "./skeleton";
 
 export type AnswerReport = {
   /** null when the answer could not be read at all. */
@@ -42,7 +43,9 @@ export function readDraft(stored: string | null): GenerationDraft {
   try {
     const value = JSON.parse(stored) as Partial<GenerationDraft> | null;
     const isValid = value?.version === 1 && Array.isArray(value.texts?.scenes) && Array.isArray(value.texts?.endings);
-    return isValid ? { ...emptyDraft(), ...value } : emptyDraft();
+    if (!isValid) return emptyDraft();
+    const draft = { ...emptyDraft(), ...value };
+    return draft.skeleton ? { ...draft, skeleton: upgradeSkeleton(draft.skeleton) } : draft;
   } catch {
     return emptyDraft();
   }
@@ -63,7 +66,10 @@ export function evaluateDraft(draft: GenerationDraft, context: ImportContext) {
   return {
     problems: [...answerProblems, ...skeletonProblems, ...textProblems],
     fixPass,
-    fixProblems: [...answerProblems, ...(fixPass === "texts" ? textProblems : skeletonProblems)],
+    // Dropped parts are not for the AI to fix.
+    fixProblems: [...answerProblems, ...(fixPass === "texts" ? textProblems : skeletonProblems)].filter(
+      (item) => item.code !== DROPPED_PART_CODE,
+    ),
     missing,
     canWriteTexts,
     canSave: canWriteTexts && isComplete && !hasErrors(textProblems),
@@ -92,10 +98,13 @@ export function pasteAnswer(draft: GenerationDraft, raw: string, context: Import
   }
 
   if (parsed.pass === "skeleton") {
-    const applied = applySkeletonPatch(draft.skeleton, parsed.patch, context.params);
-    const { skeleton } = checkSkeleton(applied.skeleton, context);
+    const expected = { ...context.params, heroKeys: context.data.heroes.map((hero) => hero.key) };
+    const applied = applySkeletonPatch(draft.skeleton, parsed.patch, expected);
+    const { skeleton, problems } = checkSkeleton(applied.skeleton, context);
+    // The parts are gone from the draft after this, so the warning is kept with the answer.
+    const dropped = problems.filter((item) => item.code === DROPPED_PART_CODE);
     const texts = pruneTexts(draft.texts, skeleton, applied.isReplaced ? draft.skeleton : null);
-    return { ...draft, skeleton, texts, legacy: null, answer: report("skeleton", parsed.problems) };
+    return { ...draft, skeleton, texts, legacy: null, answer: report("skeleton", [...parsed.problems, ...dropped]) };
   }
 
   if (!draft.skeleton || !evaluateDraft({ ...draft, answer: null }, context).canWriteTexts) {

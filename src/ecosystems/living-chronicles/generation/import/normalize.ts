@@ -1,6 +1,12 @@
 import { STRENGTH_TRAIT_PREFIX } from "@/ecosystems/living-chronicles/game-state";
 import type { VariableValue } from "@/ecosystems/living-chronicles/game-state";
-import type { GameSkeleton, GenerationGameData, SkeletonOutcome, SkeletonVariable } from "../types";
+import type {
+  GameSkeleton,
+  GenerationGameData,
+  SkeletonOutcome,
+  SkeletonRelation,
+  SkeletonVariable,
+} from "../types";
 import { heroKeyResolver } from "./context";
 import { normalizeKey } from "./keys";
 
@@ -39,6 +45,12 @@ export function normalizeSkeleton(skeleton: GameSkeleton, data: GenerationGameDa
     initial: clamp(variable, variable.initial),
   }));
   const byKey = new Map(variables.map((variable) => [variable.key, variable]));
+  const heroOrder = new Map(data.heroes.map((item, index) => [item.key, index]));
+  const orderPair = (relation: SkeletonRelation): SkeletonRelation => {
+    const [roleA, roleB] = [hero(relation.roleA), hero(relation.roleB)];
+    const isSwapped = (heroOrder.get(roleA) ?? 0) > (heroOrder.get(roleB) ?? 0);
+    return { ...relation, roleA: isSwapped ? roleB : roleA, roleB: isSwapped ? roleA : roleB };
+  };
 
   return {
     ...skeleton,
@@ -57,7 +69,11 @@ export function normalizeSkeleton(skeleton: GameSkeleton, data: GenerationGameDa
         ...check,
         role: check.role === null ? null : hero(check.role),
         trait: check.trait === null ? null : trait(check.trait),
+        // Scale rolls take no modifier dice.
+        requiredTag: check.mode === "SKILL" ? (check.requiredTag ?? null) : null,
+        favoredRole: check.mode === "SKILL" && check.favoredRole ? hero(check.favoredRole) : null,
       })),
+      hiddenTable: [...scene.hiddenTable].sort((a, b) => a.min - b.min),
       outcomes: sortRanges(
         scene.outcomes.map((outcome) => ({
           ...outcome,
@@ -69,5 +85,7 @@ export function normalizeSkeleton(skeleton: GameSkeleton, data: GenerationGameDa
         })),
       ),
     })),
+    heroTags: skeleton.heroTags.map((item) => ({ role: hero(item.role), tags: [...new Set(item.tags)] })),
+    relations: skeleton.relations.map(orderPair),
   };
 }

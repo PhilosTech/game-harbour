@@ -1,7 +1,10 @@
 import type {
   EndingTexts,
+  GenerationSkill,
   SceneTexts,
   SkeletonEnding,
+  SkeletonHeroTags,
+  SkeletonRelation,
   SkeletonScene,
   SkeletonVariable,
 } from "../types";
@@ -14,6 +17,9 @@ export type SkeletonPatch = {
   variables?: Keyed<SkeletonVariable, "key">[];
   endings?: Keyed<SkeletonEnding, "key">[];
   scenes?: Keyed<SkeletonScene, "sceneKey">[];
+  skillTags?: GenerationSkill[];
+  heroTags?: SkeletonHeroTags[];
+  relations?: SkeletonRelation[];
 };
 
 export type TextsPatch = {

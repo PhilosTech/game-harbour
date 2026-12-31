@@ -27,6 +27,16 @@ export function buildSkeletonSample(context: PromptContext): object {
   const set = { variableKey: variableKey(2), op: "set", value: true };
   const group = (index: number) => t(`<группа ${index}>`, `<group ${index}>`);
 
+  const isExtended = params.level === "EXTENDED";
+  const skill = t("<ключ умения>", "<skill key>");
+  const note = localised(context, "note", t("<причина отношения>", "<reason for the relation>"));
+  const hidden = {
+    min: num,
+    max: num,
+    ...localised(context, "text", t("<как меняется обстановка>", "<how the circumstances change>")),
+    effects: [add],
+  };
+
   const skillCheck = {
     group: group(1),
     mode: "SKILL",
@@ -34,6 +44,7 @@ export function buildSkeletonSample(context: PromptContext): object {
     trait: t("<ключ характеристики>", "<trait key>"),
     dc: num,
     role: null,
+    ...(hasHeroes ? { requiredTag: skill, favoredRole: roleKey } : {}),
   };
   const scaleCheck = {
     group: group(2),
@@ -79,6 +90,16 @@ export function buildSkeletonSample(context: PromptContext): object {
         isFallback: true,
       },
     ],
+    ...(hasHeroes
+      ? { skillTags: [{ key: skill, ...label(name) }], heroTags: [{ role: roleKey, tags: [skill] }] }
+      : {}),
+    ...(hasHeroes && isExtended
+      ? {
+          relations: [
+            { roleA: t("<ключ роли 1>", "<role key 1>"), roleB: t("<ключ роли 2>", "<role key 2>"), kind: "CONFLICT", ...note },
+          ],
+        }
+      : {}),
     scenes: [
       {
         sceneKey: t("<ключ сцены>", "<scene key>"),
@@ -98,6 +119,8 @@ export function buildSkeletonSample(context: PromptContext): object {
           outcome(t("<ключ исхода 5>", "<outcome key 5>"), DECISION_GROUP, null, [set]),
         ],
         illustrations: [label(t("<подпись картинки>", "<picture label>"))],
+        isHazardous: false,
+        ...(isExtended ? { hiddenTable: [hidden] } : {}),
       },
     ],
   };

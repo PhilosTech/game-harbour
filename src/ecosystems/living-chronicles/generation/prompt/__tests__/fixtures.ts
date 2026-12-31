@@ -16,6 +16,7 @@ export const heroGame: GenerationGameData = {
     weaknessEn: `W-${id}-en`,
   })),
   traits: [{ key: "trait_a", labelRu: "A-ru", labelEn: "A-en" }],
+  skills: [],
 };
 
 export const noHeroGame: GenerationGameData = { ...heroGame, heroes: [] };
@@ -38,6 +39,9 @@ export function params(overrides: Partial<GenerationParams> = {}): GenerationPar
 export function skeleton(sceneCount: number, endingCount = 2): GameSkeleton {
   return {
     masterNotes: "N",
+    skillTags: [],
+    heroTags: [],
+    relations: [],
     variables: [],
     endings: Array.from({ length: endingCount }, (_, index) => ({
       key: `end_${index}`,
@@ -56,6 +60,8 @@ export function skeleton(sceneCount: number, endingCount = 2): GameSkeleton {
       checks: [],
       outcomes: [{ key: `out_${index}`, group: "g", labelRu: "L-ru", labelEn: "L-en", match: null, effects: [] }],
       illustrations: [],
+      isHazardous: false,
+      hiddenTable: [],
     })),
   };
 }

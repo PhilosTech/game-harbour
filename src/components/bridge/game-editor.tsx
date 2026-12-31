@@ -106,8 +106,17 @@ export function GameEditor({
 
   const generationData = useMemo(
     () =>
-      toGenerationGameData({ titleRu, titleEn, descriptionRu, descriptionEn, masterNotes, heroSlots, traits }),
-    [titleRu, titleEn, descriptionRu, descriptionEn, masterNotes, heroSlots, traits],
+      toGenerationGameData({
+        titleRu,
+        titleEn,
+        descriptionRu,
+        descriptionEn,
+        masterNotes,
+        heroSlots,
+        traits,
+        skills: dice.skills,
+      }),
+    [titleRu, titleEn, descriptionRu, descriptionEn, masterNotes, heroSlots, traits, dice.skills],
   );
 
   const saveMetadata = async (event: FormEvent<HTMLFormElement>) => {

@@ -1,18 +1,39 @@
 import { mergeSkeleton, type SkeletonPatch } from "../import";
+import { normalizeKey } from "../import/keys";
+import { SKILL_COUNT } from "../prompt/limits";
 import type { GameSkeleton } from "../types";
 
-type ExpectedCounts = { endingCount: number; variableCount: number };
+type ExpectedCounts = { endingCount: number; variableCount: number; heroKeys?: string[] };
+
+/** A list may shrink only down to the requested count. */
+const covers = (sent: number, had: number, wanted: number) => sent >= Math.min(had, wanted);
+
+/** Skills, hero skills and relations may be left out; a sent list must not lose valid entries. */
+function coversDiceParts(current: GameSkeleton, patch: SkeletonPatch, heroKeys: string[] | undefined): boolean {
+  const heroes = heroKeys ? new Set(heroKeys.map(normalizeKey)) : null;
+  const isHero = (role: string) => !heroes || heroes.has(normalizeKey(role));
+  const heroTags = current.heroTags.filter((item) => isHero(item.role)).length;
+  const relations = current.relations.filter(
+    ({ roleA, roleB }) => roleA !== roleB && isHero(roleA) && isHero(roleB),
+  ).length;
+  return (
+    (!patch.skillTags || covers(patch.skillTags.length, current.skillTags.length, SKILL_COUNT.min)) &&
+    (!patch.heroTags || covers(patch.heroTags.length, heroTags, heroes?.size ?? heroTags)) &&
+    (!patch.relations || covers(patch.relations.length, relations, 1))
+  );
+}
 
 /**
  * A full skeleton replaces the draft (the only way to delete items); anything less is a fix.
  * Lists may shrink only down to the requested counts, so a fix never drops what it left out.
  */
 export function isReplacement(current: GameSkeleton, patch: SkeletonPatch, expected: ExpectedCounts): boolean {
-  const covers = (sent: number, had: number, wanted: number) => sent > 0 && sent >= Math.min(had, wanted);
+  const full = (sent: number, had: number, wanted: number) => sent > 0 && covers(sent, had, wanted);
   return (
-    covers(patch.variables?.length ?? 0, current.variables.length, expected.variableCount) &&
-    covers(patch.endings?.length ?? 0, current.endings.length, expected.endingCount) &&
-    (patch.scenes?.length ?? 0) >= current.scenes.length
+    full(patch.variables?.length ?? 0, current.variables.length, expected.variableCount) &&
+    full(patch.endings?.length ?? 0, current.endings.length, expected.endingCount) &&
+    (patch.scenes?.length ?? 0) >= current.scenes.length &&
+    coversDiceParts(current, patch, expected.heroKeys)
   );
 }
 
@@ -20,6 +41,26 @@ export function applySkeletonPatch(current: GameSkeleton | null, patch: Skeleton
   if (!current || !isReplacement(current, patch, expected)) {
     return { skeleton: mergeSkeleton(current, patch), isReplaced: false };
   }
-  const skeleton = mergeSkeleton(null, patch);
+  const skeleton = mergeSkeleton(null, {
+    ...patch,
+    skillTags: patch.skillTags ?? current.skillTags,
+    heroTags: patch.heroTags ?? current.heroTags,
+    relations: patch.relations ?? current.relations,
+  });
   return { skeleton: { ...skeleton, masterNotes: skeleton.masterNotes || current.masterNotes }, isReplaced: true };
+}
+
+/** Fills the parts a draft stored before format v3 does not have. */
+export function upgradeSkeleton(stored: GameSkeleton): GameSkeleton {
+  return mergeSkeleton(null, {
+    ...stored,
+    scenes: stored.scenes.map((scene) => ({
+      ...scene,
+      checks: scene.checks.map((check) => ({
+        ...check,
+        requiredTag: check.requiredTag ?? null,
+        favoredRole: check.favoredRole ?? null,
+      })),
+    })),
+  });
 }

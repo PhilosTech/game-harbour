@@ -1,6 +1,7 @@
 import type { GenerationGameData, GenerationLanguage, GenerationParams } from "../types";
 import { createPromptContext, joinSections, section } from "./context";
 import { buildDataBlock } from "./data-block";
+import { buildDiceRules, buildHiddenEventRules, buildRelationRules, buildSkillRules } from "./dice";
 import { buildEndingRules } from "./endings";
 import { buildIntro } from "./intro";
 import { buildJsonRules, sampleBlock } from "./json-rules";
@@ -31,6 +32,10 @@ export function buildSkeletonPrompt(
     buildStructureRules(context),
     buildStoryRules(context),
     buildMechanicsRules(context),
+    buildDiceRules(context),
+    buildSkillRules(context),
+    buildHiddenEventRules(context),
+    buildRelationRules(context),
     buildStateRules(context),
     buildOutcomeRules(context),
     buildEndingRules(context),

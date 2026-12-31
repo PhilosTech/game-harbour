@@ -34,6 +34,7 @@ export function context(overrides: Partial<ImportContext["params"]> = {}): Impor
       masterNotes: "",
       heroes: [hero("alpha"), hero("beta")],
       traits: [{ key: "tech", labelRu: "Техника", labelEn: "Tech" }],
+      skills: [],
     },
     forbiddenWords: ["generator", "lighthouse"],
   };

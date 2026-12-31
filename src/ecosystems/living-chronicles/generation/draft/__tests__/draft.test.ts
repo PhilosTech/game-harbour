@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { SkeletonPatch } from "../../import";
 import { emptyDraft, evaluateDraft, pasteAnswer, readDraft } from "../state";
-import { isReplacement } from "../skeleton";
+import { applySkeletonPatch, isReplacement } from "../skeleton";
 import { context, fullDraft, skeletonAnswer, textsAnswer } from "./fixtures";
 
 const json = (value: unknown) => JSON.stringify(value);
@@ -60,5 +60,53 @@ describe("generation draft", () => {
     expect(readDraft(json(draft))).toEqual(draft);
     expect(readDraft("{oops")).toEqual(emptyDraft());
     expect(readDraft(json({ version: 9 }))).toEqual(emptyDraft());
+  });
+});
+
+describe("generation draft, dice parts", () => {
+  const skill = (key: string) => ({ key, labelRu: key, labelEn: key });
+  const expected = { ...context.params, heroKeys: ["engineer"] };
+  const draft = () => ({
+    ...fullDraft().skeleton!,
+    skillTags: ["a", "b", "c", "d", "e"].map(skill),
+    heroTags: [{ role: "engineer", tags: ["a"] }],
+  });
+  const full = skeletonAnswer() as unknown as SkeletonPatch;
+
+  it("keeps the parts a full skeleton leaves out", () => {
+    const { skeleton, isReplaced } = applySkeletonPatch(draft(), full, expected);
+    expect(isReplaced).toBe(true);
+    expect(skeleton.skillTags).toHaveLength(5);
+    expect(skeleton.heroTags).toHaveLength(1);
+  });
+
+  it("merges when a sent list would lose entries", () => {
+    const { skeleton, isReplaced } = applySkeletonPatch(draft(), { ...full, skillTags: [skill("z")] }, expected);
+    expect(isReplaced).toBe(false);
+    expect(skeleton.skillTags).toHaveLength(6);
+  });
+
+  it("removes a broken relation with a full skeleton", () => {
+    const relation = { roleA: "engineer", roleB: "ghost", kind: "BOND" as const, noteRu: "", noteEn: "" };
+    const current = { ...draft(), relations: [relation] };
+    const { skeleton } = applySkeletonPatch(current, { ...full, relations: [] }, expected);
+    expect(skeleton.relations).toEqual([]);
+  });
+
+  it("loads a draft stored before the dice parts existed", () => {
+    const stored = JSON.parse(json(fullDraft()));
+    for (const name of ["skillTags", "heroTags", "relations"]) delete stored.skeleton[name];
+    for (const scene of stored.skeleton.scenes) {
+      delete scene.isHazardous;
+      delete scene.hiddenTable;
+      for (const check of scene.checks) {
+        delete check.requiredTag;
+        delete check.favoredRole;
+      }
+    }
+    const loaded = readDraft(json(stored));
+    expect(loaded).toEqual(fullDraft());
+    // Unchanged items keep their texts when the same skeleton arrives again.
+    expect(pasteAnswer(loaded, json(skeletonAnswer()), context).texts.scenes).toHaveLength(2);
   });
 });

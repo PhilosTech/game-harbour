@@ -22,6 +22,7 @@ export const context: ImportContext = {
       },
     ],
     traits: [{ key: "languages", labelRu: "Языки", labelEn: "Languages" }],
+    skills: [],
   },
   forbiddenWords: [],
 };

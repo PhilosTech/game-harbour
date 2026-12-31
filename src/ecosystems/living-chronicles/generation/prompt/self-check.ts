@@ -4,6 +4,7 @@ import { EPILOGUE_LENGTH, SCENE_TEXT_LENGTH } from "./limits";
 const TITLE = ["Самопроверка перед ответом", "Self-check before answering"] as const;
 
 export function buildSkeletonSelfCheck({ t, params, hasHeroes }: PromptContext): string {
+  const isExtended = params.level === "EXTENDED";
   return section(t(...TITLE), [
     t(
       `- Ровно ${params.sceneCount} сцен, ${params.endingCount} концовок, ${params.variableCount} переменных.`,
@@ -13,6 +14,20 @@ export function buildSkeletonSelfCheck({ t, params, hasHeroes }: PromptContext):
     t("- У каждой проверки исходы покрывают все результаты.", "- Every check has outcomes covering all results."),
     t("- Всё, что в заметках названо «запомните» или «повлияет позже», выражено эффектом исхода.", "- Anything the notes call \"remember this\" or \"matters later\" is an outcome effect."),
     t("- Каждая сцена верна при любых исходах предыдущих.", "- Every scene stays true whatever happened before."),
+    t("- Число кубиков меняется от проверки к проверке.", "- The number of dice varies between checks."),
+    hasHeroes
+      ? t(
+          "- У каждой роли есть умения, у каждого умения есть хотя бы одна роль; все `requiredTag` есть в списке умений.",
+          "- Every role has skills, every skill has at least one role; every `requiredTag` is in the skill list.",
+        )
+      : null,
+    isExtended
+      ? t(
+          "- Строки каждой таблицы скрытого события покрывают 1-12 ровно один раз.",
+          "- The rows of every hidden event table cover 1-12 exactly once.",
+        )
+      : null,
+    isExtended && hasHeroes ? t("- У пары ролей не больше одного отношения.", "- A pair of roles has at most one relation.") : null,
     hasHeroes ? t("- Слабость каждой роли сработала хотя бы раз.", "- Each role's weakness comes into play at least once.") : null,
     t("- Использованы только ключи ролей и характеристик из «Данных игры».", "- Only role and trait keys from \"Game data\" are used."),
     t("- Логистика героев сходится.", "- The heroes' logistics add up."),

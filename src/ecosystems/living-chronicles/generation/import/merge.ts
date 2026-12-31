@@ -4,9 +4,11 @@ import type {
   GameTexts,
   SceneTexts,
   SkeletonEnding,
+  SkeletonHeroTags,
   SkeletonScene,
   SkeletonVariable,
 } from "../types";
+import { normalizeKey, pairKey } from "./keys";
 import type { SkeletonPatch, TextsPatch } from "./patch";
 
 /** Replaces or appends by key, keeping the existing order. */
@@ -47,6 +49,8 @@ const sceneDefaults: Omit<SkeletonScene, "sceneKey"> = {
   checks: [],
   outcomes: [],
   illustrations: [],
+  isHazardous: false,
+  hiddenTable: [],
 };
 
 const sceneTextsDefaults: Omit<SceneTexts, "sceneKey"> = {
@@ -87,8 +91,27 @@ function mergeSceneTexts(old: SceneTexts | null, patch: NonNullable<TextsPatch["
   };
 }
 
+/** One entry per role: an answer listing a role twice means all of its skills. */
+function uniteByRole(items: SkeletonHeroTags[]): SkeletonHeroTags[] {
+  const byRole = new Map<string, SkeletonHeroTags>();
+  for (const item of items) {
+    const found = byRole.get(normalizeKey(item.role));
+    const tags = [...new Set([...(found?.tags ?? []), ...item.tags])];
+    byRole.set(normalizeKey(item.role), { role: item.role, tags });
+  }
+  return [...byRole.values()];
+}
+
 export function mergeSkeleton(current: GameSkeleton | null, patch: SkeletonPatch): GameSkeleton {
-  const base = current ?? { masterNotes: "", variables: [], endings: [], scenes: [] };
+  const base = current ?? {
+    masterNotes: "",
+    variables: [],
+    endings: [],
+    scenes: [],
+    skillTags: [],
+    heroTags: [],
+    relations: [],
+  };
   return {
     masterNotes: patch.masterNotes || base.masterNotes,
     variables: mergeBy(base.variables, patch.variables ?? [], (item) => item.key, (old, item) => ({
@@ -103,6 +126,9 @@ export function mergeSkeleton(current: GameSkeleton | null, patch: SkeletonPatch
       ...item,
     })),
     scenes: mergeBy(base.scenes, patch.scenes ?? [], (item) => item.sceneKey, mergeScene),
+    skillTags: mergeBy(base.skillTags, patch.skillTags ?? [], (item) => item.key, (_, item) => item),
+    heroTags: mergeBy(base.heroTags, uniteByRole(patch.heroTags ?? []), (item) => normalizeKey(item.role), (_, item) => item),
+    relations: mergeBy(base.relations, patch.relations ?? [], pairKey, (_, item) => item),
   };
 }
 

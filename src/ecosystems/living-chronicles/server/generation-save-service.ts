@@ -9,6 +9,8 @@ import {
   validateStateWith,
   variableData,
 } from "./game-state-service";
+import { sceneDiceData, writeHeroRelations, writeHeroTags, writeSkillTags } from "./game-dice-writers";
+import { planDiceSave } from "./generation-dice-rows";
 import { buildGenerationRows, planAppend, prepareGeneration, saveGenerationSchema } from "./generation-rows";
 
 type Tx = Prisma.TransactionClient;
@@ -24,6 +26,8 @@ async function loadGame(tx: Tx, gameId: string) {
       variables: { select: { key: true, order: true } },
       endings: { select: { key: true, order: true, isFallback: true } },
       scenes: { select: { sceneKey: true, order: true } },
+      skillTags: { orderBy: { order: "asc" }, select: { id: true, key: true, labelRu: true, labelEn: true } },
+      heroRelations: { select: { slotAId: true, slotBId: true, kind: true, noteRu: true, noteEn: true } },
     },
   });
 }
@@ -38,7 +42,7 @@ export async function saveGeneration(gameId: string, input: z.infer<typeof saveG
   await db.$transaction(
     async (tx) => {
       const game = await loadGame(tx, gameId);
-      const prepared = prepareGeneration(data, toGenerationGameData(game));
+      const prepared = prepareGeneration(data, toGenerationGameData({ ...game, skills: game.skillTags }));
       const kept = isReplace ? { variables: [], endings: [], scenes: [] } : game;
       const skeleton = isReplace
         ? prepared.skeleton
@@ -50,12 +54,22 @@ export async function saveGeneration(gameId: string, input: z.infer<typeof saveG
           });
       const slotIdByKey = new Map(game.heroSlots.map((slot) => [slot.key, slot.id]));
       const rows = buildGenerationRows(skeleton, prepared.texts, slotIdByKey);
+      const dice = planDiceSave(data.mode, skeleton, data.params.level, {
+        skills: game.skillTags,
+        slots: game.heroSlots,
+        relations: game.heroRelations,
+      });
 
       if (isReplace) {
         await tx.gameScene.deleteMany({ where: { gameId } });
         await tx.gameVariable.deleteMany({ where: { gameId } });
         await tx.gameEnding.deleteMany({ where: { gameId } });
       }
+
+      // Before the new checks exist, so removed skills are not cleared from them.
+      if (dice.skills) await writeSkillTags(tx, gameId, dice.skills);
+      await writeHeroTags(tx, gameId, dice.heroTags);
+      if (dice.relations) await writeHeroRelations(tx, gameId, dice.relations);
 
       const variableStart = lastOrder(kept.variables);
       await tx.gameVariable.createMany({
@@ -68,10 +82,11 @@ export async function saveGeneration(gameId: string, input: z.infer<typeof saveG
 
       const sceneStart = lastOrder(kept.scenes);
       for (const [index, scene] of rows.scenes.entries()) {
-        const { tasks, checks, outcomes, illustrations, hostOnlyNotes, ...fields } = scene;
+        const { tasks, checks, outcomes, illustrations, hostOnlyNotes, isHazardous, hiddenTable, ...fields } = scene;
         await tx.gameScene.create({
           data: {
             ...fields,
+            ...sceneDiceData({ isHazardous, hiddenTable }),
             gameId,
             order: sceneStart + index + 1,
             hostOnlyNotes: hostOnlyNotes || null,

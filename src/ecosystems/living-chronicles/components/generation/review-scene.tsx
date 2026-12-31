@@ -1,10 +1,16 @@
 "use client";
 
+import type { Effect } from "@/ecosystems/living-chronicles/game-state";
 import type { SceneTexts, SkeletonScene } from "@/ecosystems/living-chronicles/generation/types";
 import { pickText } from "@/ecosystems/living-chronicles/lib/pick-text";
 import { useLocale, useTranslations } from "next-intl";
 import { cardClass } from "../editor/editor-styles";
 import { sceneAnchor } from "./problem-list";
+
+const effectText = (effect: Effect) =>
+  effect.op === "add"
+    ? `${effect.variableKey} ${effect.value > 0 ? "+" : ""}${effect.value}`
+    : `${effect.variableKey} = ${effect.value}`;
 
 type ReviewSceneProps = { scene: SkeletonScene; written: SceneTexts | undefined };
 
@@ -17,6 +23,7 @@ export function ReviewScene({ scene, written }: ReviewSceneProps) {
     <li id={sceneAnchor(scene.sceneKey)} className={`${cardClass} scroll-mt-20 text-sm`}>
       <p className="font-medium">
         <code>{scene.sceneKey}</code> · {tb(`sceneTypes.${scene.type}`)}
+        {scene.isHazardous ? <span className="text-amber-200"> · {t("hazardous")}</span> : null}
       </p>
       <p className="text-muted">{pickText(scene.summaryRu, scene.summaryEn, locale)}</p>
       {written ? (
@@ -28,17 +35,37 @@ export function ReviewScene({ scene, written }: ReviewSceneProps) {
         {scene.checks.map((check) => (
           <li key={check.group}>
             {t("check", { group: check.group, mode: check.mode, die: check.die })}
-            {[check.trait, check.dc && `DC ${check.dc}`, check.role].filter(Boolean).map((part) => ` · ${part}`)}
+            {[
+              check.trait,
+              check.dc && `DC ${check.dc}`,
+              check.role,
+              check.requiredTag && t("requiredTag", { key: check.requiredTag }),
+              check.favoredRole && t("favoredRole", { key: check.favoredRole }),
+            ]
+              .filter(Boolean)
+              .map((part) => ` · ${part}`)}
           </li>
         ))}
       </ul>
+      {scene.hiddenTable.length ? (
+        <div>
+          <p className="text-muted">{t("hiddenTable")}</p>
+          <ul className="space-y-1">
+            {scene.hiddenTable.map((row) => (
+              <li key={row.min}>
+                <span className="text-muted">
+                  {row.min}-{row.max}
+                  {row.effects.map((effect) => ` · ${effectText(effect)}`)}:{" "}
+                </span>
+                {pickText(row.textRu, row.textEn, locale)}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       <ul className="list-disc space-y-1 pl-5">
         {scene.outcomes.map((outcome) => {
-          const effects = outcome.effects.map((effect) =>
-            effect.op === "add"
-              ? `${effect.variableKey} ${effect.value > 0 ? "+" : ""}${effect.value}`
-              : `${effect.variableKey} = ${effect.value}`,
-          );
+          const effects = outcome.effects.map(effectText);
           const transition = written?.outcomes.find((item) => item.key === outcome.key);
           return (
             <li key={outcome.key}>

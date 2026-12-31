@@ -81,6 +81,28 @@ const check = z.object({
   trait: nullableKey.default(null),
   dc: nullableInteger.default(null),
   role: nullableKey.default(null),
+  requiredTag: nullableKey.default(null),
+  favoredRole: nullableKey.default(null),
+});
+
+const hiddenRow = z.object({
+  min: integer,
+  max: integer,
+  textRu: text.default(""),
+  textEn: text.default(""),
+  effects: list(effect).default([]),
+});
+
+const skillTag = z.object({ key, labelRu: text.default(""), labelEn: text.default("") });
+
+const heroTags = z.object({ role: key, tags: list(key).default([]) });
+
+const relation = z.object({
+  roleA: key,
+  roleB: key,
+  kind: z.preprocess(upper, z.enum(["CONFLICT", "BOND"])),
+  noteRu: text.default(""),
+  noteEn: text.default(""),
 });
 
 const outcome = z.object({
@@ -101,6 +123,8 @@ const scene = z.object({
   checks: list(check).optional(),
   outcomes: list(outcome).optional(),
   illustrations: list(z.object({ labelRu: text.default(""), labelEn: text.default("") })).optional(),
+  isHazardous: bool.optional(),
+  hiddenTable: list(hiddenRow).optional(),
 });
 
 export const skeletonSchema = z.object({
@@ -108,6 +132,9 @@ export const skeletonSchema = z.object({
   variables: list(variable).optional(),
   endings: list(ending).optional(),
   scenes: list(scene).optional(),
+  skillTags: list(skillTag).optional(),
+  heroTags: list(heroTags).optional(),
+  relations: list(relation).optional(),
 });
 
 const sceneTexts = z.object({

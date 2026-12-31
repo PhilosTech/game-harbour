@@ -780,7 +780,17 @@
       "check": "Check {group}: {mode}, d{die}",
       "noEffects": "no effects",
       "group": "whole group",
-      "pictures": "Picture slots"
+      "pictures": "Picture slots",
+      "hazardous": "hazardous scene",
+      "requiredTag": "skill: {key}",
+      "favoredRole": "favoured: {key}",
+      "hiddenTable": "Hidden event (d12)",
+      "skills": "Skills ({count})",
+      "relations": "Hero relations ({count})",
+      "relationKinds": {
+        "CONFLICT": "conflict",
+        "BOND": "bond"
+      }
     },
     "save": {
       "mode": "How to save",
@@ -789,7 +799,10 @@
       "button": "Save to the game",
       "saving": "Saving...",
       "notReady": "You can save once all texts are in and there are no errors.",
-      "failed": "Could not save."
+      "failed": "Could not save.",
+      "replaceSkills": "Replace scenes, variables, endings, host notes, the skill list and hero skills",
+      "replaceRelations": "Replace scenes, variables, endings, host notes and hero relations",
+      "replaceAll": "Replace scenes, variables, endings, host notes, the skill list, hero skills and relations"
     },
     "legacy": {
       "title": "Answer in the old format: {count} scenes",
@@ -838,7 +851,22 @@
       "scene_key_taken": "The game already has a scene with this key.",
       "variable_key_taken": "The game already has a variable with this key.",
       "ending_key_taken": "The game already has an ending with this key.",
-      "save_limits": "Editor limits exceeded: {path}."
+      "save_limits": "Editor limits exceeded: {path}.",
+      "unknown_tag": "This skill is not in the list.",
+      "tag_key_invalid": "A skill key must be latin snake_case.",
+      "tag_key_duplicate": "A skill key is used twice.",
+      "relation_invalid": "A relation needs two different heroes.",
+      "relation_duplicate": "This pair of heroes already has a relation.",
+      "hidden_rows_invalid": "Hidden event rows must cover 1-12 exactly once.",
+      "hidden_effect_invalid": "A hidden event changes at most one counter by 1.",
+      "skill_unheld": "Skills nobody has: {keys}.",
+      "hero_without_skills": "Heroes with no skills: {keys}.",
+      "hazard_missing": "No scene is hazardous.",
+      "hazard_too_many": "Too many hazardous scenes: {keys}.",
+      "dice_count_flat": "Every check rolls the same number of dice.",
+      "hidden_event_missing": "No scene has a hidden event.",
+      "strong_die_missing": "The d8 never appears: no strength checks and no bonds.",
+      "extended_part_dropped": "Removed parts this level does not use: {keys}."
     }
   },
   "diceEditor": {

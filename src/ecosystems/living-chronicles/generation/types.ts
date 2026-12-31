@@ -3,7 +3,9 @@ import type {
   Condition,
   DifficultyLevel,
   Effect,
+  HiddenRow,
   OutcomeMatch,
+  RelationKind,
   RollMode,
   VariableKind,
   VariableValue,
@@ -11,8 +13,10 @@ import type {
 import type { FocusHeroes } from "@/ecosystems/living-chronicles/types/game-state-dto";
 import type { SceneType } from "@prisma/client";
 
-/** AI answer format v2: pass A is the skeleton, pass B adds texts scene by scene. */
-export const GENERATION_FORMAT_VERSION = 2;
+/** AI answer format: pass A is the skeleton, pass B adds texts scene by scene. */
+export const GENERATION_FORMAT_VERSION = 3;
+/** v2 is v3 without skills, relations, hazards and hidden events. */
+export const SUPPORTED_FORMAT_VERSIONS: readonly number[] = [2, GENERATION_FORMAT_VERSION];
 
 export type GenerationLanguage = "ru" | "en";
 
@@ -41,6 +45,8 @@ export type GenerationHero = {
   weaknessEn: string;
 };
 
+export type GenerationSkill = { key: string; labelRu: string; labelEn: string };
+
 /** Everything the host has set for the game; the only part of a prompt AI may take material from. */
 export type GenerationGameData = {
   titleRu: string;
@@ -51,6 +57,8 @@ export type GenerationGameData = {
   heroes: GenerationHero[];
   /** Shared traits; a hero's strength is addressed as "strength:<hero key>". */
   traits: GenerationTrait[];
+  /** Skills the game already has. */
+  skills: GenerationSkill[];
 };
 
 export type SkeletonVariable = {
@@ -87,6 +95,10 @@ export type SkeletonCheck = {
   dc: number | null;
   /** Hero key; null = host chooses the roller. */
   role: string | null;
+  /** Skill key; SKILL only. */
+  requiredTag: string | null;
+  /** Hero key; SKILL only. */
+  favoredRole: string | null;
 };
 
 export type SkeletonOutcome = {
@@ -110,6 +122,20 @@ export type SkeletonScene = {
   checks: SkeletonCheck[];
   outcomes: SkeletonOutcome[];
   illustrations: { labelRu: string; labelEn: string }[];
+  isHazardous: boolean;
+  /** Extended level only; empty = no hidden event. */
+  hiddenTable: HiddenRow[];
+};
+
+/** role: hero key. */
+export type SkeletonHeroTags = { role: string; tags: string[] };
+
+export type SkeletonRelation = {
+  roleA: string;
+  roleB: string;
+  kind: RelationKind;
+  noteRu: string;
+  noteEn: string;
 };
 
 export type GameSkeleton = {
@@ -117,6 +143,10 @@ export type GameSkeleton = {
   variables: SkeletonVariable[];
   endings: SkeletonEnding[];
   scenes: SkeletonScene[];
+  skillTags: GenerationSkill[];
+  heroTags: SkeletonHeroTags[];
+  /** Extended level only. */
+  relations: SkeletonRelation[];
 };
 
 export type SceneTexts = {
