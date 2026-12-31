@@ -16,6 +16,14 @@ describe("checkSkeleton", () => {
     expect(checkSkeleton(skeleton(), context()).problems).toEqual([]);
   });
 
+  it("only warns when the scene or variable count differs from the request", () => {
+    const { problems } = checkSkeleton(skeleton(), context({ sceneCount: 5, variableCount: 4 }));
+    expect(problems.map(({ severity, code }) => [severity, code])).toEqual([
+      ["warning", "scene_count_mismatch"],
+      ["warning", "variable_count_mismatch"],
+    ]);
+  });
+
   it.each<[string, (draft: GameSkeleton) => void]>([
     ["unknown_variable", (d) => (scene(d).outcomes[0].effects = [{ variableKey: "x", op: "add", value: 1 }])],
     ["unknown_hero_slot", (d) => (scene(d).checks[0].role = "gamma")],

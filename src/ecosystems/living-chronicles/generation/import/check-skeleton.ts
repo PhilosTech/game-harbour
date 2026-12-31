@@ -131,6 +131,15 @@ function countProblems(skeleton: GameSkeleton, context: ImportContext): ImportPr
   if (skeleton.scenes.length === 0) {
     problems.push(problem("error", "scenes_empty", "scenes", "The skeleton has no scenes"));
   }
+  const soft = [
+    { code: "scene_count_mismatch", path: "scenes", expected: context.params.sceneCount, actual: skeleton.scenes.length },
+    { code: "variable_count_mismatch", path: "variables", expected: context.params.variableCount, actual: skeleton.variables.length },
+  ];
+  for (const { code, path, expected, actual: got } of soft) {
+    if (got > 0 && got !== expected) {
+      problems.push(problem("warning", code, path, `Expected ${expected} ${path}, got ${got}`, { expected, actual: got }));
+    }
+  }
   return problems;
 }
 

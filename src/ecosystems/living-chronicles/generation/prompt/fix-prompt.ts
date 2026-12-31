@@ -25,7 +25,7 @@ export function buildFixPrompt(
   const { t } = context;
   const lists = pass === "skeleton" ? ["variables", "endings", "scenes"] : ["scenes", "endings"];
   // A merged fix cannot delete items, so a wrong ending count needs a full replacement.
-  const isWhole = pass === "skeleton" && problems.some((problem) => problem.code === "ending_count_mismatch");
+  const isWhole = pass === "skeleton" && problems.some((problem) => problem.code.endsWith("_count_mismatch"));
   const part = [t("<исправленный элемент целиком>", "<whole corrected element>")];
 
   return joinSections([

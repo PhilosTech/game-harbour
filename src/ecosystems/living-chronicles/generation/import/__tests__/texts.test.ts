@@ -30,6 +30,15 @@ describe("checkTexts", () => {
   ])("reports %s", (code, mutate) => {
     expect(codes(mutate)).toContain(code);
   });
+
+  it("does not warn about idle roles when the focus cannot cover every hero", () => {
+    const draft = texts();
+    draft.scenes.forEach((scene) => scene.tasks.pop());
+    const wide = context({ focusHeroes: "ONE" });
+    const [hero] = wide.data.heroes;
+    wide.data.heroes = [...wide.data.heroes, { ...hero, key: "delta" }, { ...hero, key: "epsilon" }];
+    expect(checkTexts(draft, skeleton(), wide).map((item) => item.code)).not.toContain("role_without_task");
+  });
 });
 
 describe("applyTextsBatch", () => {
