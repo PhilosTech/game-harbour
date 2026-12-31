@@ -23,7 +23,6 @@ type PlayerSceneStageProps = {
   canOpenCharacter?: boolean;
   characterButtonLabel?: string;
   characterButtonShortLabel?: string;
-  bottomActions?: ReactNode;
 };
 
 // Layers bottom to top: background, header + state strip + scene column, check card, task sheet, bottom bar.
@@ -42,14 +41,13 @@ export function PlayerSceneStage({
   canOpenCharacter,
   characterButtonLabel,
   characterButtonShortLabel,
-  bottomActions,
 }: PlayerSceneStageProps) {
   const hasBackground = Boolean(activeScene?.imageUrl);
   const visibleTasks = activeScene?.visibleTasks ?? [];
   const hasCharacterButton = Boolean(
     canOpenCharacter && onOpenCharacter && characterButtonLabel,
   );
-  const hasBottomBar = Boolean(bottomActions) || hasCharacterButton;
+  const hasBottomBar = hasCharacterButton;
 
   return (
     <div className="fixed inset-0 z-40 flex flex-col overflow-hidden">
@@ -108,7 +106,6 @@ export function PlayerSceneStage({
               {characterButtonShortLabel ?? characterButtonLabel}
             </button>
           ) : null}
-          {bottomActions}
         </div>
       ) : (
         <div className="shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]" />

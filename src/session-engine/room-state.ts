@@ -188,23 +188,13 @@ export function applyRoomEvent(
         },
       };
     }
-    case "dice_roll":
-      return {
-        ...state,
-        activeDiceRoll: {
-          id: event.id,
-          ...event.roll,
-        },
-      };
-    case "dice_roll_dismissed":
-      return { ...state, activeDiceRoll: null };
     case "host_private_note":
       return {
         ...state,
         hostPrivateNotes: [...state.hostPrivateNotes, event.text],
       };
     case "session_ended":
-      return { ...state, phase: "ENDED", activeDiceRoll: null };
+      return { ...state, phase: "ENDED" };
     default:
       return applyGameStateEvent(state, event) ?? state;
   }

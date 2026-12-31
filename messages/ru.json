@@ -384,19 +384,7 @@
     "illustrationEmpty": "Картинка не загружена"
   },
   "dice": {
-    "rollDice": "Бросить кубик",
-    "rollDiceHostHint": "Просто кубик: увидят все игроки, на игру не влияет.",
-    "moreDice": "Ещё",
-    "chooseDie": "Выберите кубик",
-    "tapForMoreDice": "Нажми для других кубиков",
-    "openDiceMenu": "Открыть меню кубиков",
-    "closeDiceMenu": "Закрыть меню кубиков",
-    "hostRoller": "Ведущий",
-    "rollBy": "Бросил: {name}",
-    "rolling": "Крутится...",
-    "sceneUnavailable": "3D-кубик недоступен",
-    "dismissRoll": "Убрать",
-    "waitingHostDismiss": "Ждём, пока ведущий уберёт результат"
+    "sceneUnavailable": "3D-кубик недоступен"
   },
   "playerStage": {
     "illustrations": "Иллюстрации",

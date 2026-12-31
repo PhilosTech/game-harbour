@@ -76,12 +76,6 @@ export const hostActionSchema = z.discriminatedUnion("type", [
   }),
   z.object({ type: z.literal("scene_ended"), sceneKey: id }),
   z.object({
-    type: z.literal("dice_roll_request"),
-    sides: z.number().int(),
-    count: z.number().int().min(1).max(10).optional(),
-  }),
-  z.object({ type: z.literal("dice_roll_dismissed") }),
-  z.object({
     type: z.literal("check_requested"),
     request: checkRequestDraftSchema,
   }),

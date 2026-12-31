@@ -384,19 +384,7 @@
     "illustrationEmpty": "No picture uploaded"
   },
   "dice": {
-    "rollDice": "Roll dice",
-    "rollDiceHostHint": "Just a die: all players see it, it has no effect on the game.",
-    "moreDice": "More",
-    "chooseDie": "Choose a die",
-    "tapForMoreDice": "Tap for more dice",
-    "openDiceMenu": "Open dice menu",
-    "closeDiceMenu": "Close dice menu",
-    "hostRoller": "Host",
-    "rollBy": "Rolled by {name}",
-    "rolling": "Rolling...",
-    "sceneUnavailable": "3D dice unavailable",
-    "dismissRoll": "Dismiss",
-    "waitingHostDismiss": "Waiting for the host to dismiss the result"
+    "sceneUnavailable": "3D dice unavailable"
   },
   "playerStage": {
     "illustrations": "Illustrations",

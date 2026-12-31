@@ -17,7 +17,7 @@ import type { RoomState } from "@/session-engine/room-events";
 import type { HostAction } from "@/session-engine/room-host-action-schema";
 import type { SessionSceneData } from "@/types/session-scene";
 import { useLocale } from "next-intl";
-import { useMemo, type ReactNode } from "react";
+import { useMemo } from "react";
 
 type SessionConsoleActiveProps = {
   room: RoomState;
@@ -26,7 +26,6 @@ type SessionConsoleActiveProps = {
   isBusy: boolean;
   onHostAction: (event: HostAction) => Promise<unknown>;
   /** Dice without any effect on the game. */
-  freeDice: ReactNode;
   bottomTabs: ConsoleTab[];
 };
 
@@ -40,7 +39,6 @@ export function SessionConsoleActive({
   run,
   isBusy,
   onHostAction,
-  freeDice,
   bottomTabs,
 }: SessionConsoleActiveProps) {
   const locale = useLocale();
@@ -78,7 +76,6 @@ export function SessionConsoleActive({
               onHostAction={onHostAction}
             />
             <RollHelper />
-            {freeDice}
           </div>
         </div>
         <div className="flex flex-col gap-4">

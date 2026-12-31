@@ -32,23 +32,6 @@ export type PlayerSnapshot = {
   character: PlayerCharacterSnapshot | null;
 };
 
-export type DiceRollerRole = "host" | "player";
-
-export type DiceRollPayload = {
-  rollerId: string;
-  rollerName: string;
-  rollerRole: DiceRollerRole;
-  sides: number;
-  count: number;
-  label: string;
-  values: number[];
-  total: number;
-};
-
-export type ActiveDiceRoll = DiceRollPayload & {
-  id: string;
-};
-
 export type RoomEventPayload =
   | { type: "player_joined"; player: PlayerSnapshot }
   | { type: "player_left"; playerId: string }
@@ -85,9 +68,6 @@ export type RoomEventPayload =
       sceneKey?: string;
       sceneOrder?: number;
     }
-  | { type: "dice_roll"; roll: DiceRollPayload }
-  | { type: "dice_roll_dismissed" }
-  | { type: "dice_roll_request"; sides: number; count?: number }
   | { type: "host_private_note"; text: string }
   | { type: "session_ended" }
   | { type: "check_requested"; request: CheckRequest }
@@ -205,7 +185,6 @@ export type RoomState = {
   lobby: LobbySetupSnapshot;
   activeScene: ActiveSceneState | null;
   completedSceneKeys: string[];
-  activeDiceRoll: ActiveDiceRoll | null;
   hostPrivateNotes: string[];
   /** Host: full template data; players: visible variable definitions only. */
   game: RoomGameData;
@@ -267,7 +246,6 @@ export function createInitialRoomState(
     },
     activeScene: null,
     completedSceneKeys: [],
-    activeDiceRoll: null,
     hostPrivateNotes: [],
     game: createEmptyRoomGameData(),
     variables: {},

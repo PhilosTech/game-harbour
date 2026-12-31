@@ -4,12 +4,7 @@ import { createServer } from "http";
 import { Server, type Socket } from "socket.io";
 import { db } from "../src/lib/db";
 import {
-  performDiceRoll,
-  isStandardDieSides,
-} from "../src/session-engine/dice";
-import {
   HOST_ONLY_EVENT_TYPES,
-  type DiceRollPayload,
   type RoomEventPayload,
 } from "../src/session-engine/room-events";
 import { planPlayerCheckRoll } from "../src/session-engine/room-checks";
@@ -65,13 +60,6 @@ type PlayerCheckRollPayload = {
   requestId: string;
 };
 
-type PlayerDiceRollPayload = {
-  sessionId: string;
-  playerId: string;
-  sides: number;
-  count?: number;
-};
-
 type PlayerLobbyActionPayload = {
   sessionId: string;
   playerId: string;
@@ -95,22 +83,6 @@ const actionContext: HostActionContext = {
   newId: () => randomUUID(),
   rng: Math.random,
 };
-
-function buildDiceRollPayload(
-  rollerId: string,
-  rollerName: string,
-  rollerRole: DiceRollPayload["rollerRole"],
-  sides: number,
-  count: number,
-): DiceRollPayload {
-  const roll = performDiceRoll(count, sides);
-  return {
-    rollerId,
-    rollerName,
-    rollerRole,
-    ...roll,
-  };
-}
 
 async function broadcastEvent(
   sessionId: string,
@@ -246,32 +218,6 @@ io.on("connection", (socket: Socket) => {
             { type: "session_ended" },
             `end-${payload.sessionId}`,
           );
-        } else if (action.type === "dice_roll_request") {
-          const sides = action.sides;
-          const count = action.count ?? 1;
-
-          if (!isStandardDieSides(sides)) {
-            ack?.({ ok: false, error: "Invalid die" });
-            return;
-          }
-
-          const state = await getRoomState(payload.sessionId);
-          if (state?.phase !== "ACTIVE") {
-            ack?.({ ok: false, error: "Game is not active" });
-            return;
-          }
-
-          const rollEvent: RoomEventPayload = {
-            type: "dice_roll",
-            roll: buildDiceRollPayload(
-              payload.hostId,
-              "",
-              "host",
-              sides,
-              count,
-            ),
-          };
-          await persistAndBroadcast(payload.sessionId, [rollEvent]);
         } else {
           const state = await getRoomState(payload.sessionId);
           if (!state) {
@@ -339,57 +285,6 @@ io.on("connection", (socket: Socket) => {
           return;
         }
         ack?.({ ok: false, error: "Lobby action failed" });
-      }
-    },
-  );
-
-  socket.on(
-    "player:dice_roll",
-    async (payload: PlayerDiceRollPayload, ack?: (result: unknown) => void) => {
-      try {
-        if (
-          !(await verifyPlayerInSession(payload.sessionId, payload.playerId))
-        ) {
-          ack?.({ ok: false, error: "Invalid player" });
-          return;
-        }
-
-        if (!isStandardDieSides(payload.sides)) {
-          ack?.({ ok: false, error: "Invalid die" });
-          return;
-        }
-
-        const state = await getRoomState(payload.sessionId);
-        if (state?.phase !== "ACTIVE") {
-          ack?.({ ok: false, error: "Game is not active" });
-          return;
-        }
-
-        const player = state.players.find(
-          (entry) => entry.id === payload.playerId,
-        );
-        if (!player) {
-          ack?.({ ok: false, error: "Player not found" });
-          return;
-        }
-
-        const count = payload.count ?? 1;
-        const rollEvent: RoomEventPayload = {
-          type: "dice_roll",
-          roll: buildDiceRollPayload(
-            payload.playerId,
-            player.displayName,
-            "player",
-            payload.sides,
-            count,
-          ),
-        };
-
-        await persistAndBroadcast(payload.sessionId, [rollEvent]);
-        await emitRoomState(payload.sessionId);
-        ack?.({ ok: true });
-      } catch {
-        ack?.({ ok: false, error: "Dice roll failed" });
       }
     },
   );

@@ -15,7 +15,7 @@ import type { HostAction } from "./room-host-action-schema";
 /** Actions with their own DB side effects, handled by the realtime server directly. */
 export type LifecycleHostAction = Extract<
   HostAction,
-  { type: "session_started" | "session_ended" | "dice_roll_request" }
+  { type: "session_started" | "session_ended" }
 >;
 
 export type PlannedHostAction = Exclude<HostAction, LifecycleHostAction>;
@@ -125,7 +125,6 @@ export function planHostAction(
     case "scene_task_visibility":
     case "scene_illustration_visibility":
     case "scene_ended":
-    case "dice_roll_dismissed":
       return planned(action);
     case "host_notes_updated":
     case "host_preferences_updated":

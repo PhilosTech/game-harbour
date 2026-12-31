@@ -3,8 +3,6 @@
 import { MyCharacterModal } from "@/components/player/my-character-modal";
 import { PlayerLobby } from "@/components/player/player-lobby";
 import { PlayerSceneStage } from "@/components/player/player-scene-stage";
-import { DiceRollButton } from "@/components/shared/dice-roll-button";
-import { DiceRollOverlay } from "@/components/shared/dice-roll-overlay";
 import { CheckPromptCard } from "@/ecosystems/living-chronicles/components/player/check-prompt-card";
 import { CheckVerdictLayer } from "@/ecosystems/living-chronicles/components/player/check-verdict-layer";
 import { PlayerVariablesStrip } from "@/ecosystems/living-chronicles/components/player/player-variables-strip";
@@ -40,7 +38,6 @@ export function SessionRoom({
     isConnected,
     error,
     submitCheckRoll,
-    submitDiceRoll,
     submitLobbyAction,
   } = useRoomSocket({
     role: "player",
@@ -71,10 +68,7 @@ export function SessionRoom({
     myCharacter.rolledTraits &&
     myCharacter.rolledTraits.length > 0;
   const activeScene = roomState?.activeScene ?? null;
-  const activeDiceRoll = roomState?.activeDiceRoll ?? null;
   const isActivePhase = roomState?.phase === "ACTIVE";
-  const canRollDice =
-    isActivePhase && isConnected && !activeDiceRoll && !stageContent.ownPrompt;
   const hasBackground = Boolean(activeScene?.imageUrl);
 
   useEffect(() => {
@@ -130,17 +124,6 @@ export function SessionRoom({
           characterButtonLabel={tp("myCharacterCard")}
           characterButtonShortLabel={tp("myCharacterCardShort")}
           onOpenCharacter={() => setIsCardOpen(true)}
-          bottomActions={
-            canRollDice ? (
-              <DiceRollButton
-                variant="dock"
-                disabled={!isConnected}
-                onRoll={(sides, count) => {
-                  void submitDiceRoll(sides, count);
-                }}
-              />
-            ) : null
-          }
         />
 
         {error ? (
@@ -151,8 +134,6 @@ export function SessionRoom({
             {error}
           </p>
         ) : null}
-
-        <DiceRollOverlay activeRoll={activeDiceRoll} isHost={false} />
 
         <CheckVerdictLayer
           verdict={stageContent.verdict}

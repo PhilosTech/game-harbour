@@ -170,48 +170,12 @@ export function useRoomSocket(options: UseRoomSocketOptions | null) {
     [options],
   );
 
-  const submitDiceRoll = useCallback(
-    (sides: number, count = 1) => {
-      if (!options) {
-        return Promise.resolve({ ok: false, error: "Not connected" });
-      }
-
-      if (options.role === "host") {
-        return emitHostAction({ type: "dice_roll_request", sides, count });
-      }
-
-      const socket = getRealtimeSocket();
-      return new Promise<ActionAck>((resolve) => {
-        socket.emit(
-          "player:dice_roll",
-          {
-            sessionId: options.sessionId,
-            playerId: options.playerId,
-            sides,
-            count,
-          },
-          (ack: ActionAck) => resolve(ack),
-        );
-      });
-    },
-    [options, emitHostAction],
-  );
-
-  const dismissDiceRoll = useCallback(() => {
-    if (!options || options.role !== "host") {
-      return Promise.resolve({ ok: false, error: "Not a host" });
-    }
-    return emitHostAction({ type: "dice_roll_dismissed" });
-  }, [options, emitHostAction]);
-
   return {
     roomState,
     isConnected,
     error,
     emitHostAction,
     submitCheckRoll,
-    submitDiceRoll,
-    dismissDiceRoll,
     submitLobbyAction,
   };
 }

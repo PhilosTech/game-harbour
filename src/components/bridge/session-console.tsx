@@ -6,8 +6,6 @@ import { SessionConsoleHeader } from "@/components/bridge/session-console-header
 import { SessionPlayersList } from "@/components/bridge/session-players-list";
 import { SessionLifecycleControls } from "@/components/bridge/session-lifecycle-controls";
 import { SessionScenePanel } from "@/components/bridge/session-scene-panel";
-import { DiceRollButton } from "@/components/shared/dice-roll-button";
-import { DiceRollOverlay } from "@/components/shared/dice-roll-overlay";
 import { JournalPanel } from "@/ecosystems/living-chronicles/components/console/journal-panel";
 import { useHostActionRunner } from "@/ecosystems/living-chronicles/hooks/use-host-action-runner";
 import { useHostPlayerNotes, type HostPlayerNotesState } from "@/hooks/use-host-player-notes";
@@ -28,9 +26,8 @@ const panelClass = "rounded-2xl border border-border bg-card p-5";
 
 export function SessionConsole({ sessionId, hostId, roomCode, scenes, masterNotes }: SessionConsoleProps) {
   const t = useTranslations("session");
-  const td = useTranslations("dice");
   const tc = useTranslations("hostConsole.tabs");
-  const { roomState, isConnected, error, emitHostAction, submitDiceRoll, dismissDiceRoll } = useRoomSocket({
+  const { roomState, isConnected, error, emitHostAction } = useRoomSocket({
     role: "host",
     sessionId,
     hostId,
@@ -39,7 +36,6 @@ export function SessionConsole({ sessionId, hostId, roomCode, scenes, masterNote
 
   const players = useMemo(() => roomState?.players ?? [], [roomState?.players]);
   const phase = roomState?.phase ?? "LOBBY";
-  const activeDiceRoll = roomState?.activeDiceRoll ?? null;
   const playerIds = useMemo(() => players.map((player) => player.id), [players]);
   const saveNotes = useCallback(
     (notes: HostPlayerNotesState) => emitHostAction({ type: "host_notes_updated", notes }),
@@ -52,20 +48,6 @@ export function SessionConsole({ sessionId, hostId, roomCode, scenes, masterNote
     saveNotes,
   });
   const hasScenes = scenes.length > 0;
-
-  const freeDice = (
-    <details className={panelClass}>
-      <summary className="flex min-h-11 cursor-pointer items-center font-semibold">{td("rollDice")}</summary>
-      <p className="mb-3 text-sm text-muted">{td("rollDiceHostHint")}</p>
-      <DiceRollButton
-        variant="panel"
-        disabled={!isConnected || Boolean(activeDiceRoll)}
-        onRoll={(sides, count) => {
-          void submitDiceRoll(sides, count);
-        }}
-      />
-    </details>
-  );
 
   const bottomTabs = [
     { id: "journal", label: tc("journal"), content: <JournalPanel /> },
@@ -118,7 +100,6 @@ export function SessionConsole({ sessionId, hostId, roomCode, scenes, masterNote
             run={runner.run}
             isBusy={runner.isBusy}
             onHostAction={emitHostAction}
-            freeDice={freeDice}
             bottomTabs={bottomTabs}
           />
           {lifecycleControls}
@@ -142,13 +123,6 @@ export function SessionConsole({ sessionId, hostId, roomCode, scenes, masterNote
         </div>
       )}
 
-      <DiceRollOverlay
-        activeRoll={activeDiceRoll}
-        isHost
-        onDismiss={() => {
-          void dismissDiceRoll();
-        }}
-      />
     </div>
   );
 }
