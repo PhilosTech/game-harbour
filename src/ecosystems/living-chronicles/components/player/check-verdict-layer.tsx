@@ -1,7 +1,7 @@
 "use client";
 
 import type { CheckVerdict } from "@/ecosystems/living-chronicles/game-state";
-import { buildPredeterminedDiceNotation } from "@/lib/dice-notation";
+import { buildMixedDiceNotation } from "@/lib/dice-notation";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useCheckVerdict } from "./use-check-verdict";
@@ -19,13 +19,15 @@ type CheckVerdictLayerProps = {
   rollerName: string;
 };
 
-// Stage 1 checks roll a single die; stage 3 modifier dice will need mixed notation.
-function toDiceNotation(dice: CheckVerdict["dice"]): string {
-  return buildPredeterminedDiceNotation(
-    dice.length,
-    dice[0]?.sides ?? 20,
-    dice.map((die) => die.value),
-  );
+const DIE_SIGN = { bonus: "+", hindrance: "-" } as const;
+
+/** Modifier dice are thrown first and the main die after them. */
+function toDiceThrows(dice: CheckVerdict["dice"]) {
+  const modifiers = dice.filter((die) => die.role);
+  const main = buildMixedDiceNotation(dice.filter((die) => !die.role));
+  return modifiers.length > 0
+    ? { notation: buildMixedDiceNotation(modifiers), followUpNotation: main }
+    : { notation: main, followUpNotation: null };
 }
 
 /** 3D dice above everything, then a short verdict plaque: dice faces and success only. */
@@ -37,7 +39,7 @@ export function CheckVerdictLayer({
   const { phase, hasStartedDice, finishRoll } = useCheckVerdict(verdict);
   const isRolling = phase === "rolling" && verdict !== null;
   const diceLabel = verdict
-    ? verdict.dice.map((die) => `d${die.sides}: ${die.value}`).join(" · ")
+    ? verdict.dice.map((die) => `${die.role ? DIE_SIGN[die.role] : ""}d${die.sides}: ${die.value}`).join(" · ")
     : "";
 
   const verdictText =
@@ -65,7 +67,7 @@ export function CheckVerdictLayer({
             <div className="h-full max-h-[600px] w-full max-w-[600px]">
               <DiceRollSceneClient
                 rollId={verdict?.requestId ?? null}
-                notation={verdict ? toDiceNotation(verdict.dice) : null}
+                {...(verdict ? toDiceThrows(verdict.dice) : { notation: null })}
                 onComplete={finishRoll}
               />
             </div>
