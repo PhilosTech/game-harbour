@@ -52,6 +52,12 @@ describe("applyTextsBatch", () => {
     expect(result.problems.map((item) => item.code)).toContain(code);
   });
 
+  it("reads a task given to the group by name as a group task", () => {
+    const scene = sceneTexts("scene_01");
+    const result = apply({ scenes: [{ ...scene, tasks: [{ ...scene.tasks[0], role: "Group" }] }] });
+    expect(result.texts.scenes[0].tasks[0].role).toBeNull();
+  });
+
   it("rejects a batch without a requested scene or ending", () => {
     const result = apply({ scenes: [sceneTexts("scene_01")] }, empty, {
       sceneKeys: ["scene_01", "scene_02"],

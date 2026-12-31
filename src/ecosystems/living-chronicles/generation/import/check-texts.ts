@@ -9,6 +9,8 @@ import { hasErrors, problem } from "./problems";
 export const CONTENT_LENGTH = { min: 600, max: 900 };
 export const EPILOGUE_LENGTH = { min: 400, max: 700 };
 
+const GROUP_ROLES = new Set(["group", "team", "all", "группа", "команда", "все"]);
+
 /** Keys requested from the AI in this batch; omit for a fix answer. */
 export type RequestedTexts = { sceneKeys?: string[]; endingKeys?: string[] };
 
@@ -82,11 +84,17 @@ export function applyTextsBatch(
   requested: RequestedTexts = {},
 ): { accepted: boolean; texts: GameTexts; problems: ImportProblem[] } {
   const hero = heroKeyResolver(context.data);
+  const heroKeys = new Set(context.data.heroes.map((item) => item.key));
+  // Models tend to name the group instead of leaving the role empty.
+  const taskRole = (role: string | null) => {
+    const key = role && hero(role);
+    return key && !heroKeys.has(key) && GROUP_ROLES.has(key.trim().toLowerCase()) ? null : key;
+  };
   const canonical: TextsPatch = {
     ...batch,
     scenes: batch.scenes?.map((scene) =>
       scene.tasks
-        ? { ...scene, tasks: scene.tasks.map((task) => ({ ...task, role: task.role && hero(task.role) })) }
+        ? { ...scene, tasks: scene.tasks.map((task) => ({ ...task, role: taskRole(task.role) })) }
         : scene,
     ),
   };
