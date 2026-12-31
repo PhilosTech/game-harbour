@@ -1,5 +1,5 @@
 import type { VariableValues } from "@/ecosystems/living-chronicles/game-state";
-import type { RoomState } from "./room-events";
+import type { HeroSheet, RoomState } from "./room-events";
 import type { RoomGameData } from "./room-game";
 
 function sanitizeGameData(game: RoomGameData): RoomGameData {
@@ -23,11 +23,29 @@ function pickVisibleVariables(state: RoomState): VariableValues {
   return visible;
 }
 
+function buildHeroSheet(state: RoomState, playerId: string): HeroSheet | null {
+  const slotId = state.players.find((player) => player.id === playerId)?.character?.heroSlotId;
+  const slot = state.game.heroSlots.find((item) => item.id === slotId);
+  if (!slot) return null;
+  const { level, skillTags = [], relations = [] } = state.game;
+  return {
+    skills: skillTags.filter((skill) => slot.tags?.includes(skill.key)),
+    relations:
+      level === "EXTENDED"
+        ? relations.flatMap(({ slotAId, slotBId, kind, noteRu, noteEn }) => {
+            if (slotAId !== slot.id && slotBId !== slot.id) return [];
+            return [{ heroSlotId: slotAId === slot.id ? slotBId : slotAId, kind, noteRu, noteEn }];
+          })
+        : [],
+  };
+}
+
 /**
  * Players see only dice faces and verdicts, visible variables and narrations the
  * host has shown. DC, modifiers, totals, outcomes, journal, forecast and notes stay host-only.
+ * `playerId` adds that player's own skills and relations.
  */
-export function sanitizeStateForPlayers(state: RoomState): RoomState {
+export function sanitizeStateForPlayers(state: RoomState, playerId?: string): RoomState {
   return {
     ...state,
     hostPrivateNotes: [],
@@ -44,5 +62,6 @@ export function sanitizeStateForPlayers(state: RoomState): RoomState {
     skippedGroups: [],
     hostNotes: {},
     forecast: null,
+    heroSheet: playerId ? buildHeroSheet(state, playerId) : null,
   };
 }

@@ -162,6 +162,8 @@ export function SessionRoom({
         {myCharacter && canShowCard ? (
           <MyCharacterModal
             character={myCharacter}
+            sheet={roomState?.heroSheet}
+            heroSlots={roomState?.lobby.heroSlots}
             isOpen={isCardOpen}
             onClose={() => setIsCardOpen(false)}
           />
@@ -212,6 +214,8 @@ export function SessionRoom({
       {myCharacter && canShowCard ? (
         <MyCharacterModal
           character={myCharacter}
+            sheet={roomState?.heroSheet}
+            heroSlots={roomState?.lobby.heroSlots}
           isOpen={isCardOpen}
           onClose={() => setIsCardOpen(false)}
         />

@@ -734,6 +734,56 @@
       "undo": "Undo"
     }
   },
+  "diceSession": {
+    "reasons": {
+      "strength": "strength",
+      "bond": "bond between heroes",
+      "favored": "their speciality",
+      "help": "help",
+      "missing_tag": "no skill {skill}",
+      "missingSkill": "missing the required skill",
+      "hazard": "hazardous scene",
+      "host": "added by the host"
+    },
+    "roll": {
+      "bonusDie": "Bonus die",
+      "bonusAuto": "By the rules",
+      "bonusNone": "No bonus",
+      "hindranceDie": "Hindrance die d6",
+      "bonusLine": "bonus d{sides}: {reasons}",
+      "hindranceLine": "hindrance d{sides}: {reasons}",
+      "helpers": "Helpers (bonus once)",
+      "conflictHelper": "{player} - in conflict, cannot help",
+      "bondHelper": "{player} - bond",
+      "rollerWithSkill": "{player} - has the skill",
+      "requiredSkill": "Required skill: {skill}"
+    },
+    "hidden": {
+      "button": "Hidden event",
+      "hint": "Players will not see this roll.",
+      "result": "d12 = {value}",
+      "noRow": "The table has no row for this value.",
+      "apply": "Apply the effect: {effects}",
+      "applied": "Effect applied.",
+      "journalRolled": "Hidden event: d12 = {value}. {text}",
+      "journalApplied": "Hidden event effect: {effects}"
+    },
+    "player": {
+      "reasons": {
+        "strength": "strength",
+        "bond": "bond",
+        "favored": "your speciality",
+        "help": "help",
+        "missing_tag": "missing skill",
+        "hazard": "danger",
+        "host": "host's call"
+      },
+      "skills": "Skills",
+      "relations": "Relationships",
+      "conflict": "Conflict",
+      "bond": "Bond"
+    }
+  },
   "generation": {
     "title": "Game from AI",
     "hint": "1) Fill in the settings and copy the skeleton prompt into an AI. 2) Paste the answer and fix the errors. 3) Request the texts in batches. 4) Review and save. The draft survives a page reload.",

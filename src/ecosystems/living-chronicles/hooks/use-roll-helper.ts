@@ -1,13 +1,16 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import {
   HELP_BONUS,
   resolveTraitValue,
   SKILL_DIE_SIDES,
   type CheckDefinition,
+  type DiceOverride,
+  type ModifierPlan,
 } from "@/ecosystems/living-chronicles/game-state";
-import { buildHeroTraits } from "@/session-engine/room-checks";
+import { relationKindBetween, sortRollers } from "@/ecosystems/living-chronicles/lib/console/console-dice";
+import { buildHeroTraits, planDraftModifiers } from "@/session-engine/room-checks";
 import type { RoomState } from "@/session-engine/room-events";
 import type { CheckRequestDraft } from "@/session-engine/room-host-action-schema";
 
@@ -18,6 +21,8 @@ export type RollPreview = {
   helpBonus: number;
   weaknessPenalty: number;
   modifier: number;
+  /** null = flat stage 1 bonuses. */
+  plan: ModifierPlan | null;
 };
 
 type Choice = {
@@ -28,6 +33,8 @@ type Choice = {
   weaknessActive: boolean;
   freeTraitKey: string | null;
   freeDc: number | null;
+  /** Kept only for the check and roller it was made for. */
+  override: { key: string; value: DiceOverride } | null;
 };
 
 function rollerFor(check: CheckDefinition | undefined, room: RoomState): string | null {
@@ -48,6 +55,7 @@ export function useRollHelper(room: RoomState, sceneKey: string, checks: CheckDe
     weaknessActive: false,
     freeTraitKey: null,
     freeDc: 12,
+    override: null,
   }));
 
   // A new scene brings new checks: fall back to the first one when the old id is gone.
@@ -61,21 +69,35 @@ export function useRollHelper(room: RoomState, sceneKey: string, checks: CheckDe
   const playerId =
     choice.playerId && room.players.some((player) => player.id === choice.playerId)
       ? choice.playerId
-      : (boundRollerId ?? room.players[0]?.id ?? null);
-  const helperIds = choice.helperIds.filter((id) => id !== playerId);
+      : (boundRollerId ?? sortRollers(room.players, room.game, check?.requiredTag ?? null)[0]?.id ?? null);
+  // A hero in conflict cannot help, even if ticked before the roller changed.
+  const helperIds = choice.helperIds.filter(
+    (id) => id !== playerId && relationKindBetween(room, playerId, id) !== "CONFLICT",
+  );
+  const overrideKey = `${checkId}:${playerId}`;
+  const override = choice.override?.key === overrideKey ? choice.override.value : {};
   const traitKey = check ? check.traitKey : choice.freeTraitKey;
   const sides = check?.die ?? SKILL_DIE_SIDES;
   const isSkill = sides === SKILL_DIE_SIDES;
   const dc = check ? check.dc : choice.freeDc;
 
-  const preview = useMemo<RollPreview | null>(() => {
+  const buildPreview = (): RollPreview | null => {
     const player = room.players.find((item) => item.id === playerId);
     if (!player || !isSkill) return null;
-    const traitValue = resolveTraitValue(traitKey, buildHeroTraits(player, room.game));
-    const helpBonus = helperIds.length > 0 ? HELP_BONUS : 0;
+    // The same plan the server builds from the draft.
+    const plan = planDraftModifiers(
+      { sceneKey, checkId: check?.id ?? null, playerId: player.id, helperPlayerIds: helperIds, traitKey, diceOverride: override },
+      room,
+    );
+    const traitValue = plan?.strengthAsDie ? 0 : resolveTraitValue(traitKey, buildHeroTraits(player, room.game));
+    const helpBonus = plan ? plan.helpBonus : helperIds.length > 0 ? HELP_BONUS : 0;
     const weaknessPenalty = choice.weaknessActive ? (player.character?.weaknessValue ?? 0) : 0;
-    return { traitValue, helpBonus, weaknessPenalty, modifier: traitValue + helpBonus - weaknessPenalty };
-  }, [room.players, room.game, playerId, isSkill, traitKey, helperIds.length, choice.weaknessActive]);
+    return { traitValue, helpBonus, weaknessPenalty, modifier: traitValue + helpBonus - weaknessPenalty, plan };
+  };
+  const preview = buildPreview();
+
+  const setOverride = (patch: DiceOverride) =>
+    setChoice((current) => ({ ...current, checkId, override: { key: overrideKey, value: { ...override, ...patch } } }));
 
   const update = (patch: Partial<Choice>) => setChoice((current) => ({ ...current, checkId, ...patch }));
 
@@ -93,6 +115,7 @@ export function useRollHelper(room: RoomState, sceneKey: string, checks: CheckDe
       sides,
       dc: isSkill ? dc : null,
       weaknessActive: isSkill && choice.weaknessActive,
+      ...(isSkill && preview?.plan ? { diceOverride: override } : {}),
       rolledByHost,
     };
   };
@@ -110,8 +133,11 @@ export function useRollHelper(room: RoomState, sceneKey: string, checks: CheckDe
     dc,
     isUnclaimedRole,
     preview,
-    selectCheck: (id: string) => setChoice((current) => ({ ...current, checkId: id, playerId: null, helperIds: [], weaknessActive: false })),
-    setPlayerId: (id: string) => update({ playerId: id }),
+    override,
+    setBonusOverride: (bonus: DiceOverride["bonus"]) => setOverride({ bonus }),
+    setHindranceOverride: (hindrance: boolean) => setOverride({ hindrance }),
+    selectCheck: (id: string) => setChoice((current) => ({ ...current, checkId: id, playerId: null, helperIds: [], weaknessActive: false, override: null })),
+    setPlayerId: (id: string) => update({ playerId: id, override: null }),
     toggleHelper: (id: string) =>
       update({ helperIds: helperIds.includes(id) ? helperIds.filter((item) => item !== id) : [...helperIds, id] }),
     setGroupRoll: (value: boolean) =>

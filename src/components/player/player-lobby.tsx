@@ -127,7 +127,7 @@ export function PlayerLobby({
           <h2 className="font-semibold">{t("characterCard")}</h2>
           <p className="text-sm text-muted">{t("characterCardHeroHint")}</p>
         </div>
-        <CharacterCard character={character} heroOnly />
+        <CharacterCard character={character} heroOnly sheet={roomState.heroSheet} heroSlots={lobby.heroSlots} />
 
         <div className="space-y-3 border-t border-border pt-4">
           <div className="space-y-1">
@@ -199,7 +199,7 @@ export function PlayerLobby({
   return (
     <section className="space-y-3 rounded-2xl border border-emerald-500/30 bg-card p-5">
       <p className="text-sm text-emerald-300">{t("readyWaiting")}</p>
-      <CharacterCard character={character} compact />
+      <CharacterCard character={character} compact sheet={roomState.heroSheet} heroSlots={lobby.heroSlots} />
     </section>
   );
 }

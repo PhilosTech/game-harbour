@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import type { RoomGameData } from "../room-game";
 import { sanitizeStateForPlayers } from "../room-sanitize";
-import { build, persisted, sceneStarted } from "./fixtures";
+import { buildRoomState } from "../room-state";
+import { build, game, persisted, players, sceneStarted } from "./fixtures";
 
 const sampleState = build(
   persisted([
@@ -120,5 +122,36 @@ describe("sanitizeStateForPlayers", () => {
 
   it("keeps only narrations the host has shown", () => {
     expect(sanitized.narrations.map((narration) => narration.narrationId)).toEqual(["shown"]);
+  });
+});
+
+describe("hero sheet", () => {
+  const data: RoomGameData = {
+    ...game,
+    level: "EXTENDED",
+    heroSlots: [
+      { id: "slot-engineer", key: "engineer", tags: ["tech"] },
+      { id: "slot-doctor", key: "doctor", tags: [] },
+      { id: "slot-pilot", key: "pilot", tags: [] },
+    ],
+    skillTags: [{ key: "tech", labelRu: "Техника", labelEn: "Tech" }],
+    relations: [
+      { slotAId: "slot-engineer", slotBId: "slot-pilot", kind: "BOND", noteRu: "", noteEn: "old friends" },
+      { slotAId: "slot-doctor", slotBId: "slot-pilot", kind: "CONFLICT", noteRu: "", noteEn: "a grudge" },
+    ],
+  };
+  const state = buildRoomState("s1", "ROOM", "ACTIVE", players, [], "", "", data);
+
+  it("gives a player only their own skills and relations", () => {
+    const sheet = sanitizeStateForPlayers(state, "p1").heroSheet;
+    expect(sheet?.skills.map((skill) => skill.key)).toEqual(["tech"]);
+    expect(sheet?.relations).toEqual([{ heroSlotId: "slot-pilot", kind: "BOND", noteRu: "", noteEn: "old friends" }]);
+    expect(JSON.stringify(sanitizeStateForPlayers(state, "p1"))).not.toContain("a grudge");
+    expect(sanitizeStateForPlayers(state).heroSheet).toBeNull();
+  });
+
+  it("has no relations on the standard level", () => {
+    const standard = { ...state, game: { ...data, level: "STANDARD" as const } };
+    expect(sanitizeStateForPlayers(standard, "p1").heroSheet?.relations).toEqual([]);
   });
 });

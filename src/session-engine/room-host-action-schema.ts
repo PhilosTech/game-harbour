@@ -91,6 +91,8 @@ export const hostActionSchema = z.discriminatedUnion("type", [
     checkEventId: id.optional(),
   }),
   z.object({ type: z.literal("event_undone"), eventId: id }),
+  z.object({ type: z.literal("hidden_rolled"), sceneKey: id }),
+  z.object({ type: z.literal("hidden_applied"), sceneKey: id, rowIndex: z.number().int().min(0).max(11) }),
   z.object({
     type: z.literal("variable_adjusted"),
     key: id,
