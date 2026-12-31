@@ -36,6 +36,14 @@ Stories are grounded in realism: no magic or supernatural elements.
 
 A game can be played with fewer players than it has roles. The tasks of a role nobody took stay in the game: another hero stands in. The console suggests the hero with the fewest tasks in the scene, gives the host a line to say, and the server adds a flat +4 to the roll (`STAND_IN_BONUS`). The host can pick another player or skip the task. Rolls on a scale die get no bonus.
 
+Before the first scene the console lists the roles nobody plays and offers one line that explains it for the whole game. After a stand-in's roll it reminds the host that the text was written for another hero. The import check simulates a full table and a table of four and warns when an ending's odds differ too much.
+
+### Rolls: who decides what
+
+- The player whose task it is taps a way to do it on the phone; for a role nobody took, any player can. The server checks the choice (`planTaskChoice`) and the console preselects that way. The host can still pick another one.
+- The host makes a roll easier (+d4) or harder (-d6) with one tap, and can ask for a reroll: the outcome is undone, its text leaves the players' screens and the same roll is requested again.
+- Players see finished tasks marked as done and how much each visible counter changed. Difficulty numbers and totals stay with the host.
+
 Host-only notes and preparation material are never sent to players' devices.
 
 ## Creating games

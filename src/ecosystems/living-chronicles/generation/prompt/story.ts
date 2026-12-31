@@ -51,6 +51,16 @@ export function buildWritingRules({ t, params, hasHeroes }: PromptContext): stri
       "- Текст перехода исхода: 1-3 предложения для чтения вслух. Говорит, что именно вышло у героя и что от этого изменилось; согласуется со способом и эффектами исхода.",
       "- Outcome transition text: 1-3 sentences to read aloud. It says what came of the hero's action and what changed because of it, in line with the way and the outcome's effects.",
     ),
+    hasHeroes
+      ? t(
+          "- Именное задание может достаться другому герою, если роль никто не взял. Поэтому переход рассказывает о деле, а не о прошлом, внешности и привычках роли. Исключение - личные финалы.",
+          "- Another hero may do a named task when nobody took its role. So the transition is about the deed, not about the role's past, looks or habits. Personal endings are the exception.",
+        )
+      : null,
+    t(
+      "- Текст звучит вслух как живая речь: фразы связаны между собой, ясно, кто действует и почему. Короткая фраза - редкий приём для паузы или удара; не дроби мысль на цепочку обрывков.",
+      "- The text sounds like natural speech when read aloud: sentences connect, it is clear who acts and why. A short sentence is a rare device for a pause or a punch; do not chop one thought into a string of fragments.",
+    ),
   ]);
 }
 

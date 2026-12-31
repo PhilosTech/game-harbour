@@ -417,7 +417,9 @@
     "verdictSuccess": "{name} - success",
     "verdictFailure": "{name} - failure",
     "verdictScale": "{name} - roll",
-    "taskOptions": "How to do it is your choice:"
+    "taskOptions": "How to do it is your choice:",
+    "taskDone": "Done",
+    "taskChoiceFailed": "Couldn't save your choice. Please try again."
   },
   "gameEditor": {
     "stateTitle": "Game state",
@@ -627,6 +629,8 @@
     "now": {
       "title": "Now",
       "noScene": "No scene has started yet.",
+      "absentHeroes": "Nobody plays today: {names}.",
+      "absentHeroesSay": "You could say once at the start: “These heroes are with us, just busy: someone is on watch, someone fell behind. Today we pick up their tasks.”",
       "startScene": "Start scene {order}",
       "currentScene": "Scene {order}",
       "done": "done",
@@ -695,6 +699,8 @@
       "applied": "Applied",
       "readAloud": "Read aloud",
       "keptForFinale": "A personal ending. Players see it in the last scene, after the shared ending.",
+      "reroll": "Reroll",
+      "standInText": "This text was written for the role “{role}”. Read it for {name}: change the name and skip the personal details.",
       "showTransition": "Show to players",
       "hideTransition": "Hide from players",
       "undo": "Undo"
@@ -766,6 +772,10 @@
       "unclaimedRole": "Nobody took the role “{role}”. {player} stands in.",
       "standInBonus": "+{value} to the roll.",
       "standInSay": "You could say: “{role} is not with us right now, but this cannot wait. {name}, will you take it on? How would you do it your own way?”",
+      "standInSayWish": "You could say: “{role} is far away right now, but everyone remembers this wish. {name}, will you do it for a friend?”",
+      "playerChose": "player's choice",
+      "easier": "Help: +d{sides}",
+      "harder": "Make it harder: -d6",
       "harderSkill": "Harder: no “{skill}” skill."
     }
   },
@@ -965,6 +975,7 @@
       "ending_rare": "This ending almost never comes up: {share}% of games, even when the group aims for it.",
       "final_choice_ignored": "The group's last choice hardly changes the ending.",
       "variable_constant": "The variable ends with the same value in every game, so it decides nothing.",
+      "small_table": "With {players} players this ending comes up in {few}% of games, with all roles in {all}%.",
       "counter_exhausted": "The counter runs out in {share}% of games.",
       "extended_part_dropped": "Removed parts this level does not use: {keys}."
     }

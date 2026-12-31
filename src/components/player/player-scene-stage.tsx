@@ -2,6 +2,7 @@
 
 import { PlayerStageHeader } from "@/components/player/player-stage-header";
 import { SceneMainContent } from "@/components/player/scene-main-content";
+import type { ChooseWay } from "@/components/player/task-options";
 import { SceneTaskSheet } from "@/components/player/scene-task-sheet";
 import type { MainTextItem } from "@/ecosystems/living-chronicles/components/player/main-text-slot";
 import type { ActiveSceneState } from "@/types/scene-play-state";
@@ -14,6 +15,8 @@ type PlayerSceneStageProps = {
   gameTitle?: string;
   isConnected: boolean;
   activeScene: ActiveSceneState | null;
+  claimedHeroSlotIds?: string[];
+  onChooseWay?: ChooseWay;
   mainText: MainTextItem | null;
   /** Visible game variables, right under the header. */
   stateStrip?: ReactNode;
@@ -34,6 +37,8 @@ export function PlayerSceneStage({
   gameTitle,
   isConnected,
   activeScene,
+  claimedHeroSlotIds,
+  onChooseWay,
   mainText,
   stateStrip,
   checkCard,
@@ -87,7 +92,12 @@ export function PlayerSceneStage({
         {checkCard}
 
         {visibleTasks.length > 0 ? (
-          <SceneTaskSheet tasks={visibleTasks} ownHeroSlotId={heroSlotId} />
+          <SceneTaskSheet
+            tasks={visibleTasks}
+            ownHeroSlotId={heroSlotId}
+            claimedHeroSlotIds={claimedHeroSlotIds}
+            onChooseWay={onChooseWay}
+          />
         ) : null}
       </div>
 

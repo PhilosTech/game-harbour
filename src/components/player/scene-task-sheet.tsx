@@ -4,15 +4,24 @@ import {
   type PlayerStageTask,
   useTaskSheet,
 } from "@/components/player/use-task-sheet";
+import { TaskOptions, type ChooseWay } from "@/components/player/task-options";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
 
 type SceneTaskSheetProps = {
   tasks: PlayerStageTask[];
   ownHeroSlotId?: string;
+  claimedHeroSlotIds?: string[];
+  /** Undefined while a roll is on: the ways are only listed. */
+  onChooseWay?: ChooseWay;
 };
 
-export function SceneTaskSheet({ tasks, ownHeroSlotId }: SceneTaskSheetProps) {
+export function SceneTaskSheet({
+  tasks,
+  ownHeroSlotId,
+  claimedHeroSlotIds = [],
+  onChooseWay,
+}: SceneTaskSheetProps) {
   const t = useTranslations("playerStage");
   const listId = useId();
   const { sortedTasks, isExpanded, toggle } = useTaskSheet(
@@ -55,11 +64,18 @@ export function SceneTaskSheet({ tasks, ownHeroSlotId }: SceneTaskSheetProps) {
           <li
             key={task.id}
             className={`rounded-xl border px-3 py-2.5 ${
-              task.isOwn
-                ? "border-accent bg-accent/15"
-                : "border-border bg-white/5"
+              task.isDone
+                ? "border-border bg-white/5 opacity-60"
+                : task.isOwn
+                  ? "border-accent bg-accent/15"
+                  : "border-border bg-white/5"
             }`}
           >
+            {task.isDone ? (
+              <p className="mb-1 text-xs font-semibold text-emerald-300">
+                ✓ {t("taskDone")}
+              </p>
+            ) : null}
             {task.isOwn ? (
               <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-accent">
                 {t("yourTask")}
@@ -68,16 +84,16 @@ export function SceneTaskSheet({ tasks, ownHeroSlotId }: SceneTaskSheetProps) {
             <p className="whitespace-pre-wrap text-base leading-relaxed">
               {task.text}
             </p>
-            {task.options?.length ? (
-              <div className="mt-2 text-sm">
-                <p className="text-muted">{t("taskOptions")}</p>
-                <ul className="list-disc space-y-0.5 pl-5">
-                  {task.options.map((option, index) => (
-                    <li key={index}>{option}</li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
+            {task.isDone ? null : (
+              <TaskOptions
+                task={task}
+                onChoose={
+                  task.isOwn || (task.heroSlotId && !claimedHeroSlotIds.includes(task.heroSlotId))
+                    ? onChooseWay
+                    : undefined
+                }
+              />
+            )}
           </li>
         ))}
       </ol>

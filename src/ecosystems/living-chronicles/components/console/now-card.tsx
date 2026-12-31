@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { buildSceneStartedAction } from "@/ecosystems/living-chronicles/lib/console/console-actions";
 import { computeNowSteps } from "@/ecosystems/living-chronicles/lib/console/console-steps";
 import type { SessionSceneData } from "@/types/session-scene";
+import { AbsentHeroesNote } from "./absent-heroes-note";
 import { useHostConsole } from "./console-context";
 import { ConsolePanel } from "./console-panel";
 import { primaryButtonClass } from "./console-styles";
@@ -26,6 +27,7 @@ export function NowCard() {
     return (
       <ConsolePanel id="console-now" title={t("title")}>
         <p className="text-sm text-muted">{t("noScene")}</p>
+        <AbsentHeroesNote />
         {first ? (
           <button type="button" className={primaryButtonClass} disabled={isBusy} onClick={() => startScene(first)}>
             {t("startScene", { order: first.order })}

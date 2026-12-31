@@ -69,6 +69,7 @@ export const sessionGameDataInclude = {
       isHazardous: true,
       hasPersonalEndings: true,
       hiddenTable: true,
+      tasks: { orderBy: { order: "asc" }, select: { id: true, key: true } },
       checks: { orderBy: { order: "asc" } },
       outcomes: { orderBy: { order: "asc" } },
     },
@@ -85,6 +86,7 @@ type GameWithSessionData = {
   skillTags: GameSkillTag[];
   heroRelations: GameHeroRelation[];
   scenes: (Pick<GameScene, "sceneKey" | "order" | "isHazardous" | "hasPersonalEndings" | "hiddenTable"> & {
+    tasks: { id: string; key: string | null }[];
     checks: GameSceneCheck[];
     outcomes: GameSceneOutcome[];
   })[];
@@ -127,6 +129,7 @@ export function toRoomGameData(game: GameWithSessionData): RoomGameData {
       isHazardous: scene.isHazardous,
       hasPersonalEndings: scene.hasPersonalEndings,
       hiddenTable: parseOr(hiddenTableSchema.nullable(), scene.hiddenTable, null),
+      tasks: scene.tasks,
       checks: scene.checks.map((check) => ({
         id: check.id,
         order: check.order,

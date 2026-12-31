@@ -73,21 +73,27 @@ export function buildApplyOutcomeAction(
   return { type: "outcome_applied", sceneKey, outcomeId: outcome.id, ...(checkEventId ? { checkEventId } : {}) };
 }
 
+/** Ways or decisions of a task that have a name, in the order players see them. */
+export function listTaskChoices({ ways, groups }: ConsoleTask, locale: string): { id: string; label: string }[] {
+  const choices = ways.length > 0 ? ways : groups.flatMap((group) => group.outcomes);
+  return choices
+    .map(({ id, labelRu, labelEn }) => ({ id, label: pickLocalizedGameText(locale, labelRu ?? "", labelEn ?? "").trim() }))
+    .filter((choice) => choice.label)
+    .slice(0, 8);
+}
+
 /** Players see the task with the ways or options they can choose from; null when it has no text. */
 export function buildTaskVisibilityAction(item: ConsoleTask, visible: boolean, locale: string): HostAction | null {
-  const { task, ways, groups } = item;
+  const { task } = item;
   const text = task ? pickLocalizedGameText(locale, task.textRu, task.textEn).trim() : "";
   if (!task || !text) return null;
-  const choices = ways.length > 0 ? ways : groups.flatMap((group) => group.outcomes);
-  const options = choices
-    .map((choice) => pickLocalizedGameText(locale, choice.labelRu ?? "", choice.labelEn ?? "").trim())
-    .filter(Boolean);
+  const options = listTaskChoices(item, locale).map((choice) => choice.label);
   return {
     type: "scene_task_visibility",
     taskId: task.id,
     text,
     visible,
-    ...(options.length > 0 ? { options: options.slice(0, 8) } : {}),
+    ...(options.length > 0 ? { options } : {}),
     heroSlotId: task.heroSlotId,
   };
 }

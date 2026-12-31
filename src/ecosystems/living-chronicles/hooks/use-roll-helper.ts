@@ -28,6 +28,15 @@ export type RollPreview = {
   plan: ModifierPlan | null;
 };
 
+export type RollSuggestion = {
+  /** Who rolls when nobody took the role of the task. */
+  standInId?: string | null;
+  /** The way picked by the player, or used in the previous roll. */
+  checkId?: string | null;
+  /** Who made the previous roll of this task. */
+  playerId?: string | null;
+};
+
 type Choice = {
   /** null until the host picks: scene checks may arrive after the form is mounted. */
   checkId: string | null;
@@ -57,10 +66,10 @@ export function useRollHelper(
   room: RoomState,
   sceneKey: string,
   checks: CheckDefinition[],
-  /** Suggested roller when nobody took the role of the task. */
-  standInId: string | null = null,
+  suggested: RollSuggestion = {},
 ) {
-  const firstCheckId = checks[0]?.id ?? FREE_CHECK;
+  const firstCheckId =
+    checks.find((check) => check.id === suggested.checkId)?.id ?? checks[0]?.id ?? FREE_CHECK;
   const [choice, setChoice] = useState<Choice>(() => ({
     checkId: null,
     playerId: null,
@@ -80,10 +89,11 @@ export function useRollHelper(
   const check = checks.find((item) => item.id === checkId);
   const boundRollerId = rollerFor(check, room);
   const isUnclaimedRole = Boolean(check?.heroSlotId) && boundRollerId === null;
+  const chosenPlayerId = choice.playerId ?? suggested.playerId;
   const playerId =
-    choice.playerId && room.players.some((player) => player.id === choice.playerId)
-      ? choice.playerId
-      : (boundRollerId ?? standInId ?? sortRollers(room.players, room.game, check?.requiredTag ?? null, check?.traitKey)[0]?.id ?? null);
+    chosenPlayerId && room.players.some((player) => player.id === chosenPlayerId)
+      ? chosenPlayerId
+      : (boundRollerId ?? suggested.standInId ?? sortRollers(room.players, room.game, check?.requiredTag ?? null, check?.traitKey)[0]?.id ?? null);
   // A hero in conflict cannot help, even if ticked before the roller changed.
   const helperIds = choice.helperIds.filter(
     (id) => id !== playerId && relationKindBetween(room, playerId, id) !== "CONFLICT",
@@ -113,9 +123,9 @@ export function useRollHelper(
   const preview = buildPreview();
 
   const setOverride = (patch: DiceOverride) =>
-    setChoice((current) => ({ ...current, checkId, override: { key: overrideKey, value: { ...override, ...patch } } }));
+    setChoice((current) => ({ ...current, override: { key: overrideKey, value: { ...override, ...patch } } }));
 
-  const update = (patch: Partial<Choice>) => setChoice((current) => ({ ...current, checkId, ...patch }));
+  const update = (patch: Partial<Choice>) => setChoice((current) => ({ ...current, ...patch }));
 
   const buildDraft = (traitLabel: string | null, rolledByHost: boolean): CheckRequestDraft | null => {
     if (!playerId) return null;

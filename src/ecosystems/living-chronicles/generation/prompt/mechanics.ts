@@ -36,6 +36,12 @@ export function buildMechanicsRules({ t, params, hasHeroes, gameData }: PromptCo
           `- DC only from this set: ${easy} (easy), ${medium} (normal), ${hard} (hard), ${extreme} (near the limit).`,
         )
       : null,
+    hasSkill
+      ? t(
+          `- Сложность меняется по ходу истории: большинство проверок ${medium}, несколько ${easy}, 1-2 решающие за игру ${hard} или ${extreme}. О решающей проверке предупреди ведущего в заметках сцены.`,
+          `- The DC varies along the story: most checks are ${medium}, several ${easy}, 1-2 decisive ones per game ${hard} or ${extreme}. Warn the host about a decisive check in the scene notes.`,
+        )
+      : null,
     hasHeroes && isExtended
       ? t(
           `- Сильная сторона роли (\`trait\`: \`${STRENGTH_TRAIT_PREFIX}<ключ роли>\`) даёт кубик d8 вместо плоского бонуса, слабость -${DEFAULT_WEAKNESS_PENALTY}.`,

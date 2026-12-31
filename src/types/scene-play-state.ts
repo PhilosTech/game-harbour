@@ -5,6 +5,12 @@ export type VisibleSceneTask = {
 
   options?: string[];
 
+  /** Index in `options` picked on a player's phone. */
+  chosenOption?: number;
+
+  /** Filled only in the state sent to players. */
+  isDone?: boolean;
+
   heroSlotId?: string;
 };
 

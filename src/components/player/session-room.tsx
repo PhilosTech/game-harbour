@@ -9,6 +9,7 @@ import { PlayerVariablesStrip } from "@/ecosystems/living-chronicles/components/
 import { usePlayerStageContent } from "@/ecosystems/living-chronicles/components/player/use-player-stage-content";
 import { clearPlayerSession } from "@/lib/player-session-storage";
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
+import { claimedHeroSlotIds } from "@/session-engine/room-checks";
 import { useRoomSocket } from "@/hooks/use-room-socket";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -38,6 +39,7 @@ export function SessionRoom({
     isConnected,
     error,
     submitCheckRoll,
+    submitTaskChoice,
     submitLobbyAction,
   } = useRoomSocket({
     role: "player",
@@ -68,7 +70,6 @@ export function SessionRoom({
     myCharacter.rolledTraits &&
     myCharacter.rolledTraits.length > 0;
   const activeScene = roomState?.activeScene ?? null;
-  const isActivePhase = roomState?.phase === "ACTIVE";
   const hasBackground = Boolean(activeScene?.imageUrl);
 
   useEffect(() => {
@@ -93,7 +94,7 @@ export function SessionRoom({
     );
   }
 
-  if (isActivePhase) {
+  if (roomState?.phase === "ACTIVE") {
     return (
       <>
         <PlayerSceneStage
@@ -103,6 +104,8 @@ export function SessionRoom({
           gameTitle={gameTitle ?? undefined}
           isConnected={isConnected}
           activeScene={activeScene}
+          claimedHeroSlotIds={claimedHeroSlotIds(roomState)}
+          onChooseWay={roomState.checkPrompt ? undefined : submitTaskChoice}
           mainText={stageContent.mainText}
           stateStrip={
             <PlayerVariablesStrip

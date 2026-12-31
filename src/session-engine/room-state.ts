@@ -121,6 +121,7 @@ export function applyRoomEvent(
         return state;
       }
 
+      const shown = state.activeScene.visibleTasks.find((task) => task.id === event.taskId);
       const visibleTasks = event.visible
         ? [
             ...state.activeScene.visibleTasks.filter(
@@ -131,6 +132,7 @@ export function applyRoomEvent(
               text: event.text,
               ...(event.options?.length ? { options: event.options } : {}),
               ...(event.heroSlotId ? { heroSlotId: event.heroSlotId } : {}),
+              ...(shown?.chosenOption !== undefined ? { chosenOption: shown.chosenOption } : {}),
             },
           ]
         : state.activeScene.visibleTasks.filter(
@@ -145,6 +147,19 @@ export function applyRoomEvent(
         },
       };
     }
+    case "task_way_chosen":
+      if (!state.activeScene) {
+        return state;
+      }
+      return {
+        ...state,
+        activeScene: {
+          ...state.activeScene,
+          visibleTasks: state.activeScene.visibleTasks.map((task) =>
+            task.id === event.taskId ? { ...task, chosenOption: event.optionIndex } : task,
+          ),
+        },
+      };
     case "scene_illustration_visibility": {
       if (!state.activeScene) {
         return state;

@@ -1,0 +1,60 @@
+"use client";
+
+import type { VisibleSceneTask } from "@/types/scene-play-state";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+
+export type ChooseWay = (taskId: string, optionIndex: number) => Promise<{ ok: boolean }>;
+
+type TaskOptionsProps = {
+  task: Pick<VisibleSceneTask, "id" | "options" | "chosenOption">;
+  /** Undefined when this player cannot choose: the ways are only listed. */
+  onChoose?: ChooseWay;
+};
+
+/** Ways to do a task; the host sees the player's choice at once. */
+export function TaskOptions({ task, onChoose }: TaskOptionsProps) {
+  const t = useTranslations("playerStage");
+  const [hasFailed, setHasFailed] = useState(false);
+  const { options = [], chosenOption } = task;
+  if (options.length === 0) return null;
+
+  if (!onChoose || options.length === 1) {
+    return (
+      <ul className="mt-2 list-disc space-y-0.5 pl-5 text-sm">
+        {options.map((option, index) => (
+          <li key={index} className={index === chosenOption ? "font-semibold text-accent" : undefined}>
+            {option}
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
+  const choose = async (index: number) => setHasFailed(!(await onChoose(task.id, index)).ok);
+
+  return (
+    <div className="mt-2 space-y-2 text-sm">
+      <p className="text-muted">{t("taskOptions")}</p>
+      {options.map((option, index) => (
+        <button
+          key={index}
+          type="button"
+          aria-pressed={index === chosenOption}
+          onClick={() => void choose(index)}
+          className={`flex min-h-11 w-full items-center gap-2 rounded-xl border px-3 py-2 text-left focus-visible:outline-2 focus-visible:outline-accent ${
+            index === chosenOption ? "border-accent bg-accent/25 font-semibold" : "border-border bg-white/5"
+          }`}
+        >
+          <span aria-hidden>{index === chosenOption ? "●" : "○"}</span>
+          {option}
+        </button>
+      ))}
+      {hasFailed ? (
+        <p role="alert" className="text-red-300">
+          {t("taskChoiceFailed")}
+        </p>
+      ) : null}
+    </div>
+  );
+}

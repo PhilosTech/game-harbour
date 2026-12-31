@@ -2,12 +2,14 @@
 
 import { useTranslations } from "next-intl";
 import { useRollHelper } from "@/ecosystems/living-chronicles/hooks/use-roll-helper";
-import { buildTaskVisibilityAction } from "@/ecosystems/living-chronicles/lib/console/console-actions";
+import { buildTaskVisibilityAction, listTaskChoices } from "@/ecosystems/living-chronicles/lib/console/console-actions";
 import { traitLabelFor } from "@/ecosystems/living-chronicles/lib/console/console-labels";
 import { isRequestFor, type ConsoleTask } from "@/ecosystems/living-chronicles/lib/console/console-tasks";
+import { AppliedOutcomeCard } from "./applied-outcome-card";
 import { useHostConsole } from "./console-context";
 import { buttonClass, primaryButtonClass } from "./console-styles";
 import { DicePlanControls } from "./dice-plan-controls";
+import { DiceQuickToggles } from "./dice-quick-toggles";
 import { PendingRoll } from "./pending-roll";
 import { RollParticipants } from "./roll-participants";
 import { RollPreviewLine } from "./roll-preview-line";
@@ -16,14 +18,33 @@ import { RollerSelect } from "./roller-select";
 import { TaskOutcomes } from "./task-outcomes";
 import { TaskWays } from "./task-ways";
 
-/** Choose a way, ask for the roll; the server applies the outcome. */
+/** Choose a way, ask for the roll; the server applies the outcome. Stays mounted after it, so a reroll keeps the setup. */
 export function TaskRoll({ item, standInId }: { item: ConsoleTask; standInId: string | null }) {
   const t = useTranslations("hostConsole.tasks");
   const tr = useTranslations("hostConsole.roll");
   const { room, scene, locale, run, isBusy } = useHostConsole();
-  const helper = useRollHelper(room, scene?.scene.sceneKey ?? "", item.ways, standInId);
+  const chosenIndex = room.activeScene?.visibleTasks.find((task) => task.id === item.task?.id)?.chosenOption;
+  const chosenWayId = chosenIndex === undefined ? null : (listTaskChoices(item, locale)[chosenIndex]?.id ?? null);
+  const helper = useRollHelper(room, scene?.scene.sceneKey ?? "", item.ways, {
+    standInId,
+    checkId: chosenWayId ?? item.ways.find((way) => way.group === item.lastRoll?.check.group)?.id,
+    playerId: item.lastRoll?.check.playerId,
+  });
   const pending = room.pendingCheck;
 
+  const applied = item.settled?.outcomes.find((outcome) => outcome.id === item.settled?.applied?.outcomeId);
+  if (item.settled?.applied && applied) {
+    const traitLabel = traitLabelFor(helper.traitKey, room.game, room.lobby, locale);
+    const request = pending ? null : helper.buildDraft(traitLabel, false);
+    return (
+      <AppliedOutcomeCard
+        outcome={applied}
+        eventId={item.settled.applied.eventId}
+        reroll={request ? { type: "check_requested", request } : null}
+        standIn={helper.isUnclaimedRole ? { heroSlotId: helper.check?.heroSlotId ?? null, playerId: helper.playerId } : null}
+      />
+    );
+  }
   if (pending && isRequestFor(item, pending)) return <PendingRoll request={pending} />;
   if (room.players.length === 0) return <p className="text-sm text-muted">{tr("noPlayers")}</p>;
 
@@ -40,10 +61,11 @@ export function TaskRoll({ item, standInId }: { item: ConsoleTask; standInId: st
 
   return (
     <div className="space-y-3">
-      <TaskWays item={item} selectedId={helper.checkId} onSelect={helper.selectCheck} />
+      <TaskWays item={item} chosenId={chosenWayId} selectedId={helper.checkId} onSelect={helper.selectCheck} />
       <RollRoleNotice helper={helper} />
       {helper.hasBoundRoller ? null : <RollerSelect helper={helper} />}
       <RollPreviewLine helper={helper} />
+      <DiceQuickToggles helper={helper} />
       <div className="flex flex-wrap gap-2">
         <button type="button" className={primaryButtonClass} disabled={isDisabled} onClick={() => send(false)}>
           {tr("request")}

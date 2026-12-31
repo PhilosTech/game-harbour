@@ -36,6 +36,8 @@ export type RoomOutcomeDefinition = OutcomeDefinition & {
 export type RoomSceneGameData = {
   sceneKey: string;
   order: number;
+  /** Which checks a shown task stands for: `key` is their `taskKey`. */
+  tasks?: { id: string; key: string | null }[];
   checks: CheckDefinition[];
   outcomes: RoomOutcomeDefinition[];
   isHazardous?: boolean;

@@ -1,6 +1,7 @@
 import type { VariableValues } from "@/ecosystems/living-chronicles/game-state";
 import type { HeroSheet, RoomState } from "./room-events";
 import type { RoomGameData } from "./room-game";
+import { isTaskSettled } from "./room-tasks";
 
 function sanitizeGameData(game: RoomGameData): RoomGameData {
   return {
@@ -21,6 +22,17 @@ function pickVisibleVariables(state: RoomState): VariableValues {
     }
   }
   return visible;
+}
+
+function markDoneTasks(state: RoomState): RoomState["activeScene"] {
+  const scene = state.activeScene;
+  if (!scene) return null;
+  return {
+    ...scene,
+    visibleTasks: scene.visibleTasks.map((task) =>
+      isTaskSettled(state, scene.sceneKey, task.id) ? { ...task, isDone: true } : task,
+    ),
+  };
 }
 
 function buildHeroSheet(state: RoomState, playerId: string): HeroSheet | null {
@@ -48,6 +60,7 @@ function buildHeroSheet(state: RoomState, playerId: string): HeroSheet | null {
 export function sanitizeStateForPlayers(state: RoomState, playerId?: string): RoomState {
   return {
     ...state,
+    activeScene: markDoneTasks(state),
     hostPrivateNotes: [],
     game: sanitizeGameData(state.game),
     variables: pickVisibleVariables(state),

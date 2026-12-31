@@ -39,12 +39,12 @@ export function TaskCard({ item, standInId }: { item: ConsoleTask; standInId: st
       </div>
 
       {lastRoll ? <p className="text-sm font-semibold">{breakdown(lastRoll.check)}</p> : null}
-      {settled?.applied && applied ? (
-        <AppliedOutcomeCard outcome={applied} eventId={settled.applied.eventId} />
-      ) : isSkipped ? (
+      {isSkipped ? (
         <p className="text-sm text-muted">{t("skipped")}</p>
       ) : item.ways.length > 0 ? (
         <TaskRoll item={item} standInId={standInId} />
+      ) : settled?.applied && applied ? (
+        <AppliedOutcomeCard outcome={applied} eventId={settled.applied.eventId} />
       ) : groups.length > 0 ? (
         <TaskOutcomes title={t("decision")} groups={item.groups} />
       ) : null}

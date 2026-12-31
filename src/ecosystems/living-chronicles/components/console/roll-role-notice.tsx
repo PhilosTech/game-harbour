@@ -9,7 +9,7 @@ import { useHostConsole } from "./console-context";
 /** The hero of the task is not at the table: who stands in and what the host can say about it. */
 export function RollRoleNotice({ helper }: { helper: RollHelperState }) {
   const t = useTranslations("hostConsole.tasks");
-  const { room, locale } = useHostConsole();
+  const { room, scene, locale } = useHostConsole();
   const { check } = helper;
   const player = room.players.find((item) => item.id === helper.playerId);
   if (!check || !player || !helper.isUnclaimedRole) return null;
@@ -25,7 +25,7 @@ export function RollRoleNotice({ helper }: { helper: RollHelperState }) {
         {t("unclaimedRole", { role, player: playerLabel(player, locale) })}
         {bonus > 0 ? ` ${t("standInBonus", { value: bonus })}` : null}
       </p>
-      <p className="italic">{t("standInSay", { role, name: player.displayName })}</p>
+      <p className="italic">{t(scene?.game?.hasPersonalEndings ? "standInSayWish" : "standInSay", { role, name: player.displayName })}</p>
       {missingSkill ? (
         <p className="text-amber-200">{t("harderSkill", { skill: skillLabel(room.game, missingSkill, locale) })}</p>
       ) : null}

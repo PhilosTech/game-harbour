@@ -53,6 +53,7 @@ export type RoomEventPayload =
       heroSlotId?: string | null;
       visible: boolean;
     }
+  | { type: "task_way_chosen"; taskId: string; optionIndex: number; playerId: string }
   | {
       type: "scene_illustration_visibility";
       illustrationId: string;

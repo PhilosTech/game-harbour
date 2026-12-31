@@ -7,6 +7,7 @@ import type {
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
 import type { RoomVariableDefinition } from "@/session-engine/room-game";
 import { useLocale, useTranslations } from "next-intl";
+import { useCounterChanges } from "./use-counter-changes";
 
 type PlayerVariablesStripProps = {
   /** Already filtered to `visibleToPlayers` by the server. */
@@ -42,6 +43,7 @@ export function PlayerVariablesStrip({
 }: PlayerVariablesStripProps) {
   const t = useTranslations("playerStage");
   const locale = useLocale();
+  const changes = useCounterChanges(values);
   const flagLabels = { on: t("flagOn"), off: t("flagOff") };
   const shown = definitions
     .filter((definition) => definition.key in values)
@@ -81,6 +83,12 @@ export function PlayerVariablesStrip({
                 flagLabels,
               )}
             </span>
+            {changes[definition.key] ? (
+              <span className="text-xs font-semibold tabular-nums text-accent">
+                {changes[definition.key] > 0 ? "+" : ""}
+                {changes[definition.key]}
+              </span>
+            ) : null}
           </li>
         ))}
       </ul>

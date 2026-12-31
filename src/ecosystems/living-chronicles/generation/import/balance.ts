@@ -4,8 +4,10 @@ import {
   HIDDEN_DIE_SIDES,
   initialVariables,
   matchOutcome,
+  resolveDiceConfig,
   resolveFinalEnding,
   SKILL_DIE_SIDES,
+  STAND_IN_BONUS,
   STRENGTH_TRAIT_PREFIX,
   waysOfTask,
   type GameStateTemplate,
@@ -14,14 +16,18 @@ import {
 } from "@/ecosystems/living-chronicles/game-state";
 import type { GameSkeleton, ImportProblem } from "../types";
 import type { ImportContext } from "./context";
+import { DEFAULT_STRENGTH_BONUS } from "../prompt/limits";
 import { problem } from "./problems";
 import { toGameStateTemplate } from "./template";
 
 const GAMES = 1500;
-/** An ending the group steers towards should come up at least this often. */
-const MIN_ENDING_SHARE = 0.3;
+/** Every ending must stay within reach; which one comes up is up to the dice. */
+const MIN_ENDING_SHARE = 0.1;
 const MIN_FALLBACK_SHARE = 0.05;
 const MAX_EXHAUSTED_SHARE = 0.4;
+const SMALL_TABLE = 4;
+/** How far an ending may drift at a small table before it is worth a warning. */
+const MAX_SMALL_TABLE_DRIFT = 0.2;
 
 type Scene = GameStateTemplate["scenes"][number];
 type Rng = () => number;
@@ -39,23 +45,31 @@ function createRng(seed: number): Rng {
 
 const roll = (rng: Rng, sides: number) => Math.floor(rng() * sides) + 1;
 
-/** A typical table: the right hero rolls, someone helps every other time. */
-function rollOutcome(scene: Scene, check: Scene["checks"][number], outcomes: OutcomeDefinition[], rng: Rng) {
+type RollSetup = { check: Scene["checks"][number]; isStandIn: boolean; hasStrengthDie: boolean };
+
+/** A typical table: the right hero or a stand-in rolls, someone helps every other time. */
+function rollOutcome(scene: Scene, { check, isStandIn, hasStrengthDie }: RollSetup, rng: Rng) {
+  const { outcomes } = scene;
   const natural = roll(rng, check.die);
   if (check.mode === "SCALE") return matchOutcome(outcomes, { group: check.group, success: null, natural });
   const isStrength = check.traitKey?.startsWith(STRENGTH_TRAIT_PREFIX) ?? false;
-  const hasBonus = isStrength || check.favoredSlotId != null || rng() < 0.5;
+  const isOwnStrength = isStrength && !isStandIn;
+  const isStrengthDie = isOwnStrength && hasStrengthDie;
+  const hasBonus = isStrengthDie || (check.favoredSlotId != null && !isStandIn) || rng() < 0.5;
+  const isHindered = scene.isHazardous || (isStandIn && check.requiredTag != null);
+  const flatStrength = isOwnStrength && !hasStrengthDie ? DEFAULT_STRENGTH_BONUS : 0;
   const { success } = computeCheck({
     mode: "SKILL",
     sides: SKILL_DIE_SIDES,
     natural,
-    traitValue: isStrength ? 0 : roll(rng, 4) - 1,
+    traitValue: isStrength ? flatStrength : roll(rng, 4) - 1,
+    standInBonus: isStandIn ? STAND_IN_BONUS : 0,
     helperCount: 0,
     weaknessActive: false,
     weaknessValue: 0,
     dc: check.dc,
-    bonusRoll: hasBonus ? roll(rng, isStrength ? 8 : 4) : 0,
-    hindranceRoll: scene.isHazardous ? roll(rng, 6) : 0,
+    bonusRoll: hasBonus ? roll(rng, isStrengthDie ? 8 : 4) : 0,
+    hindranceRoll: isHindered ? roll(rng, 6) : 0,
   });
   return matchOutcome(outcomes, { group: check.group, success, natural });
 }
@@ -87,8 +101,30 @@ function splitFinale(template: GameStateTemplate) {
   return decisions.at(-1) ?? [];
 }
 
-export function simulateGames(template: GameStateTemplate, games = GAMES) {
+type TableOptions = {
+  games?: number;
+  /** Players at the table; the other roles are stood in for. */
+  players?: number;
+  /** Role of each named task, by `taskId`. */
+  taskRoles?: Map<string, string>;
+};
+
+const taskId = (sceneKey: string, taskKey: string | null | undefined) => `${sceneKey}/${taskKey ?? ""}`;
+
+/** Roles nobody plays in this game. */
+function pickAbsent(roles: string[], players: number, rng: Rng): Set<string> {
+  const rest = [...roles];
+  while (rest.length > 0 && roles.length - rest.length < players) rest.splice(Math.floor(rng() * rest.length), 1);
+  return new Set(rest);
+}
+
+export function simulateGames(
+  template: GameStateTemplate,
+  { games = GAMES, players = Infinity, taskRoles = new Map() }: TableOptions = {},
+) {
   const rng = createRng(1);
+  const roles = template.heroSlots.map((slot) => slot.key);
+  const hasStrengthDie = resolveDiceConfig(null, template.level)?.strongBonus ?? false;
   const finale = splitFinale(template);
   const branches = finale.length > 0 ? finale : [null];
   /** option id ("" without a final decision) -> ending key -> games */
@@ -96,6 +132,7 @@ export function simulateGames(template: GameStateTemplate, games = GAMES) {
   const finals: VariableValues[] = [];
 
   for (let game = 0; game < games; game += 1) {
+    const absent = pickAbsent(roles, players, rng);
     let values = initialVariables(template.variables);
     const apply = (effects: OutcomeDefinition["effects"]) => {
       values = applyEffects(values, effects, template.variables).values;
@@ -110,7 +147,10 @@ export function simulateGames(template: GameStateTemplate, games = GAMES) {
         if (!chosen(group[0].group)) continue;
         if (finale.includes(group[0])) continue;
         const check = scene.checks.find((item) => item.group === group[0].group);
-        const outcome = check ? rollOutcome(scene, check, scene.outcomes, rng) : group[Math.floor(rng() * group.length)];
+        const isStandIn = absent.has(taskRoles.get(taskId(scene.key, check?.taskKey)) ?? "");
+        const outcome = check
+          ? rollOutcome(scene, { check, isStandIn, hasStrengthDie }, rng)
+          : group[Math.floor(rng() * group.length)];
         apply(outcome?.effects ?? []);
       }
     }
@@ -126,6 +166,32 @@ export function simulateGames(template: GameStateTemplate, games = GAMES) {
 }
 
 const percent = (share: number) => Math.round(share * 100);
+
+/** Endings whose odds change a lot when only a few of the roles are played. */
+function smallTableWarnings(
+  skeleton: GameSkeleton,
+  template: GameStateTemplate,
+  full: ReturnType<typeof simulateGames>["endings"],
+): ImportProblem[] {
+  if (template.heroSlots.length <= SMALL_TABLE) return [];
+  const taskRoles = new Map(
+    skeleton.scenes.flatMap((scene) =>
+      scene.tasks.flatMap((task) => (task.role ? [[taskId(scene.sceneKey, task.key), task.role] as const] : [])),
+    ),
+  );
+  const small = simulateGames(template, { players: SMALL_TABLE, taskRoles }).endings;
+  return template.endings.flatMap(({ key }) => {
+    const shares = [...full].map(([option, counts]) => ({
+      all: (counts.get(key) ?? 0) / GAMES,
+      few: (small.get(option)?.get(key) ?? 0) / GAMES,
+    }));
+    const [worst] = shares.sort((a, b) => Math.abs(b.all - b.few) - Math.abs(a.all - a.few));
+    if (!worst || Math.abs(worst.all - worst.few) <= MAX_SMALL_TABLE_DRIFT) return [];
+    const params = { players: SMALL_TABLE, few: percent(worst.few), all: percent(worst.all) };
+    const detail = `With ${SMALL_TABLE} players this ending comes up in ${params.few}% of simulated games, with all roles in ${params.all}%: use fewer required skills on the tasks that decide it`;
+    return [problem("warning", "small_table", `endings.${key}`, detail, params)];
+  });
+}
 
 /** Plays the skeleton many times; only for a skeleton without errors. */
 export function balanceWarnings(skeleton: GameSkeleton, { params, data }: ImportContext): ImportProblem[] {
@@ -170,5 +236,5 @@ export function balanceWarnings(skeleton: GameSkeleton, { params, data }: Import
     return [problem("warning", "counter_exhausted", path, detail, { share: percent(share) })];
   });
 
-  return [...rare, ...ignored, ...variables];
+  return [...rare, ...ignored, ...variables, ...smallTableWarnings(skeleton, template, endings)];
 }

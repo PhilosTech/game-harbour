@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { balanceWarnings, mergeSkeleton, type SkeletonPatch } from "..";
+import { simulateGames } from "../balance";
+import { toGameStateTemplate } from "../template";
 import { context, skeletonAnswer } from "./fixtures";
 
 const label = (text: string) => ({ labelRu: text, labelEn: text });
@@ -57,6 +59,21 @@ describe("balance of a skeleton", () => {
       ),
     }));
     expect(codes({ ...answer, scenes: always })).toContain("variable_constant variables.called");
+  });
+
+  it("counts a flat strength on the standard level and stand-ins for free roles", () => {
+    const skeleton = mergeSkeleton(null, game(2) as object as SkeletonPatch);
+    const { params, data } = context();
+    const shareOf = (level: "STANDARD" | "EXTENDED", players?: number) => {
+      const template = toGameStateTemplate(skeleton, { ...params, level }, data);
+      const taskRoles = new Map(
+        skeleton.scenes.flatMap((scene) => scene.tasks.map((task) => [`${scene.sceneKey}/${task.key}`, data.heroes[0].key])),
+      );
+      const { finals } = simulateGames(template, { players, taskRoles });
+      return finals.reduce((sum, values) => sum + Number(values.heat), 0) / finals.length;
+    };
+    expect(shareOf("STANDARD")).not.toBe(shareOf("STANDARD", 0));
+    expect(shareOf("STANDARD", data.heroes.length)).toBeGreaterThan(0);
   });
 
   it("gives the same warnings every time", () => {

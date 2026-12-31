@@ -12,11 +12,13 @@ import { useFlagLabels, useHostConsole } from "./console-context";
 type TaskWaysProps = {
   item: ConsoleTask;
   selectedId: string;
+  /** The way the player tapped on the phone. */
+  chosenId?: string | null;
   onSelect: (checkId: string) => void;
 };
 
 /** Ways to do the task with their dice and what each result leads to. */
-export function TaskWays({ item, selectedId, onSelect }: TaskWaysProps) {
+export function TaskWays({ item, selectedId, chosenId, onSelect }: TaskWaysProps) {
   const t = useTranslations("hostConsole.tasks");
   const tr = useTranslations("hostConsole.roll");
   const name = useId();
@@ -61,6 +63,7 @@ export function TaskWays({ item, selectedId, onSelect }: TaskWaysProps) {
                   {pickLocalizedGameText(locale, way.labelRu ?? "", way.labelEn ?? "") || t("wayUnnamed")}
                 </span>
                 <span className="block text-xs text-muted">{describe(way)}</span>
+                {way.id === chosenId ? <span className="block text-xs text-emerald-300">{t("playerChose")}</span> : null}
               </span>
             </span>
             <span className="mt-2 block space-y-1 text-xs">

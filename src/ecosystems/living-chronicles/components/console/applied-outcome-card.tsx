@@ -6,8 +6,9 @@ import {
   hasTransitionText,
   transitionNarrationId,
 } from "@/ecosystems/living-chronicles/lib/console/console-actions";
-import { formatEffect } from "@/ecosystems/living-chronicles/lib/console/console-labels";
+import { formatEffect, heroSlotLabel } from "@/ecosystems/living-chronicles/lib/console/console-labels";
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
+import type { HostAction } from "@/session-engine/room-host-action-schema";
 import type { RoomOutcomeDefinition } from "@/session-engine/room-game";
 import { useFlagLabels, useHostConsole } from "./console-context";
 import { buttonClass, limitBadgeClass, primaryButtonClass } from "./console-styles";
@@ -16,10 +17,14 @@ type AppliedOutcomeCardProps = {
   outcome: RoomOutcomeDefinition;
   /** The outcome_applied event, the target of undo. */
   eventId: string;
+  /** The same roll asked for again; null while another roll is on. */
+  reroll?: HostAction | null;
+  /** Set when another hero did the task of a role nobody took. */
+  standIn?: { heroSlotId: string | null; playerId: string | null } | null;
 };
 
 /** The transition text large enough to read aloud, its show button and undo. */
-export function AppliedOutcomeCard({ outcome, eventId }: AppliedOutcomeCardProps) {
+export function AppliedOutcomeCard({ outcome, eventId, reroll, standIn }: AppliedOutcomeCardProps) {
   const t = useTranslations("hostConsole.outcomes");
   const { room, scene, locale, run, isBusy } = useHostConsole();
   const flags = useFlagLabels();
@@ -35,8 +40,11 @@ export function AppliedOutcomeCard({ outcome, eventId }: AppliedOutcomeCardProps
   const transition = pickLocalizedGameText(locale, outcome.textRu ?? "", outcome.textEn ?? "");
 
   // The transition of an undone outcome no longer applies, so it leaves the players' screens too.
-  const undo = () =>
-    void run({ type: "event_undone", eventId }, ...(isShown ? [buildTransitionAction(sceneKey, outcome, false)] : []));
+  const undoActions: HostAction[] = [
+    { type: "event_undone", eventId },
+    ...(isShown ? [buildTransitionAction(sceneKey, outcome, false)] : []),
+  ];
+  const standInPlayer = standIn ? room.players.find((player) => player.id === standIn.playerId) : undefined;
 
   return (
     <div className="space-y-2 rounded-xl border border-emerald-500/50 bg-background/40 p-3">
@@ -52,6 +60,14 @@ export function AppliedOutcomeCard({ outcome, eventId }: AppliedOutcomeCardProps
         <>
           <p className="text-xs uppercase tracking-wide text-muted">{isKeptForFinale ? t("keptForFinale") : t("readAloud")}</p>
           <p className="whitespace-pre-wrap text-lg leading-relaxed">{transition}</p>
+          {standIn && standInPlayer ? (
+            <p className="text-sm text-amber-200">
+              {t("standInText", {
+                role: heroSlotLabel(standIn.heroSlotId, room.lobby, locale) ?? "",
+                name: standInPlayer.displayName,
+              })}
+            </p>
+          ) : null}
         </>
       ) : null}
       <div className="flex flex-wrap gap-2">
@@ -65,9 +81,14 @@ export function AppliedOutcomeCard({ outcome, eventId }: AppliedOutcomeCardProps
             {isShown ? t("hideTransition") : t("showTransition")}
           </button>
         ) : null}
-        <button type="button" className={buttonClass} disabled={isBusy} onClick={undo}>
+        <button type="button" className={buttonClass} disabled={isBusy} onClick={() => void run(...undoActions)}>
           {t("undo")}
         </button>
+        {reroll ? (
+          <button type="button" className={buttonClass} disabled={isBusy} onClick={() => void run(...undoActions, reroll)}>
+            {t("reroll")}
+          </button>
+        ) : null}
       </div>
     </div>
   );

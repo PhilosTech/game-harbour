@@ -17,8 +17,9 @@ export function sortTasksOwnFirst(
     isOwn: Boolean(ownHeroSlotId && task.heroSlotId === ownHeroSlotId),
   }));
   return [
-    ...marked.filter((task) => task.isOwn),
-    ...marked.filter((task) => !task.isOwn),
+    ...marked.filter((task) => task.isOwn && !task.isDone),
+    ...marked.filter((task) => !task.isOwn && !task.isDone),
+    ...marked.filter((task) => task.isDone),
   ];
 }
 
