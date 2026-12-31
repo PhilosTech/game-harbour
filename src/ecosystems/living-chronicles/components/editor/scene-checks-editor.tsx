@@ -1,5 +1,6 @@
 "use client";
 
+import { MAX_CHECKS_PER_SCENE } from "@/ecosystems/living-chronicles/generation/prompt/limits";
 import { removeAt, replaceAt, uniqueKey, type EditorRow, type Languages, type SceneTaskRow } from "@/ecosystems/living-chronicles/lib/editor-rows";
 import type { SceneCheckDto, SceneEditorContext } from "@/ecosystems/living-chronicles/types/game-state-dto";
 import { useTranslations } from "next-intl";
@@ -58,13 +59,13 @@ export function SceneChecksEditor({ checks, context, tasks, languages, decisionK
         ))}
       </ul>
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={addCheck} disabled={checks.length >= 8} className={smallButtonClass}>
+        <button type="button" onClick={addCheck} disabled={checks.length >= MAX_CHECKS_PER_SCENE} className={smallButtonClass}>
           {t("addCheck")}
         </button>
         <button
           type="button"
           onClick={addTaskChecks}
-          disabled={openTasks.length === 0 || checks.length + openTasks.length > 8}
+          disabled={openTasks.length === 0 || checks.length + openTasks.length > MAX_CHECKS_PER_SCENE}
           className={smallButtonClass}
         >
           {t("addTaskChecks")}

@@ -15,6 +15,7 @@ import {
 } from "@/ecosystems/living-chronicles/generation/import";
 import { problem } from "@/ecosystems/living-chronicles/generation/import/problems";
 import { getForbiddenWords, type GenerationPass } from "@/ecosystems/living-chronicles/generation/prompt";
+import { MAX_CHECKS_PER_SCENE, MAX_OUTCOMES_PER_SCENE } from "@/ecosystems/living-chronicles/generation/prompt/limits";
 import {
   GENERATION_FORMAT_VERSION,
   type GameSkeleton,
@@ -92,8 +93,8 @@ const limits = z.object({
   state: gameStateInputSchema,
   scenes: z.array(
     z.object({
-      checks: z.array(sceneCheckInputSchema).max(8),
-      outcomes: z.array(sceneOutcomeInputSchema).max(24),
+      checks: z.array(sceneCheckInputSchema).max(MAX_CHECKS_PER_SCENE),
+      outcomes: z.array(sceneOutcomeInputSchema).max(MAX_OUTCOMES_PER_SCENE),
       hiddenTable: hiddenTableSchema,
       tasks: z.array(z.unknown()).max(20),
       illustrations: z.array(z.unknown()).max(20),

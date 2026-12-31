@@ -4,7 +4,7 @@ import type { DifficultyLevel } from "@/ecosystems/living-chronicles/game-state"
 export const GROUP_TASKS_PER_SCENE: Record<DifficultyLevel, string> = { STANDARD: "1-2", EXTENDED: "1-3" };
 export const MAX_WAYS_PER_TASK = 3;
 // What the server accepts for one scene.
-export const MAX_CHECKS_PER_SCENE = 8;
+export const MAX_CHECKS_PER_SCENE = 12;
 export const MAX_OUTCOMES_PER_SCENE = 24;
 
 // Prisma template defaults: GenerationGameData does not carry the host's own values.

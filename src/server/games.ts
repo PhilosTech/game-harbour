@@ -13,6 +13,7 @@ import { assignStableKeys } from "@/lib/setup-key";
 import { importedSceneSchema } from "@/lib/ai-scene-import";
 import type { saveGenerationSchema } from "@/ecosystems/living-chronicles/server/generation-rows";
 import { saveGeneration } from "@/ecosystems/living-chronicles/server/generation-save-service";
+import { MAX_CHECKS_PER_SCENE, MAX_OUTCOMES_PER_SCENE } from "@/ecosystems/living-chronicles/generation/prompt/limits";
 import { updateAddOnsSchema } from "@/ecosystems/living-chronicles/add-ons/schema";
 import { saveGameAddOns, toGameAddOnsDto } from "@/ecosystems/living-chronicles/server/add-ons-service";
 import { getGameDice, saveGameDice } from "@/ecosystems/living-chronicles/server/game-dice-service";
@@ -104,8 +105,8 @@ export const updateSceneSchema = z
     tasks: z.array(sceneTaskInputSchema).max(20).default([]),
     illustrations: z.array(sceneIllustrationInputSchema).max(20).default([]),
     // Omitted = left as stored.
-    checks: z.array(sceneCheckInputSchema).max(8).optional(),
-    outcomes: z.array(sceneOutcomeInputSchema).max(24).optional(),
+    checks: z.array(sceneCheckInputSchema).max(MAX_CHECKS_PER_SCENE).optional(),
+    outcomes: z.array(sceneOutcomeInputSchema).max(MAX_OUTCOMES_PER_SCENE).optional(),
     isHazardous: z.boolean().optional(),
     hasPersonalEndings: z.boolean().optional(),
     hiddenTable: hiddenTableSchema.nullable().optional(),
