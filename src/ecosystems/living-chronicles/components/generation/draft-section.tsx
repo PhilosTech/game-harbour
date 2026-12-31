@@ -1,8 +1,10 @@
 "use client";
 
+import { replacedDice } from "@/ecosystems/living-chronicles/generation/draft/replaced-dice";
 import type { GenerationFlow } from "@/ecosystems/living-chronicles/hooks/use-generation-flow";
 import type { useGenerationSave } from "@/ecosystems/living-chronicles/hooks/use-generation-save";
 import { LegacyDraft } from "./legacy-draft";
+import { ReviewDice } from "./review-dice";
 import { ReviewScene } from "./review-scene";
 import { ReviewState } from "./review-state";
 import { SaveStep } from "./save-step";
@@ -37,6 +39,7 @@ export function DraftSection({ gameId, flow, saving, hasExisting }: DraftSection
   return (
     <div className="space-y-4 border-t border-border pt-4">
       <ReviewState skeleton={skeleton} texts={texts} />
+      <ReviewDice skeleton={skeleton} />
       <ul className="space-y-3">
         {skeleton.scenes.map((scene) => (
           <ReviewScene
@@ -48,6 +51,7 @@ export function DraftSection({ gameId, flow, saving, hasExisting }: DraftSection
       </ul>
       <SaveStep
         {...common}
+        replaced={replacedDice(skeleton, settings.level)}
         canSave={state.canSave}
         onSave={(mode) =>
           saving.save(`/api/games/${gameId}/scenes/generation`, { mode, params: settings, skeleton, texts })

@@ -4,6 +4,7 @@ export type { SkeletonPatch, TextsPatch } from "./patch";
 export type { ImportContext } from "./context";
 export { listMissingTexts, mergeSkeleton, mergeTexts } from "./merge";
 export { checkSkeleton } from "./check-skeleton";
+export { DROPPED_PART_CODE } from "./check-dice";
 export {
   applyTextsBatch,
   checkTexts,

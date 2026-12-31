@@ -43,7 +43,7 @@ describe("parseAnswer", () => {
   });
 
   it("rejects another version", () => {
-    expect(parseAnswer('{"version": 3}').problems[0].code).toBe("version_unsupported");
+    expect(parseAnswer('{"version": 4}').problems[0].code).toBe("version_unsupported");
   });
 
   it("addresses schema errors by keys", () => {

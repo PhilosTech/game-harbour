@@ -13,12 +13,16 @@ type SaveStepProps = {
   isSaving: boolean;
   error: SaveError | null;
   onSave: (mode: "append" | "replace") => void;
+  /** Dice data the "replace" mode overwrites too. */
+  replaced?: { skills: boolean; relations: boolean };
 };
 
-export function SaveStep({ hasExisting, canSave, isSaving, error, onSave }: SaveStepProps) {
+export function SaveStep({ hasExisting, canSave, isSaving, error, onSave, replaced }: SaveStepProps) {
   const t = useTranslations("generation.save");
   const te = useTranslations("gameEditor");
   const [isReplace, setIsReplace] = useState(false);
+  let replaceLabel = replaced?.skills ? "replaceSkills" : "replace";
+  if (replaced?.relations) replaceLabel = replaced.skills ? "replaceAll" : "replaceRelations";
 
   return (
     <div className="space-y-3">
@@ -28,7 +32,7 @@ export function SaveStep({ hasExisting, canSave, isSaving, error, onSave }: Save
           {[false, true].map((value) => (
             <label key={String(value)} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
               <input type="radio" checked={isReplace === value} onChange={() => setIsReplace(value)} />
-              {t(value ? "replace" : "append")}
+              {t(value ? replaceLabel : "append")}
             </label>
           ))}
         </fieldset>

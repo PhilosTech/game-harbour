@@ -41,14 +41,42 @@ exports[`prompts, EXTENDED > match snapshots with heroes > skeleton 1`] = `
 
 ## Механика проверок
 - Проверок за игру: 5-7.
-- SKILL: только d20 + характеристика (0..+3) против сложности. Помощь +2. Натуральная 20 - всегда успех, натуральная 1 - всегда провал.
+- SKILL: только d20 + характеристика (0..+3) против сложности. Натуральная 20 - всегда успех, натуральная 1 - всегда провал.
 - Сложность только из набора: 8 (легко), 12 (обычно), 15 (трудно), 18 (почти предел).
-- Сильная сторона роли даёт +5 (\`trait\`: \`strength:<ключ роли>\`), слабость -3.
+- Сильная сторона роли (\`trait\`: \`strength:<ключ роли>\`) даёт кубик d8 вместо плоского бонуса, слабость -3.
 - SCALE: кубик d10 без бонусов, \`trait\` и \`dc\` - null, исход по диапазону.
 - У каждой проверки своя группа исходов (\`group\`); в сцене может быть несколько проверок.
 - Если бросает каждый герой в фокусе - по проверке на роль с полем \`role\`. Иначе \`role\`: null, кто бросает, решает ведущий.
-- Бросок ставь только там, где исход меняет переменные или текст перехода. Квоты на разные кубики нет.
+- Бросок ставь только там, где исход меняет переменные или текст перехода.
 - Слабость каждой роли хотя бы раз за игру реально мешает. Запиши в \`masterNotes\`, в какой сцене это происходит.
+
+## Кубики-модификаторы
+- В проверке SKILL бросают от 1 до 3 кубиков: главный d20, не больше одного кубика бонуса и одного кубика помехи. Приложение подключает их само по полям каркаса.
+- Бонус d4 (в среднем +2,5): помогает другой герой или проверка профильная для роли бросающего, а её характеристика не его сильная сторона.
+- Сильный бонус d8 (в среднем +4,5): проверка по сильной стороне бросающего или помощь напарника по связке. Заменяет d4.
+- Помеха d6 вычитается (в среднем -3,5): опасная сцена или у героя нет нужного умения. Помеха сильнее помощи.
+- Бонусы не складываются: берётся лучший кубик, помощь сверх него даёт +1. Несколько помех - один d6. Слабость -3 складывается с помехой.
+- Шанс успеха одного d20 без бонусов: DC 8 - 65%, DC 12 - 45%, DC 15 - 30%, DC 18 - 15%. Каждый +1 или -1 меняет его примерно на 5%. Выбирай сложность с учётом кубиков, которые подключит эта проверка.
+- Число кубиков должно меняться от проверки к проверке: в игре есть проверки и на один, и на два, и на три кубика.
+- \`isHazardous\`: true - помеха на всех проверках сцены. Таких сцен 1-3 за игру, остальные false.
+- В игре появляются все шесть кубиков: d20, d4, d6, d8 (сильная сторона или связка), 1-2 шкалы d10 и 2-4 сцены со скрытым событием d12.
+
+## Умения героев
+- \`skillTags\`: 4-8 умений под эту игру. Умение говорит, может ли герой это делать.
+- \`heroTags\`: у каждой роли 1-3 умения, у каждого умения хотя бы одна роль. Роли и умения - по точным ключам.
+- \`requiredTag\`: ключ умения у проверок SKILL, где профессия очевидно важна, иначе null.
+- \`favoredRole\`: ключ роли, для которой проверка профильная, но идёт не по её сильной стороне; 1-2 раза за игру на героя, иначе null.
+
+## Скрытое событие (d12)
+- \`hiddenTable\` сцены: ведущий тайно бросает d12, и мир ведёт себя по-разному. В сценах без события поле не нужно.
+- Несколько строк с диапазонами \`min\`-\`max\`, вместе покрывающих 1-12 без пропусков и пересечений.
+- Строка меняет обстановку, а не концовку: \`effects\` пуст или один эффект \`add\` со значением 1 или -1 на счётчик.
+- Тексты строк читает только ведущий.
+
+## Отношения героев
+- \`relations\`: 1-2 пары CONFLICT (не могут помогать друг другу) и 0-1 пара BOND (помощь даёт d8).
+- \`roleA\` и \`roleB\` - разные роли, на пару одно отношение.
+- \`note\`: одна фраза с понятной причиной из сеттинга; игроки видят свои отношения.
 
 ## Состояние игры (переменные)
 - Придумай ровно 3 переменных под сюжет этой игры.
@@ -102,7 +130,7 @@ exports[`prompts, EXTENDED > match snapshots with heroes > skeleton 1`] = `
 Образец формы. Имена, роли, предметы и ситуации из него не использовать:
 \`\`\`json
 {
-  "version": 2,
+  "version": 3,
   "pass": "skeleton",
   "masterNotes": "<заметки ведущему об игре>",
   "variables": [
@@ -169,6 +197,30 @@ exports[`prompts, EXTENDED > match snapshots with heroes > skeleton 1`] = `
       "isFallback": true
     }
   ],
+  "skillTags": [
+    {
+      "key": "<ключ умения>",
+      "labelRu": "<название>",
+      "labelEn": "<название>"
+    }
+  ],
+  "heroTags": [
+    {
+      "role": "<ключ роли>",
+      "tags": [
+        "<ключ умения>"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "roleA": "<ключ роли 1>",
+      "roleB": "<ключ роли 2>",
+      "kind": "CONFLICT",
+      "noteRu": "<причина отношения>",
+      "noteEn": "<причина отношения>"
+    }
+  ],
   "scenes": [
     {
       "sceneKey": "<ключ сцены>",
@@ -185,7 +237,9 @@ exports[`prompts, EXTENDED > match snapshots with heroes > skeleton 1`] = `
           "die": 20,
           "trait": "<ключ характеристики>",
           "dc": "<число>",
-          "role": null
+          "role": null,
+          "requiredTag": "<ключ умения>",
+          "favoredRole": "<ключ роли>"
         },
         {
           "group": "<группа 2>",
@@ -271,6 +325,22 @@ exports[`prompts, EXTENDED > match snapshots with heroes > skeleton 1`] = `
           "labelRu": "<подпись картинки>",
           "labelEn": "<подпись картинки>"
         }
+      ],
+      "isHazardous": false,
+      "hiddenTable": [
+        {
+          "min": "<число>",
+          "max": "<число>",
+          "textRu": "<как меняется обстановка>",
+          "textEn": "<как меняется обстановка>",
+          "effects": [
+            {
+              "variableKey": "<ключ переменной 1>",
+              "op": "add",
+              "value": "<число>"
+            }
+          ]
+        }
       ]
     }
   ]
@@ -283,6 +353,10 @@ exports[`prompts, EXTENDED > match snapshots with heroes > skeleton 1`] = `
 - У каждой проверки исходы покрывают все результаты.
 - Всё, что в заметках названо «запомните» или «повлияет позже», выражено эффектом исхода.
 - Каждая сцена верна при любых исходах предыдущих.
+- Число кубиков меняется от проверки к проверке.
+- У каждой роли есть умения, у каждого умения есть хотя бы одна роль; все \`requiredTag\` есть в списке умений.
+- Строки каждой таблицы скрытого события покрывают 1-12 ровно один раз.
+- У пары ролей не больше одного отношения.
 - Слабость каждой роли сработала хотя бы раз.
 - Использованы только ключи ролей и характеристик из «Данных игры».
 - Логистика героев сходится.
@@ -318,7 +392,7 @@ exports[`prompts, EXTENDED > match snapshots with heroes > texts 1`] = `
 
 ## Проверенный каркас
 \`\`\`json
-{"masterNotes":"N","variables":[],"endings":[{"key":"end_0","titleRu":"E-ru","titleEn":"E-en","priority":0,"conditions":[],"isFallback":false},{"key":"end_1","titleRu":"E-ru","titleEn":"E-en","priority":1,"conditions":[],"isFallback":true}],"scenes":[{"sceneKey":"scene_0","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"checks":[],"outcomes":[{"key":"out_0","group":"g","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[]},{"sceneKey":"scene_1","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"checks":[],"outcomes":[{"key":"out_1","group":"g","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[]},{"sceneKey":"scene_2","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"checks":[],"outcomes":[{"key":"out_2","group":"g","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[]}]}
+{"masterNotes":"N","skillTags":[],"heroTags":[],"relations":[],"variables":[],"endings":[{"key":"end_0","titleRu":"E-ru","titleEn":"E-en","priority":0,"conditions":[],"isFallback":false},{"key":"end_1","titleRu":"E-ru","titleEn":"E-en","priority":1,"conditions":[],"isFallback":true}],"scenes":[{"sceneKey":"scene_0","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"checks":[],"outcomes":[{"key":"out_0","group":"g","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hiddenTable":[]},{"sceneKey":"scene_1","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"checks":[],"outcomes":[{"key":"out_1","group":"g","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hiddenTable":[]},{"sceneKey":"scene_2","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"checks":[],"outcomes":[{"key":"out_2","group":"g","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hiddenTable":[]}]}
 \`\`\`
 
 ## Что вернуть сейчас
@@ -365,7 +439,7 @@ exports[`prompts, EXTENDED > match snapshots with heroes > texts 1`] = `
 Образец формы. Имена, роли, предметы и ситуации из него не использовать:
 \`\`\`json
 {
-  "version": 2,
+  "version": 3,
   "pass": "texts",
   "scenes": [
     {
@@ -447,12 +521,28 @@ exports[`prompts, EXTENDED > match snapshots with no heroes > skeleton 1`] = `
 
 ## Механика проверок
 - Проверок за игру: 5-7.
-- SKILL: только d20 + характеристика (0..+3) против сложности. Помощь +2. Натуральная 20 - всегда успех, натуральная 1 - всегда провал.
+- SKILL: только d20 + характеристика (0..+3) против сложности. Натуральная 20 - всегда успех, натуральная 1 - всегда провал.
 - Сложность только из набора: 8 (легко), 12 (обычно), 15 (трудно), 18 (почти предел).
 - SCALE: кубик d10 без бонусов, \`trait\` и \`dc\` - null, исход по диапазону.
 - У каждой проверки своя группа исходов (\`group\`); в сцене может быть несколько проверок.
 - \`role\` всегда null.
-- Бросок ставь только там, где исход меняет переменные или текст перехода. Квоты на разные кубики нет.
+- Бросок ставь только там, где исход меняет переменные или текст перехода.
+
+## Кубики-модификаторы
+- В проверке SKILL бросают от 1 до 3 кубиков: главный d20, не больше одного кубика бонуса и одного кубика помехи. Приложение подключает их само по полям каркаса.
+- Бонус d4 (в среднем +2,5): помогает другой герой или проверка профильная для роли бросающего, а её характеристика не его сильная сторона.
+- Помеха d6 вычитается (в среднем -3,5): опасная сцена или у героя нет нужного умения. Помеха сильнее помощи.
+- Бонусы не складываются: берётся лучший кубик, помощь сверх него даёт +1. Несколько помех - один d6.
+- Шанс успеха одного d20 без бонусов: DC 8 - 65%, DC 12 - 45%, DC 15 - 30%, DC 18 - 15%. Каждый +1 или -1 меняет его примерно на 5%. Выбирай сложность с учётом кубиков, которые подключит эта проверка.
+- Число кубиков должно меняться от проверки к проверке: в игре есть проверки и на один, и на два, и на три кубика.
+- \`isHazardous\`: true - помеха на всех проверках сцены. Таких сцен 1-3 за игру, остальные false.
+- В игре появляются 1-2 шкалы d10 и 2-4 сцены со скрытым событием d12.
+
+## Скрытое событие (d12)
+- \`hiddenTable\` сцены: ведущий тайно бросает d12, и мир ведёт себя по-разному. В сценах без события поле не нужно.
+- Несколько строк с диапазонами \`min\`-\`max\`, вместе покрывающих 1-12 без пропусков и пересечений.
+- Строка меняет обстановку, а не концовку: \`effects\` пуст или один эффект \`add\` со значением 1 или -1 на счётчик.
+- Тексты строк читает только ведущий.
 
 ## Состояние игры (переменные)
 - Придумай ровно 3 переменных под сюжет этой игры.
@@ -505,7 +595,7 @@ exports[`prompts, EXTENDED > match snapshots with no heroes > skeleton 1`] = `
 Образец формы. Имена, роли, предметы и ситуации из него не использовать:
 \`\`\`json
 {
-  "version": 2,
+  "version": 3,
   "pass": "skeleton",
   "masterNotes": "<заметки ведущему об игре>",
   "variables": [
@@ -672,6 +762,22 @@ exports[`prompts, EXTENDED > match snapshots with no heroes > skeleton 1`] = `
           "labelRu": "<подпись картинки>",
           "labelEn": "<подпись картинки>"
         }
+      ],
+      "isHazardous": false,
+      "hiddenTable": [
+        {
+          "min": "<число>",
+          "max": "<число>",
+          "textRu": "<как меняется обстановка>",
+          "textEn": "<как меняется обстановка>",
+          "effects": [
+            {
+              "variableKey": "<ключ переменной 1>",
+              "op": "add",
+              "value": "<число>"
+            }
+          ]
+        }
       ]
     }
   ]
@@ -684,6 +790,8 @@ exports[`prompts, EXTENDED > match snapshots with no heroes > skeleton 1`] = `
 - У каждой проверки исходы покрывают все результаты.
 - Всё, что в заметках названо «запомните» или «повлияет позже», выражено эффектом исхода.
 - Каждая сцена верна при любых исходах предыдущих.
+- Число кубиков меняется от проверки к проверке.
+- Строки каждой таблицы скрытого события покрывают 1-12 ровно один раз.
 - Использованы только ключи ролей и характеристик из «Данных игры».
 - Логистика героев сходится.
 - В игре нет имён, ролей, предметов и ситуаций из пояснений и образцов этого запроса.
@@ -715,7 +823,7 @@ exports[`prompts, EXTENDED > match snapshots with no heroes > texts 1`] = `
 
 ## Проверенный каркас
 \`\`\`json
-{"masterNotes":"N","variables":[],"endings":[{"key":"end_0","titleRu":"E-ru","titleEn":"E-en","priority":0,"conditions":[],"isFallback":false},{"key":"end_1","titleRu":"E-ru","titleEn":"E-en","priority":1,"conditions":[],"isFallback":true}],"scenes":[{"sceneKey":"scene_0","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"checks":[],"outcomes":[{"key":"out_0","group":"g","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[]},{"sceneKey":"scene_1","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"checks":[],"outcomes":[{"key":"out_1","group":"g","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[]},{"sceneKey":"scene_2","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"checks":[],"outcomes":[{"key":"out_2","group":"g","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[]}]}
+{"masterNotes":"N","skillTags":[],"heroTags":[],"relations":[],"variables":[],"endings":[{"key":"end_0","titleRu":"E-ru","titleEn":"E-en","priority":0,"conditions":[],"isFallback":false},{"key":"end_1","titleRu":"E-ru","titleEn":"E-en","priority":1,"conditions":[],"isFallback":true}],"scenes":[{"sceneKey":"scene_0","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"checks":[],"outcomes":[{"key":"out_0","group":"g","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hiddenTable":[]},{"sceneKey":"scene_1","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"checks":[],"outcomes":[{"key":"out_1","group":"g","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hiddenTable":[]},{"sceneKey":"scene_2","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"checks":[],"outcomes":[{"key":"out_2","group":"g","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hiddenTable":[]}]}
 \`\`\`
 
 ## Что вернуть сейчас
@@ -761,7 +869,7 @@ exports[`prompts, EXTENDED > match snapshots with no heroes > texts 1`] = `
 Образец формы. Имена, роли, предметы и ситуации из него не использовать:
 \`\`\`json
 {
-  "version": 2,
+  "version": 3,
   "pass": "texts",
   "scenes": [
     {
@@ -846,14 +954,29 @@ exports[`prompts, STANDARD > match snapshots with heroes > skeleton 1`] = `
 
 ## Механика проверок
 - Проверок за игру: 3-4.
-- SKILL: только d20 + характеристика (0..+3) против сложности. Помощь +2. Натуральная 20 - всегда успех, натуральная 1 - всегда провал.
+- SKILL: только d20 + характеристика (0..+3) против сложности. Натуральная 20 - всегда успех, натуральная 1 - всегда провал.
 - Сложность только из набора: 8 (легко), 12 (обычно), 15 (трудно), 18 (почти предел).
 - Сильная сторона роли даёт +5 (\`trait\`: \`strength:<ключ роли>\`), слабость -3.
 - SCALE: кубик d6 без бонусов, \`trait\` и \`dc\` - null, исход по диапазону.
 - У каждой проверки своя группа исходов (\`group\`); в сцене может быть несколько проверок.
 - Если бросает каждый герой в фокусе - по проверке на роль с полем \`role\`. Иначе \`role\`: null, кто бросает, решает ведущий.
-- Бросок ставь только там, где исход меняет переменные или текст перехода. Квоты на разные кубики нет.
+- Бросок ставь только там, где исход меняет переменные или текст перехода.
 - Слабость каждой роли хотя бы раз за игру реально мешает. Запиши в \`masterNotes\`, в какой сцене это происходит.
+
+## Кубики-модификаторы
+- В проверке SKILL бросают от 1 до 3 кубиков: главный d20, не больше одного кубика бонуса и одного кубика помехи. Приложение подключает их само по полям каркаса.
+- Бонус d4 (в среднем +2,5): помогает другой герой или проверка профильная для роли бросающего, а её характеристика не его сильная сторона.
+- Помеха d6 вычитается (в среднем -3,5): опасная сцена или у героя нет нужного умения. Помеха сильнее помощи.
+- Бонусы не складываются: берётся лучший кубик, помощь сверх него даёт +1. Несколько помех - один d6. Слабость -3 складывается с помехой.
+- Шанс успеха одного d20 без бонусов: DC 8 - 65%, DC 12 - 45%, DC 15 - 30%, DC 18 - 15%. Каждый +1 или -1 меняет его примерно на 5%. Выбирай сложность с учётом кубиков, которые подключит эта проверка.
+- Число кубиков должно меняться от проверки к проверке: в игре есть проверки и на один, и на два, и на три кубика.
+- \`isHazardous\`: true - помеха на всех проверках сцены. Таких сцен 1-3 за игру, остальные false.
+
+## Умения героев
+- \`skillTags\`: 4-8 умений под эту игру. Умение говорит, может ли герой это делать.
+- \`heroTags\`: у каждой роли 1-3 умения, у каждого умения хотя бы одна роль. Роли и умения - по точным ключам.
+- \`requiredTag\`: ключ умения у проверок SKILL, где профессия очевидно важна, иначе null.
+- \`favoredRole\`: ключ роли, для которой проверка профильная, но идёт не по её сильной стороне; 1-2 раза за игру на героя, иначе null.
 
 ## Состояние игры (переменные)
 - Придумай ровно 3 переменных под сюжет этой игры.
@@ -906,7 +1029,7 @@ exports[`prompts, STANDARD > match snapshots with heroes > skeleton 1`] = `
 Образец формы. Имена, роли, предметы и ситуации из него не использовать:
 \`\`\`json
 {
-  "version": 2,
+  "version": 3,
   "pass": "skeleton",
   "masterNotes": "<заметки ведущему об игре>",
   "variables": [
@@ -973,6 +1096,21 @@ exports[`prompts, STANDARD > match snapshots with heroes > skeleton 1`] = `
       "isFallback": true
     }
   ],
+  "skillTags": [
+    {
+      "key": "<ключ умения>",
+      "labelRu": "<название>",
+      "labelEn": "<название>"
+    }
+  ],
+  "heroTags": [
+    {
+      "role": "<ключ роли>",
+      "tags": [
+        "<ключ умения>"
+      ]
+    }
+  ],
   "scenes": [
     {
       "sceneKey": "<ключ сцены>",
@@ -989,7 +1127,9 @@ exports[`prompts, STANDARD > match snapshots with heroes > skeleton 1`] = `
           "die": 20,
           "trait": "<ключ характеристики>",
           "dc": "<число>",
-          "role": null
+          "role": null,
+          "requiredTag": "<ключ умения>",
+          "favoredRole": "<ключ роли>"
         },
         {
           "group": "<группа 2>",
@@ -1075,7 +1215,8 @@ exports[`prompts, STANDARD > match snapshots with heroes > skeleton 1`] = `
           "labelRu": "<подпись картинки>",
           "labelEn": "<подпись картинки>"
         }
-      ]
+      ],
+      "isHazardous": false
     }
   ]
 }
@@ -1087,6 +1228,8 @@ exports[`prompts, STANDARD > match snapshots with heroes > skeleton 1`] = `
 - У каждой проверки исходы покрывают все результаты.
 - Всё, что в заметках названо «запомните» или «повлияет позже», выражено эффектом исхода.
 - Каждая сцена верна при любых исходах предыдущих.
+- Число кубиков меняется от проверки к проверке.
+- У каждой роли есть умения, у каждого умения есть хотя бы одна роль; все \`requiredTag\` есть в списке умений.
 - Слабость каждой роли сработала хотя бы раз.
 - Использованы только ключи ролей и характеристик из «Данных игры».
 - Логистика героев сходится.
@@ -1122,7 +1265,7 @@ exports[`prompts, STANDARD > match snapshots with heroes > texts 1`] = `
 
 ## Проверенный каркас
 \`\`\`json
-{"masterNotes":"N","variables":[],"endings":[{"key":"end_0","titleRu":"E-ru","titleEn":"E-en","priority":0,"conditions":[],"isFallback":false},{"key":"end_1","titleRu":"E-ru","titleEn":"E-en","priority":1,"conditions":[],"isFallback":true}],"scenes":[{"sceneKey":"scene_0","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"checks":[],"outcomes":[{"key":"out_0","group":"g","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[]},{"sceneKey":"scene_1","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"checks":[],"outcomes":[{"key":"out_1","group":"g","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[]},{"sceneKey":"scene_2","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"checks":[],"outcomes":[{"key":"out_2","group":"g","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[]}]}
+{"masterNotes":"N","skillTags":[],"heroTags":[],"variables":[],"endings":[{"key":"end_0","titleRu":"E-ru","titleEn":"E-en","priority":0,"conditions":[],"isFallback":false},{"key":"end_1","titleRu":"E-ru","titleEn":"E-en","priority":1,"conditions":[],"isFallback":true}],"scenes":[{"sceneKey":"scene_0","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"checks":[],"outcomes":[{"key":"out_0","group":"g","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false},{"sceneKey":"scene_1","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"checks":[],"outcomes":[{"key":"out_1","group":"g","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false},{"sceneKey":"scene_2","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"checks":[],"outcomes":[{"key":"out_2","group":"g","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false}]}
 \`\`\`
 
 ## Что вернуть сейчас
@@ -1169,7 +1312,7 @@ exports[`prompts, STANDARD > match snapshots with heroes > texts 1`] = `
 Образец формы. Имена, роли, предметы и ситуации из него не использовать:
 \`\`\`json
 {
-  "version": 2,
+  "version": 3,
   "pass": "texts",
   "scenes": [
     {
@@ -1251,12 +1394,21 @@ exports[`prompts, STANDARD > match snapshots with no heroes > skeleton 1`] = `
 
 ## Механика проверок
 - Проверок за игру: 3-4.
-- SKILL: только d20 + характеристика (0..+3) против сложности. Помощь +2. Натуральная 20 - всегда успех, натуральная 1 - всегда провал.
+- SKILL: только d20 + характеристика (0..+3) против сложности. Натуральная 20 - всегда успех, натуральная 1 - всегда провал.
 - Сложность только из набора: 8 (легко), 12 (обычно), 15 (трудно), 18 (почти предел).
 - SCALE: кубик d6 без бонусов, \`trait\` и \`dc\` - null, исход по диапазону.
 - У каждой проверки своя группа исходов (\`group\`); в сцене может быть несколько проверок.
 - \`role\` всегда null.
-- Бросок ставь только там, где исход меняет переменные или текст перехода. Квоты на разные кубики нет.
+- Бросок ставь только там, где исход меняет переменные или текст перехода.
+
+## Кубики-модификаторы
+- В проверке SKILL бросают от 1 до 3 кубиков: главный d20, не больше одного кубика бонуса и одного кубика помехи. Приложение подключает их само по полям каркаса.
+- Бонус d4 (в среднем +2,5): помогает другой герой или проверка профильная для роли бросающего, а её характеристика не его сильная сторона.
+- Помеха d6 вычитается (в среднем -3,5): опасная сцена или у героя нет нужного умения. Помеха сильнее помощи.
+- Бонусы не складываются: берётся лучший кубик, помощь сверх него даёт +1. Несколько помех - один d6.
+- Шанс успеха одного d20 без бонусов: DC 8 - 65%, DC 12 - 45%, DC 15 - 30%, DC 18 - 15%. Каждый +1 или -1 меняет его примерно на 5%. Выбирай сложность с учётом кубиков, которые подключит эта проверка.
+- Число кубиков должно меняться от проверки к проверке: в игре есть проверки и на один, и на два, и на три кубика.
+- \`isHazardous\`: true - помеха на всех проверках сцены. Таких сцен 1-3 за игру, остальные false.
 
 ## Состояние игры (переменные)
 - Придумай ровно 3 переменных под сюжет этой игры.
@@ -1308,7 +1460,7 @@ exports[`prompts, STANDARD > match snapshots with no heroes > skeleton 1`] = `
 Образец формы. Имена, роли, предметы и ситуации из него не использовать:
 \`\`\`json
 {
-  "version": 2,
+  "version": 3,
   "pass": "skeleton",
   "masterNotes": "<заметки ведущему об игре>",
   "variables": [
@@ -1475,7 +1627,8 @@ exports[`prompts, STANDARD > match snapshots with no heroes > skeleton 1`] = `
           "labelRu": "<подпись картинки>",
           "labelEn": "<подпись картинки>"
         }
-      ]
+      ],
+      "isHazardous": false
     }
   ]
 }
@@ -1487,6 +1640,7 @@ exports[`prompts, STANDARD > match snapshots with no heroes > skeleton 1`] = `
 - У каждой проверки исходы покрывают все результаты.
 - Всё, что в заметках названо «запомните» или «повлияет позже», выражено эффектом исхода.
 - Каждая сцена верна при любых исходах предыдущих.
+- Число кубиков меняется от проверки к проверке.
 - Использованы только ключи ролей и характеристик из «Данных игры».
 - Логистика героев сходится.
 - В игре нет имён, ролей, предметов и ситуаций из пояснений и образцов этого запроса.
@@ -1518,7 +1672,7 @@ exports[`prompts, STANDARD > match snapshots with no heroes > texts 1`] = `
 
 ## Проверенный каркас
 \`\`\`json
-{"masterNotes":"N","variables":[],"endings":[{"key":"end_0","titleRu":"E-ru","titleEn":"E-en","priority":0,"conditions":[],"isFallback":false},{"key":"end_1","titleRu":"E-ru","titleEn":"E-en","priority":1,"conditions":[],"isFallback":true}],"scenes":[{"sceneKey":"scene_0","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"checks":[],"outcomes":[{"key":"out_0","group":"g","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[]},{"sceneKey":"scene_1","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"checks":[],"outcomes":[{"key":"out_1","group":"g","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[]},{"sceneKey":"scene_2","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"checks":[],"outcomes":[{"key":"out_2","group":"g","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[]}]}
+{"masterNotes":"N","skillTags":[],"heroTags":[],"variables":[],"endings":[{"key":"end_0","titleRu":"E-ru","titleEn":"E-en","priority":0,"conditions":[],"isFallback":false},{"key":"end_1","titleRu":"E-ru","titleEn":"E-en","priority":1,"conditions":[],"isFallback":true}],"scenes":[{"sceneKey":"scene_0","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"checks":[],"outcomes":[{"key":"out_0","group":"g","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false},{"sceneKey":"scene_1","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"checks":[],"outcomes":[{"key":"out_1","group":"g","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false},{"sceneKey":"scene_2","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"checks":[],"outcomes":[{"key":"out_2","group":"g","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false}]}
 \`\`\`
 
 ## Что вернуть сейчас
@@ -1564,7 +1718,7 @@ exports[`prompts, STANDARD > match snapshots with no heroes > texts 1`] = `
 Образец формы. Имена, роли, предметы и ситуации из него не использовать:
 \`\`\`json
 {
-  "version": 2,
+  "version": 3,
   "pass": "texts",
   "scenes": [
     {

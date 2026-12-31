@@ -22,7 +22,12 @@ import {
   type GenerationGameData,
   type ImportProblem,
 } from "@/ecosystems/living-chronicles/generation/types";
-import { gameStateInputSchema, sceneCheckInputSchema, sceneOutcomeInputSchema } from "./game-state-schemas";
+import {
+  gameStateInputSchema,
+  hiddenTableSchema,
+  sceneCheckInputSchema,
+  sceneOutcomeInputSchema,
+} from "./game-state-schemas";
 
 export const saveGenerationSchema = z.object({
   mode: z.enum(["append", "replace"]),
@@ -89,6 +94,7 @@ const limits = z.object({
     z.object({
       checks: z.array(sceneCheckInputSchema).max(8),
       outcomes: z.array(sceneOutcomeInputSchema).max(24),
+      hiddenTable: hiddenTableSchema,
       tasks: z.array(z.unknown()).max(20),
       illustrations: z.array(z.unknown()).max(20),
     }),
@@ -133,6 +139,8 @@ export function buildGenerationRows(skeleton: GameSkeleton, texts: GameTexts, sl
       contentRu: written?.contentRu ?? "",
       contentEn: written?.contentEn ?? "",
       hostOnlyNotes: written?.hostOnlyNotes ?? "",
+      isHazardous: scene.isHazardous,
+      hiddenTable: scene.hiddenTable,
       tasks: (written?.tasks ?? []).map((task) => ({
         textRu: task.textRu,
         textEn: task.textEn,
@@ -145,6 +153,8 @@ export function buildGenerationRows(skeleton: GameSkeleton, texts: GameTexts, sl
         traitKey: check.trait,
         dc: check.dc,
         heroSlotId: slotId(check.role),
+        requiredTag: check.requiredTag,
+        favoredSlotId: slotId(check.favoredRole),
       })),
       outcomes: scene.outcomes.map((outcome) => {
         const transition = written?.outcomes.find((item) => item.key === outcome.key);

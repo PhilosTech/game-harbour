@@ -1,5 +1,6 @@
 import type { z } from "zod";
-import { GENERATION_FORMAT_VERSION, type ImportProblem } from "../types";
+import { GENERATION_FORMAT_VERSION, SUPPORTED_FORMAT_VERSIONS, type ImportProblem } from "../types";
+import { pairKey } from "./keys";
 import type { SkeletonPatch, TextsPatch } from "./patch";
 import { keyPath } from "./paths";
 import { problem } from "./problems";
@@ -61,6 +62,8 @@ function duplicateProblems(patch: SkeletonPatch & TextsPatch): ImportProblem[] {
     ...report("variable_key_duplicate", "variables.", patch.variables?.map((item) => item.key) ?? []),
     ...report("ending_key_duplicate", "endings.", patch.endings?.map((item) => item.key) ?? []),
     ...report("scene_key_duplicate", "", patch.scenes?.map((item) => item.sceneKey) ?? []),
+    ...report("tag_key_duplicate", "skillTags.", patch.skillTags?.map((item) => item.key) ?? []),
+    ...report("relation_duplicate", "relations.", patch.relations?.map(pairKey) ?? []),
     ...(patch.scenes ?? []).flatMap((scene) => [
       ...report("outcome_key_duplicate", `${scene.sceneKey}.outcomes.`, scene.outcomes?.map((item) => item.key) ?? []),
     ]),
@@ -87,7 +90,7 @@ export function parseAnswer(raw: string): ParsedAnswer {
   if (!isObject(answer) || answer.version === undefined) {
     return { status: "v1", repaired, truncated, problems: [] };
   }
-  if (Number(answer.version) !== GENERATION_FORMAT_VERSION) {
+  if (!SUPPORTED_FORMAT_VERSIONS.includes(Number(answer.version))) {
     const detail = `"version" must be ${GENERATION_FORMAT_VERSION}`;
     return {
       status: "failed",

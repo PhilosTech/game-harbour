@@ -4,12 +4,13 @@ import { buildFixPrompt, buildSkeletonPrompt, buildTextsPrompt, getForbiddenWord
 import { heroGame, noHeroGame, params, skeleton } from "./fixtures";
 
 const LEVELS = ["STANDARD", "EXTENDED"] as const;
+const skilledGame = { ...heroGame, skills: [{ key: "skill_a", labelRu: "K-ru", labelEn: "K-en" }] };
 const GAMES = [
   ["heroes", heroGame],
   ["no heroes", noHeroGame],
 ] as const;
 const LOCALES: GenerationLanguage[] = ["ru", "en"];
-const FORMAT_VALUES = /^(<[^<>]+>|skeleton|texts|COUNTER|FLAG|CHOICE|CHECK|SKILL|SCALE|success|failure|add|set|gte|choice)$/;
+const FORMAT_VALUES = /^(<[^<>]+>|skeleton|texts|COUNTER|FLAG|CHOICE|CHECK|SKILL|SCALE|success|failure|add|set|gte|choice|CONFLICT)$/;
 const request = { sceneKeys: ["scene_0", "scene_1"], endingKeys: ["end_0"] };
 
 function sampleStrings(prompt: string): string[] {
@@ -39,6 +40,45 @@ describe.each(LEVELS)("prompts, %s", (level) => {
         buildFixPrompt("texts", [], params({ level }), locale),
       ];
       for (const value of prompts.flatMap(sampleStrings)) expect(value).toMatch(FORMAT_VALUES);
+    }
+  });
+});
+
+/** Words only the extended level may use. */
+const EXTENDED_ONLY = /\bd(8|10|12)\b|[Rr]elation|[Оо]тношени|[Hh]idden (event|table)|hiddenTable|[Сс]крыт\S* событи|BOND|CONFLICT|[Сс]вязк/;
+
+describe("dice rules by level", () => {
+  const prompts = (level: (typeof LEVELS)[number], locale: GenerationLanguage) => [
+    buildSkeletonPrompt(skilledGame, params({ level }), locale),
+    buildTextsPrompt(skilledGame, params({ level }), skeleton(3), request, locale),
+    buildFixPrompt("skeleton", [], params({ level }), locale),
+    buildFixPrompt("texts", [], params({ level }), locale),
+  ];
+
+  it.each(LOCALES)("the standard level never mentions extended mechanics (%s)", (locale) => {
+    for (const prompt of prompts("STANDARD", locale)) expect(prompt).not.toMatch(EXTENDED_ONLY);
+  });
+
+  it.each(LOCALES)("each level asks for its own parts (%s)", (locale) => {
+    const [standard] = prompts("STANDARD", locale);
+    const [extended] = prompts("EXTENDED", locale);
+    for (const part of ["skillTags", "heroTags", "requiredTag", "favoredRole", "isHazardous"]) {
+      expect(standard).toContain(part);
+      expect(extended).toContain(part);
+    }
+    for (const part of ["relations", "hiddenTable", "d8", "d10", "d12"]) expect(extended).toContain(part);
+  });
+
+  it.each(LEVELS)("asks to reuse the game's skills and keeps examples out, %s", (level) => {
+    for (const locale of LOCALES) {
+      const prompt = buildSkeletonPrompt(skilledGame, params({ level }), locale);
+      expect(prompt).toContain("`skill_a`");
+      for (const value of sampleStrings(prompt)) expect(value).toMatch(FORMAT_VALUES);
+      // Rules about the new parts name fields and dice only, never a quoted or sample value.
+      const rules = prompt.split("\n## ").filter((part) => /d4|skillTags|hiddenTable|`relations`/.test(part.split("\n")[0] + part));
+      for (const part of rules.filter((part) => !part.includes("```"))) {
+        expect(part.replace(/«Данных игры»|"Game data"/g, "")).not.toMatch(/«[^»]+»|"[^"]+"/);
+      }
     }
   });
 });

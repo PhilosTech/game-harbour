@@ -6,8 +6,9 @@ export function dumpSkeleton({ params }: PromptContext, skeleton: GameSkeleton):
   const unused = Object.entries(LANGUAGE_SUFFIX)
     .filter(([language]) => !params.languages.some((used) => used === language))
     .map(([, suffix]) => suffix);
+  const hidden = params.level === "EXTENDED" ? [] : ["relations", "hiddenTable"];
   const json = JSON.stringify(skeleton, (key, value: unknown) =>
-    unused.some((suffix) => key.endsWith(suffix)) ? undefined : value,
+    hidden.includes(key) || unused.some((suffix) => key.endsWith(suffix)) ? undefined : value,
   );
   return ["```json", json, "```"].join("\n");
 }

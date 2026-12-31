@@ -12,7 +12,26 @@ const EMPTY_GAME = {
   masterNotes: "",
   heroes: [],
   traits: [],
+  skills: [],
 };
+
+const LIST_PARTS = ["variables", "endings", "skillTags", "heroTags", "relations"];
+
+/** Top-level parts the problems point at; anything else is a scene key. */
+function partsToResend(problems: ImportProblem[]): string[] {
+  const parts = problems.flatMap(({ path }) => {
+    const [head, next] = path.split(".");
+    if (!head) return [];
+    return [next && LIST_PARTS.includes(head) ? `${head}.${next}` : head];
+  });
+  return [...new Set(parts)];
+}
+
+/** A merged fix cannot delete items, so these need a full replacement. */
+function needsWholeSkeleton({ code, path }: ImportProblem): boolean {
+  const isBrokenEntry = /^(heroTags|relations)\./.test(path) && ["unknown_hero_slot", "relation_invalid"].includes(code);
+  return code.endsWith("_count_mismatch") || isBrokenEntry;
+}
 
 /** Sent into the same AI chat, so the game data and the format are already known there. */
 export function buildFixPrompt(
@@ -23,9 +42,11 @@ export function buildFixPrompt(
 ): string {
   const context = createPromptContext(EMPTY_GAME, params, locale);
   const { t } = context;
-  const lists = pass === "skeleton" ? ["variables", "endings", "scenes"] : ["scenes", "endings"];
-  // A merged fix cannot delete items, so a wrong ending count needs a full replacement.
-  const isWhole = pass === "skeleton" && problems.some((problem) => problem.code.endsWith("_count_mismatch"));
+  const isExtended = params.level === "EXTENDED";
+  const diceLists = ["skillTags", "heroTags", ...(isExtended ? ["relations"] : [])];
+  const lists = pass === "skeleton" ? ["variables", "endings", "scenes", ...diceLists] : ["scenes", "endings"];
+  const isWhole = pass === "skeleton" && problems.some(needsWholeSkeleton);
+  const resend = partsToResend(problems).join(", ");
   const part = [t("<исправленный элемент целиком>", "<whole corrected element>")];
 
   return joinSections([
@@ -36,8 +57,8 @@ export function buildFixPrompt(
     section(t("Что вернуть", "What to return"), [
       isWhole
         ? t(
-            "- Каркас целиком: `masterNotes`, все переменные, все концовки и все сцены, а не только исправленные.",
-            "- The complete skeleton: `masterNotes`, all variables, all endings and all scenes, not only the corrected ones.",
+            `- Каркас целиком: \`masterNotes\`, все переменные, все концовки, все сцены и списки ${diceLists.map((list) => `\`${list}\``).join(", ")}, а не только исправленные.`,
+            `- The complete skeleton: \`masterNotes\`, all variables, all endings, all scenes and the lists ${diceLists.map((list) => `\`${list}\``).join(", ")}, not only the corrected ones.`,
           )
         : pass === "skeleton"
         ? t(
@@ -51,6 +72,16 @@ export function buildFixPrompt(
       isWhole
         ? t("- Ключи не переименовывай.", "- Do not rename keys.")
         : t("- Ключи не переименовывай; остальное не повторяй. Списки без исправлений не включай.", "- Do not rename keys; do not repeat the rest. Omit lists with no corrections."),
+      !isWhole && resend ? t(`- Пришли заново: ${resend}.`, `- Resend: ${resend}.`) : null,
+      !isWhole && pass === "skeleton"
+        ? t(
+            "- Умения - по `key`, умения героев (`heroTags`) - по `role`, каждый элемент целиком.",
+            "- Skills by `key`, hero skills (`heroTags`) by `role`, each element in full.",
+          )
+        : null,
+      !isWhole && pass === "skeleton" && isExtended
+        ? t("- Отношения - по паре ролей.", "- Relations by their pair of roles.")
+        : null,
       t(
         `- Формат и языки те же: ${params.languages.join(", ")}.`,
         `- Same format and languages: ${params.languages.join(", ")}.`,

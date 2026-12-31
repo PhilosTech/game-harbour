@@ -7,6 +7,8 @@ export const DEFAULT_TRAIT_MAX = 3;
 export const DEFAULT_STRENGTH_BONUS = 5;
 export const DEFAULT_WEAKNESS_PENALTY = 3;
 
+export const SKILL_COUNT = { min: 4, max: 8 };
+
 export const SCENE_TEXT_LENGTH = "600-900";
 export const EPILOGUE_LENGTH = "400-700";
 

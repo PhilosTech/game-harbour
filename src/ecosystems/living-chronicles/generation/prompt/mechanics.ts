@@ -1,5 +1,4 @@
 import {
-  HELP_BONUS,
   NATURAL_FAILURE,
   NATURAL_SUCCESS,
   SCALE_DIE_SIDES_BY_LEVEL,
@@ -15,13 +14,14 @@ export function buildMechanicsRules({ t, params, hasHeroes, gameData }: PromptCo
   const [easy, medium, hard, extreme] = SKILL_DCS;
   const checks = CHECKS_PER_GAME[params.level];
   const hasSkill = hasHeroes || gameData.traits.length > 0;
+  const isExtended = params.level === "EXTENDED";
 
   return section(t("Механика проверок", "Check mechanics"), [
     t(`- Проверок за игру: ${checks}.`, `- Checks per game: ${checks}.`),
     hasSkill
       ? t(
-          `- SKILL: только d${SKILL_DIE_SIDES} + характеристика (0..+${DEFAULT_TRAIT_MAX}) против сложности. Помощь +${HELP_BONUS}. Натуральная ${NATURAL_SUCCESS} - всегда успех, натуральная ${NATURAL_FAILURE} - всегда провал.`,
-          `- SKILL: only d${SKILL_DIE_SIDES} + trait (0..+${DEFAULT_TRAIT_MAX}) against a DC. Help +${HELP_BONUS}. A natural ${NATURAL_SUCCESS} always succeeds, a natural ${NATURAL_FAILURE} always fails.`,
+          `- SKILL: только d${SKILL_DIE_SIDES} + характеристика (0..+${DEFAULT_TRAIT_MAX}) против сложности. Натуральная ${NATURAL_SUCCESS} - всегда успех, натуральная ${NATURAL_FAILURE} - всегда провал.`,
+          `- SKILL: only d${SKILL_DIE_SIDES} + trait (0..+${DEFAULT_TRAIT_MAX}) against a DC. A natural ${NATURAL_SUCCESS} always succeeds, a natural ${NATURAL_FAILURE} always fails.`,
         )
       : t("- Характеристик нет, поэтому проверки только в режиме SCALE.", "- There are no traits, so use SCALE checks only."),
     hasSkill
@@ -30,7 +30,13 @@ export function buildMechanicsRules({ t, params, hasHeroes, gameData }: PromptCo
           `- DC only from this set: ${easy} (easy), ${medium} (normal), ${hard} (hard), ${extreme} (near the limit).`,
         )
       : null,
-    hasHeroes
+    hasHeroes && isExtended
+      ? t(
+          `- Сильная сторона роли (\`trait\`: \`${STRENGTH_TRAIT_PREFIX}<ключ роли>\`) даёт кубик d8 вместо плоского бонуса, слабость -${DEFAULT_WEAKNESS_PENALTY}.`,
+          `- A role's strength (\`trait\`: \`${STRENGTH_TRAIT_PREFIX}<role key>\`) gives a d8 instead of a flat bonus, its weakness -${DEFAULT_WEAKNESS_PENALTY}.`,
+        )
+      : null,
+    hasHeroes && !isExtended
       ? t(
           `- Сильная сторона роли даёт +${DEFAULT_STRENGTH_BONUS} (\`trait\`: \`${STRENGTH_TRAIT_PREFIX}<ключ роли>\`), слабость -${DEFAULT_WEAKNESS_PENALTY}.`,
           `- A role's strength gives +${DEFAULT_STRENGTH_BONUS} (\`trait\`: \`${STRENGTH_TRAIT_PREFIX}<role key>\`), its weakness -${DEFAULT_WEAKNESS_PENALTY}.`,
@@ -51,8 +57,8 @@ export function buildMechanicsRules({ t, params, hasHeroes, gameData }: PromptCo
         )
       : t("- `role` всегда null.", "- `role` is always null."),
     t(
-      "- Бросок ставь только там, где исход меняет переменные или текст перехода. Квоты на разные кубики нет.",
-      "- Add a roll only where the outcome changes variables or the transition text. There is no quota of die types.",
+      "- Бросок ставь только там, где исход меняет переменные или текст перехода.",
+      "- Add a roll only where the outcome changes variables or the transition text.",
     ),
     hasHeroes
       ? t(

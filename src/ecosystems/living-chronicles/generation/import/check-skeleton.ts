@@ -1,7 +1,13 @@
-import { SCALE_DIE_SIDES_BY_LEVEL, validateGameState } from "@/ecosystems/living-chronicles/game-state";
+import {
+  SCALE_DIE_SIDES_BY_LEVEL,
+  validateGameState,
+  type ValidationIssue,
+} from "@/ecosystems/living-chronicles/game-state";
 import type { GameSkeleton, ImportProblem, SkeletonScene } from "../types";
+import { diceWarnings, dropExtendedParts } from "./check-dice";
 import { missingTexts, type ImportContext } from "./context";
 import { collectTexts, findForbiddenWords, type LocatedText } from "./forbidden-words";
+import { pairKey } from "./keys";
 import { normalizeSkeleton } from "./normalize";
 import { problem } from "./problems";
 import { findUnreachableEndings, sharedGroups } from "./reachability";
@@ -9,13 +15,16 @@ import { templatePathToKeys, toGameStateTemplate } from "./template";
 
 function validatorProblems(skeleton: GameSkeleton, context: ImportContext): ImportProblem[] {
   const result = validateGameState(toGameStateTemplate(skeleton, context.params, context.data));
+  const path = (issue: ValidationIssue) => templatePathToKeys(skeleton, context.data, issue);
+  // Unknown roles of a pair are reported by referenceProblems; only a doubled role is left for the validator.
+  const errors = result.errors.filter((issue) => {
+    const found = /^relations\[(\d+)\]$/.exec(issue.path);
+    const relation = found ? skeleton.relations[Number(found[1])] : null;
+    return issue.code !== "relation_invalid" || !relation || relation.roleA === relation.roleB;
+  });
   return [
-    ...result.errors.map((issue) =>
-      problem("error", issue.code, templatePathToKeys(skeleton, issue), issue.message),
-    ),
-    ...result.warnings.map((issue) =>
-      problem("warning", issue.code, templatePathToKeys(skeleton, issue), issue.message),
-    ),
+    ...errors.map((issue) => problem("error", issue.code, path(issue), issue.message)),
+    ...result.warnings.map((issue) => problem("warning", issue.code, path(issue), issue.message)),
   ];
 }
 
@@ -47,6 +56,7 @@ function coverageProblems(scene: SkeletonScene, context: ImportContext): ImportP
 function textProblems(skeleton: GameSkeleton, context: ImportContext): ImportProblem[] {
   const { languages } = context.params;
   return [
+    ...skeleton.skillTags.flatMap((skill) => missingTexts(skill, "label", `skillTags.${skill.key}`, languages)),
     ...skeleton.variables.flatMap((variable) => [
       ...missingTexts(variable, "label", `variables.${variable.key}`, languages),
       ...(variable.options ?? []).flatMap((option) =>
@@ -56,6 +66,9 @@ function textProblems(skeleton: GameSkeleton, context: ImportContext): ImportPro
     ...skeleton.endings.flatMap((ending) => missingTexts(ending, "title", `endings.${ending.key}`, languages)),
     ...skeleton.scenes.flatMap((scene) => [
       ...missingTexts(scene, "summary", scene.sceneKey, languages),
+      ...scene.hiddenTable.flatMap((row) =>
+        missingTexts(row, "text", `${scene.sceneKey}.hiddenTable.${row.min}-${row.max}`, languages),
+      ),
       ...scene.outcomes.flatMap((outcome) =>
         missingTexts(outcome, "label", `${scene.sceneKey}.outcomes.${outcome.key}`, languages),
       ),
@@ -111,13 +124,15 @@ function designWarnings(skeleton: GameSkeleton): ImportProblem[] {
 
 function referenceProblems(skeleton: GameSkeleton, context: ImportContext): ImportProblem[] {
   const heroKeys = new Set(context.data.heroes.map((hero) => hero.key));
-  return skeleton.scenes.flatMap((scene) =>
-    scene.focusRoles
+  const unknown = (roles: string[], path: string) =>
+    roles
       .filter((role) => !heroKeys.has(role))
-      .map((role) =>
-        problem("error", "unknown_hero_slot", `${scene.sceneKey}.focusRoles`, `Unknown hero "${role}"`, { role }),
-      ),
-  );
+      .map((role) => problem("error", "unknown_hero_slot", path, `Unknown hero "${role}"`, { role }));
+  return [
+    ...skeleton.scenes.flatMap((scene) => unknown(scene.focusRoles, `${scene.sceneKey}.focusRoles`)),
+    ...skeleton.heroTags.flatMap((item) => unknown([item.role], `heroTags.${item.role}`)),
+    ...skeleton.relations.flatMap((item) => unknown([item.roleA, item.roleB], `relations.${pairKey(item)}`)),
+  ];
 }
 
 function countProblems(skeleton: GameSkeleton, context: ImportContext): ImportProblem[] {
@@ -149,19 +164,23 @@ function skeletonTexts(skeleton: GameSkeleton): LocatedText[] {
     ...skeleton.variables.flatMap((item) => collectTexts(item, `variables.${item.key}`)),
     ...skeleton.endings.flatMap((item) => collectTexts(item, `endings.${item.key}`)),
     ...skeleton.scenes.flatMap((item) => collectTexts(item, item.sceneKey)),
+    ...skeleton.skillTags.flatMap((item) => collectTexts(item, `skillTags.${item.key}`)),
+    ...skeleton.relations.flatMap((item) => collectTexts(item, `relations.${pairKey(item)}`)),
   ];
 }
 
 /** Returns the skeleton with silent fixes applied; that is the one to keep in the draft. */
 export function checkSkeleton(input: GameSkeleton, context: ImportContext) {
-  const skeleton = normalizeSkeleton(input, context.data);
+  const { skeleton, dropped } = dropExtendedParts(normalizeSkeleton(input, context.data), context.params.level);
   const problems = [
+    ...dropped,
     ...validatorProblems(skeleton, context),
     ...countProblems(skeleton, context),
     ...skeleton.scenes.flatMap((scene) => coverageProblems(scene, context)),
     ...referenceProblems(skeleton, context),
     ...textProblems(skeleton, context),
     ...designWarnings(skeleton),
+    ...diceWarnings(skeleton, context),
     ...findForbiddenWords(skeletonTexts(skeleton), context),
   ];
   return { skeleton, problems };
