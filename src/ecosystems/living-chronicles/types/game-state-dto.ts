@@ -63,7 +63,7 @@ export type SceneOutcomeDto = {
   effects: Effect[];
 };
 
-export type FocusHeroes = "ONE" | "FEW" | "MOST" | "ALL";
+export type FocusHeroes = "AUTO" | "ONE" | "FEW" | "MOST" | "ALL";
 
 /** Stored generation form values; the same shape the prompt builders take. */
 export type GenerationSettings = GenerationParams;

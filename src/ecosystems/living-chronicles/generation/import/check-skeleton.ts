@@ -3,6 +3,7 @@ import {
   validateGameState,
   type ValidationIssue,
 } from "@/ecosystems/living-chronicles/game-state";
+import { maxFocusHeroes } from "../focus";
 import type { GameSkeleton, ImportProblem, SkeletonScene } from "../types";
 import { diceWarnings, dropExtendedParts } from "./check-dice";
 import { missingTexts, type ImportContext } from "./context";
@@ -122,6 +123,24 @@ function designWarnings(skeleton: GameSkeleton): ImportProblem[] {
   return [...unused, ...unreachable, ...weakFinals, ...unfocused];
 }
 
+function focusWarnings(skeleton: GameSkeleton, context: ImportContext): ImportProblem[] {
+  const heroKeys = context.data.heroes.map((hero) => hero.key);
+  const max = maxFocusHeroes(context.params.focusHeroes, heroKeys.length);
+  const crowded = skeleton.scenes
+    .filter((scene) => scene.focusRoles.length > max)
+    .map((scene) => {
+      const actual = scene.focusRoles.length;
+      const detail = `At most ${max} roles in focus, got ${actual}: keep only those the scene needs`;
+      return problem("warning", "too_many_in_focus", scene.sceneKey, detail, { max, actual });
+    });
+
+  const used = new Set(skeleton.scenes.flatMap((scene) => scene.focusRoles));
+  const idle = heroKeys.filter((key) => !used.has(key));
+  if (idle.length === 0 || max * skeleton.scenes.length < heroKeys.length) return crowded;
+  const roles = idle.join(", ");
+  return [...crowded, problem("warning", "role_never_in_focus", "scenes", `Never in focus: ${roles}`, { roles })];
+}
+
 function referenceProblems(skeleton: GameSkeleton, context: ImportContext): ImportProblem[] {
   const heroKeys = new Set(context.data.heroes.map((hero) => hero.key));
   const unknown = (roles: string[], path: string) =>
@@ -180,6 +199,7 @@ export function checkSkeleton(input: GameSkeleton, context: ImportContext) {
     ...referenceProblems(skeleton, context),
     ...textProblems(skeleton, context),
     ...designWarnings(skeleton),
+    ...focusWarnings(skeleton, context),
     ...diceWarnings(skeleton, context),
     ...findForbiddenWords(skeletonTexts(skeleton), context),
   ];

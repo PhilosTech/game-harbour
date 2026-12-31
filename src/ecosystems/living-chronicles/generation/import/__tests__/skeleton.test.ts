@@ -50,6 +50,17 @@ describe("checkSkeleton", () => {
     expect(codes(mutate)).toContain(code);
   });
 
+  it("limits the heroes in focus by the setting", () => {
+    const found = (focusHeroes: "AUTO" | "ALL") =>
+      checkSkeleton(skeleton(), context({ focusHeroes })).problems.map((item) => item.code);
+    expect(found("ALL")).toEqual([]);
+    expect(found("AUTO")).toEqual(["too_many_in_focus", "too_many_in_focus"]);
+  });
+
+  it("reports a hero who never gets a task", () => {
+    expect(codes((d) => d.scenes.forEach((s) => (s.focusRoles = ["alpha"])))).toEqual(["role_never_in_focus"]);
+  });
+
   it("requires only the chosen languages", () => {
     const draft = skeleton();
     draft.endings[0].titleRu = "";

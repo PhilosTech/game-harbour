@@ -1,4 +1,4 @@
-import type { FocusHeroes } from "@/ecosystems/living-chronicles/types/game-state-dto";
+import { isEveryoneBusy } from "../focus";
 import type { GameSkeleton, GameTexts, ImportProblem } from "../types";
 import { heroKeyResolver, missingTexts, type ImportContext } from "./context";
 import { collectTexts, findForbiddenWords } from "./forbidden-words";
@@ -101,11 +101,8 @@ export function applyTextsBatch(
     : { accepted: true, texts: merged, problems };
 }
 
-const MAX_FOCUS: Record<FocusHeroes, number> = { ONE: 1, FEW: 3, MOST: Infinity, ALL: Infinity };
-
 function focusWarnings(texts: GameTexts, skeleton: GameSkeleton, context: ImportContext): ImportProblem[] {
-  // With more heroes than two scenes can hold, a gap is unavoidable and not worth a fix request.
-  if (context.data.heroes.length > MAX_FOCUS[context.params.focusHeroes] * 2) return [];
+  if (!isEveryoneBusy(context.params.focusHeroes)) return [];
   const byKey = new Map(texts.scenes.map((scene) => [scene.sceneKey, scene]));
   const rolesInScene = skeleton.scenes.map((scene) => {
     const written = byKey.get(scene.sceneKey);

@@ -540,8 +540,9 @@
       }
     },
     "endingCount": "Концовок",
-    "focusHeroesTitle": "Героев в фокусе сцены",
+    "focusHeroesTitle": "Скольким героям давать задание в сцене",
     "focusHeroes": {
+      "AUTO": "По смыслу сцены",
       "ONE": "Один",
       "FEW": "2-3",
       "MOST": "Большинство",
@@ -897,6 +898,8 @@
       "variable_unused": "Переменная не используется в концовках.",
       "ending_unreachable": "Концовка, похоже, недостижима.",
       "final_scene_no_impact": "Финальная сцена не влияет на концовки.",
+      "too_many_in_focus": "Слишком много заданий в сцене: героев {actual}, лучше не больше {max}.",
+      "role_never_in_focus": "За всю игру нет ни одного задания: {roles}.",
       "scene_without_focus": "В сцене нет ролей в фокусе.",
       "content_length": "Длина текста {length}, ожидается {min}-{max}.",
       "epilogue_length": "Длина эпилога {length}, ожидается {min}-{max}.",

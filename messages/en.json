@@ -540,8 +540,9 @@
       }
     },
     "endingCount": "Endings",
-    "focusHeroesTitle": "Heroes in focus per scene",
+    "focusHeroesTitle": "How many heroes get a task per scene",
     "focusHeroes": {
+      "AUTO": "As the scene calls for",
       "ONE": "One",
       "FEW": "2-3",
       "MOST": "Most",
@@ -897,6 +898,8 @@
       "variable_unused": "No ending uses this variable.",
       "ending_unreachable": "This ending looks unreachable.",
       "final_scene_no_impact": "A final scene does not affect the endings.",
+      "too_many_in_focus": "Too many tasks in the scene: {actual} heroes, {max} at most is better.",
+      "role_never_in_focus": "No task in the whole game: {roles}.",
       "scene_without_focus": "No roles are in focus in this scene.",
       "content_length": "Text length is {length}, expected {min}-{max}.",
       "epilogue_length": "Epilogue length is {length}, expected {min}-{max}.",

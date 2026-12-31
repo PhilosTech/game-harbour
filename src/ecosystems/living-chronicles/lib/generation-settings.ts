@@ -3,7 +3,7 @@ import { DEFAULT_LEVEL, type DifficultyLevel } from "@/ecosystems/living-chronic
 import type { FocusHeroes, GenerationSettings } from "@/ecosystems/living-chronicles/types/game-state-dto";
 
 export const DIFFICULTY_LEVELS = ["STANDARD", "EXTENDED"] as const satisfies readonly DifficultyLevel[];
-export const FOCUS_HEROES = ["ONE", "FEW", "MOST", "ALL"] as const satisfies readonly FocusHeroes[];
+export const FOCUS_HEROES = ["AUTO", "ONE", "FEW", "MOST", "ALL"] as const satisfies readonly FocusHeroes[];
 export const ENDING_COUNT_MIN = 2;
 export const ENDING_COUNT_MAX = 4;
 export const SCENE_COUNT_MIN = 3;
@@ -18,8 +18,8 @@ export const LANGUAGES = ["ru", "en"] as const;
 type LevelDefaults = Pick<GenerationSettings, "sceneCount" | "variableCount" | "endingCount" | "focusHeroes">;
 
 export const LEVEL_DEFAULTS: Record<DifficultyLevel, LevelDefaults> = {
-  STANDARD: { sceneCount: 6, variableCount: 3, endingCount: 3, focusHeroes: "FEW" },
-  EXTENDED: { sceneCount: 9, variableCount: 4, endingCount: 4, focusHeroes: "MOST" },
+  STANDARD: { sceneCount: 6, variableCount: 3, endingCount: 3, focusHeroes: "AUTO" },
+  EXTENDED: { sceneCount: 9, variableCount: 4, endingCount: 4, focusHeroes: "AUTO" },
 };
 
 const integer = (min: number, max: number) => z.number().int().min(min).max(max);

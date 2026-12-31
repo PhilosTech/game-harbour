@@ -1,8 +1,16 @@
 import type { FocusHeroes } from "@/ecosystems/living-chronicles/types/game-state-dto";
+import { isEveryoneBusy, maxFocusHeroes } from "../focus";
 import { section, type PromptContext } from "./context";
 
-function focusLabel({ t }: PromptContext, focus: FocusHeroes): string {
+function focusLabel({ t, gameData }: PromptContext, focus: FocusHeroes): string {
   switch (focus) {
+    case "AUTO": {
+      const max = maxFocusHeroes(focus, gameData.heroes.length);
+      return t(
+        `от 1 до ${max}, по смыслу сцены: только те, кому в ней есть что делать. Число меняется от сцены к сцене, это не норма, которую надо заполнить`,
+        `1 to ${max}, as the scene calls for: only those with something real to do in it. The number varies from scene to scene; it is not a quota to fill`,
+      );
+    }
     case "ONE":
       return t("одна роль", "one role");
     case "FEW":
@@ -38,13 +46,18 @@ export function buildFocusRules(context: PromptContext): string {
     hasHeroes
       ? [
           t(
-            `- Героев в фокусе сцены: ${focusLabel(context, params.focusHeroes)}. Их ключи - в \`focusRoles\`; каждый из них получает именное задание, плюс по желанию одно общее задание группы.`,
-            `- Heroes in focus per scene: ${focusLabel(context, params.focusHeroes)}. Put their keys in \`focusRoles\`; each gets a named task, plus optionally one group task.`,
+            `- Героев в фокусе сцены: ${focusLabel(context, params.focusHeroes)}. Их ключи - в \`focusRoles\`; каждый из них получает именное задание, остальные - нет. Одно общее задание группы - только если его требует сцена.`,
+            `- Heroes in focus per scene: ${focusLabel(context, params.focusHeroes)}. Put their keys in \`focusRoles\`; each gets a named task, the others do not. Add one group task only if the scene calls for it.`,
           ),
-          t(
-            "- Ни одна роль не остаётся без именного задания две сцены подряд. Если при таком фокусе это невозможно, чередуй роли равномерно.",
-            "- No role goes without a named task two scenes in a row. If this focus size makes that impossible, rotate roles evenly.",
-          ),
+          isEveryoneBusy(params.focusHeroes)
+            ? t(
+                "- Ни одна роль не остаётся без именного задания две сцены подряд. Если при таком фокусе это невозможно, чередуй роли равномерно.",
+                "- No role goes without a named task two scenes in a row. If this focus size makes that impossible, rotate roles evenly.",
+              )
+            : t(
+                "- За игру каждая роль получает хотя бы одно именное задание, нагрузка ролей примерно равная. Пропускать сцены нормально: не придумывай задание, только чтобы занять роль.",
+                "- Over the game every role gets at least one named task, with a roughly even load. Sitting scenes out is fine: never invent a task just to keep a role busy.",
+              ),
         ]
       : [
           t(
