@@ -181,11 +181,22 @@ export default async function BridgePage({ params }: Props) {
                         sceneCount={game._count.scenes}
                       />
                     )}
-                    {activeSessionByGameId.has(game.id) ? null : (
+                    {activeSessionByGameId.has(game.id) ? null : game.visibility === "PUBLIC" ? (
                       <GameActionButton
-                        path={`/api/games/${game.id}/${game.visibility === "PUBLIC" ? "publish" : "archive"}`}
-                        method={game.visibility === "PUBLIC" ? "DELETE" : "POST"}
-                        label={t(game.visibility === "PUBLIC" ? "makePrivate" : "archiveGame")}
+                        path={`/api/games/${game.id}`}
+                        method="DELETE"
+                        label={t("deletePublicGame")}
+                        confirmText={t("deletePublicGameConfirm", {
+                          title: pickLocalizedGameText(locale, game.titleRu, game.titleEn),
+                          sessions: game._count.liveSessions,
+                        })}
+                        isDanger
+                      />
+                    ) : (
+                      <GameActionButton
+                        path={`/api/games/${game.id}/archive`}
+                        method="POST"
+                        label={t("archiveGame")}
                       />
                     )}
                   </div>

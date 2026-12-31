@@ -20,7 +20,7 @@ export function PublishGameButton({
   const isBlocked = sceneCount === 0;
 
   const onPublish = async () => {
-    if (isBlocked) {
+    if (isBlocked || !window.confirm(t("publishConfirm"))) {
       return;
     }
     setIsLoading(true);

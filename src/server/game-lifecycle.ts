@@ -18,13 +18,6 @@ async function assertNobodyPlays(hostId: string, gameId: string): Promise<void> 
   if (running > 0) throw new GameError("The game has a running session", "HAS_ACTIVE_SESSION");
 }
 
-/** Hides a public game from other hosts; only then can it be edited, archived or deleted. */
-export async function makeGamePrivate(hostId: string, gameId: string): Promise<void> {
-  await assertHostOwnsGame(hostId, gameId);
-  await assertNobodyPlays(hostId, gameId);
-  await db.gameTemplate.update({ where: { id: gameId }, data: { visibility: GameVisibility.PRIVATE } });
-}
-
 export async function getHostArchivedGames(hostId: string) {
   return db.gameTemplate.findMany({
     where: { hostId, archivedAt: { not: null } },
@@ -47,7 +40,7 @@ export async function archiveGame(hostId: string, gameId: string): Promise<void>
     where: { id: gameId, visibility: GameVisibility.PRIVATE },
     data: { archivedAt: new Date() },
   });
-  if (count === 0) throw new GameError("Make the game private first", "PUBLIC_GAME");
+  if (count === 0) throw new GameError("A public game cannot be archived", "PUBLIC_GAME");
 }
 
 export async function restoreGame(hostId: string, gameId: string): Promise<void> {
@@ -55,16 +48,20 @@ export async function restoreGame(hostId: string, gameId: string): Promise<void>
   await db.gameTemplate.update({ where: { id: gameId }, data: { archivedAt: null } });
 }
 
-/** Deletes the game with its scenes, played sessions and pictures. */
-export async function deleteArchivedGame(hostId: string, gameId: string): Promise<void> {
+/** Deletes an archived or a public game with its scenes, played sessions and pictures. */
+export async function deleteGame(hostId: string, gameId: string): Promise<void> {
   await assertHostOwnsGame(hostId, gameId);
   await assertNobodyPlays(hostId, gameId);
 
   const images = await listGameImageUrls(gameId);
   // The condition is repeated here in case the game was restored in another tab.
   const { count } = await db.gameTemplate.deleteMany({
-    where: { id: gameId, hostId, visibility: GameVisibility.PRIVATE, archivedAt: { not: null } },
+    where: {
+      id: gameId,
+      hostId,
+      OR: [{ archivedAt: { not: null } }, { visibility: GameVisibility.PUBLIC }],
+    },
   });
-  if (count === 0) throw new GameError("Only archived games can be deleted", "NOT_ARCHIVED");
+  if (count === 0) throw new GameError("Archive the private game first", "NOT_ARCHIVED");
   await deleteReleasedImages(images);
 }

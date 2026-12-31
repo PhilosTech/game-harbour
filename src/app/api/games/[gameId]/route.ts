@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
-import { deleteArchivedGame } from "@/server/game-lifecycle";
+import { deleteGame } from "@/server/game-lifecycle";
 import { GameError, updateHostGame } from "@/server/games";
 import { gameErrorResponse } from "../game-error-response";
 
@@ -44,7 +44,7 @@ export async function PATCH(request: Request, context: RouteContext) {
   }
 }
 
-/** Only for archived games. */
+/** Only for archived and public games. */
 export async function DELETE(_request: Request, context: RouteContext) {
   const session = await auth();
   if (!session?.user?.id) {
@@ -53,7 +53,7 @@ export async function DELETE(_request: Request, context: RouteContext) {
 
   try {
     const { gameId } = await context.params;
-    await deleteArchivedGame(session.user.id, gameId);
+    await deleteGame(session.user.id, gameId);
     return NextResponse.json({ ok: true });
   } catch (error) {
     return gameErrorResponse(error);

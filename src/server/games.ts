@@ -112,7 +112,7 @@ export async function getHostOwnGames(hostId: string) {
     where: { hostId, archivedAt: null },
     orderBy: { updatedAt: "desc" },
     include: {
-      _count: { select: { scenes: true } },
+      _count: { select: { scenes: true, liveSessions: true } },
     },
   });
 }
@@ -159,9 +159,15 @@ export async function createHostGame(
   });
 }
 
-export async function duplicateGameForHost(
+/** A private copy to edit, of an own game or of anybody's public one. */
+export function duplicateGameForHost(hostId: string, sourceGameId: string) {
+  return copyGame(hostId, sourceGameId, GameVisibility.PRIVATE);
+}
+
+async function copyGame(
   hostId: string,
   sourceGameId: string,
+  visibility: GameVisibility,
 ) {
   const source = await db.gameTemplate.findFirst({
     where: { id: sourceGameId },
@@ -198,20 +204,22 @@ export async function duplicateGameForHost(
   }
   assertNotArchived(source);
 
-  const slug = await createUniqueGameSlug(`${source.slug}-copy`);
+  const isPublic = visibility === GameVisibility.PUBLIC;
+  const slug = await createUniqueGameSlug(`${source.slug}-${isPublic ? "public" : "copy"}`);
 
   const copy = await db.$transaction(async (tx) => {
     const game = await tx.gameTemplate.create({
       data: {
         hostId,
         slug,
-        titleRu: `${source.titleRu} (копия)`,
-        titleEn: `${source.titleEn} (copy)`,
+        titleRu: isPublic ? source.titleRu : `${source.titleRu} (копия)`,
+        titleEn: isPublic ? source.titleEn : `${source.titleEn} (copy)`,
         descriptionRu: source.descriptionRu,
         descriptionEn: source.descriptionEn,
         coverUrl: source.coverUrl,
+        masterNotes: source.masterNotes,
         status: GameStatus.DRAFT,
-        visibility: GameVisibility.PRIVATE,
+        visibility,
         traitPointsPerStat: source.traitPointsPerStat,
         defaultStrengthValue: source.defaultStrengthValue,
         defaultWeaknessValue: source.defaultWeaknessValue,
@@ -899,35 +907,11 @@ export async function assertGameIsEditable(hostId: string, gameId: string) {
   return game;
 }
 
-export async function makeGamePublic(hostId: string, gameId: string) {
-  const game = await db.gameTemplate.findUnique({
-    where: { id: gameId },
-    select: { hostId: true, visibility: true, archivedAt: true },
-  });
-
-  if (!game) {
-    throw new GameError("Game not found", "NOT_FOUND");
-  }
-
-  if (game.hostId !== hostId) {
-    throw new GameError("Forbidden", "FORBIDDEN");
-  }
-  assertNotArchived(game);
-
-  if (game.visibility === GameVisibility.PUBLIC) {
-    return db.gameTemplate.findUniqueOrThrow({
-      where: { id: gameId },
-      include: { _count: { select: { scenes: true } } },
-    });
-  }
-
+/** Publishes a read-only copy; the private game stays with its author and can be edited further. */
+export async function publishGameCopy(hostId: string, gameId: string) {
+  await assertGameIsEditable(hostId, gameId);
   await assertGameHasScenes(gameId);
-
-  return db.gameTemplate.update({
-    where: { id: gameId },
-    data: { visibility: GameVisibility.PUBLIC },
-    include: { _count: { select: { scenes: true } } },
-  });
+  return copyGame(hostId, gameId, GameVisibility.PUBLIC);
 }
 
 export async function assertHostOwnsGame(hostId: string, gameId: string) {
