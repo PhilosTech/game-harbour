@@ -1,0 +1,84 @@
+import { describe, expect, it } from "vitest";
+import type { GenerationLanguage } from "../../types";
+import { buildFixPrompt, buildSkeletonPrompt, buildTextsPrompt, getForbiddenWords, planTextBatches } from "..";
+import { heroGame, noHeroGame, params, skeleton } from "./fixtures";
+
+const LEVELS = ["STANDARD", "EXTENDED"] as const;
+const GAMES = [
+  ["heroes", heroGame],
+  ["no heroes", noHeroGame],
+] as const;
+const LOCALES: GenerationLanguage[] = ["ru", "en"];
+const FORMAT_VALUES = /^(<[^<>]+>|skeleton|texts|COUNTER|FLAG|CHOICE|CHECK|SKILL|SCALE|success|failure|add|set|gte|choice)$/;
+const request = { sceneKeys: ["scene_0", "scene_1"], endingKeys: ["end_0"] };
+
+function sampleStrings(prompt: string): string[] {
+  const samples = [...prompt.matchAll(/(?:Образец формы|Sample of form)[^\n]*\n```json\n([\s\S]*?)\n```/g)];
+  expect(samples).toHaveLength(1);
+  const values: string[] = [];
+  const walk = (value: unknown): void => {
+    if (typeof value === "string") values.push(value);
+    else if (value && typeof value === "object") Object.values(value).forEach(walk);
+  };
+  walk(JSON.parse(samples[0][1]));
+  return values;
+}
+
+describe.each(LEVELS)("prompts, %s", (level) => {
+  it.each(GAMES)("match snapshots with %s", (_, game) => {
+    expect(buildSkeletonPrompt(game, params({ level }))).toMatchSnapshot("skeleton");
+    expect(buildTextsPrompt(game, params({ level }), skeleton(3), request)).toMatchSnapshot("texts");
+  });
+
+  it.each(GAMES)("use only placeholders and format values in samples with %s", (_, game) => {
+    for (const locale of LOCALES) {
+      const prompts = [
+        buildSkeletonPrompt(game, params({ level }), locale),
+        buildTextsPrompt(game, params({ level }), skeleton(3), request, locale),
+        buildFixPrompt("skeleton", [], params({ level }), locale),
+        buildFixPrompt("texts", [], params({ level }), locale),
+      ];
+      for (const value of prompts.flatMap(sampleStrings)) expect(value).toMatch(FORMAT_VALUES);
+    }
+  });
+});
+
+describe("languages", () => {
+  it.each([
+    ["ru", /[a-z]En\b|-en\b|английск/],
+    ["en", /[a-z]Ru\b|-ru\b|Russian|русск/],
+  ] as const)("a %s-only game does not request the other one", (language, other) => {
+    const only = params({ languages: [language] });
+    for (const locale of LOCALES) {
+      expect(buildSkeletonPrompt(heroGame, only, locale)).not.toMatch(other);
+      expect(buildTextsPrompt(heroGame, only, skeleton(3), request, locale)).not.toMatch(other);
+    }
+  });
+});
+
+describe("fix prompt", () => {
+  it("lists problems by key", () => {
+    const problem = { severity: "error" as const, code: "c", path: "scene_04.outcomes.failure", detail: "Broken" };
+    expect(buildFixPrompt("skeleton", [problem], params())).toContain("`scene_04.outcomes.failure`: Broken");
+  });
+});
+
+describe("text batches", () => {
+  it.each([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])("cover %i scenes and endings exactly once", (count) => {
+    const source = skeleton(count, 3);
+    const batches = planTextBatches(source);
+    expect(batches.flatMap((batch) => batch.sceneKeys)).toEqual(source.scenes.map((scene) => scene.sceneKey));
+    expect(batches.flatMap((batch) => batch.endingKeys)).toEqual(source.endings.map((ending) => ending.key));
+    expect(batches.at(-1)?.endingKeys).toHaveLength(3);
+    if (count > 1) {
+      for (const batch of batches) {
+        expect(batch.sceneKeys.length).toBeGreaterThanOrEqual(2);
+        expect(batch.sceneKeys.length).toBeLessThanOrEqual(4);
+      }
+    }
+  });
+});
+
+it("has no forbidden words because the prompts carry no examples", () => {
+  expect(getForbiddenWords()).toEqual([]);
+});

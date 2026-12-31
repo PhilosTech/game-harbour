@@ -1,0 +1,91 @@
+import { section, type PromptContext } from "./context";
+import { SCENE_TEXT_LENGTH } from "./limits";
+
+export function buildStoryRules({ t }: PromptContext): string {
+  return section(t("Драма и NPC", "Drama and NPCs"), [
+    t(
+      "- Игра должна оживать за столом: сюрпризы, реакции, выбор со ставкой.",
+      "- The game must come alive at the table: surprises, reactions, choices with stakes.",
+    ),
+    t(
+      "- 2-4 именованных NPC из мира этой игры (заданные ведущим - обязательно): они говорят, скрывают, помогают, мешают.",
+      "- 2-4 named NPCs from this game's world (those given by the host are mandatory): they talk, hide things, help, obstruct.",
+    ),
+    t(
+      "- Каждый NPC появляется минимум в двух сценах и делает что-то важное; сюжетные нити проходят через все три акта.",
+      "- Each NPC appears in at least two scenes and does something that matters; plot threads run through all three acts.",
+    ),
+    t(
+      "- Препятствие - не всегда человек: обстоятельства, нехватка, моральный выбор, время. Минимум одна сцена без противника-NPC.",
+      "- An obstacle is not always a person: circumstances, shortage, moral choice, time. At least one scene has no NPC opponent.",
+    ),
+    t(
+      "- Логистика героев сходится: как прибыли, как уезжают, чем владеют и к чему имеют доступ.",
+      "- The heroes' logistics add up: how they arrived, how they leave, what they own and can access.",
+    ),
+  ]);
+}
+
+export function buildWritingRules({ t, hasHeroes }: PromptContext): string {
+  return section(t("Стиль текста и задания", "Writing style and tasks"), [
+    t(
+      `- Текст сцены: живая короткая проза, ${SCENE_TEXT_LENGTH} символов на каждом языке. Показывай сцену, не пересказывай правила и не решай за игроков.`,
+      `- Scene text: vivid short prose, ${SCENE_TEXT_LENGTH} characters in each language. Show the scene, do not narrate rules or decide for players.`,
+    ),
+    t("- Первая сцена - атмосферное вступление, последняя - сильный финал.", "- The first scene is an atmospheric opening, the last a strong finale."),
+    t(
+      "- Задание: до 120 символов, повелительное, с выбором, ставкой или эмоцией; не повторяет текст сцены. Рутина без риска и спора - плохое задание.",
+      "- A task: up to 120 characters, imperative, with a choice, stake or emotion; it does not repeat the scene text. A chore with no risk or argument is a bad task.",
+    ),
+    hasHeroes
+      ? t("- Именное задание соответствует профилю роли.", "- A named task fits the role's profile.")
+      : null,
+    t("- Задание к сцене с проверкой не дублирует сам бросок.", "- A task in a check scene does not duplicate the roll itself."),
+    t(
+      "- Текст перехода исхода: 1-3 предложения для чтения вслух, описывает последствие.",
+      "- Outcome transition text: 1-3 sentences to read aloud, describing the consequence.",
+    ),
+  ]);
+}
+
+export function buildContentLimits({ t }: PromptContext): string {
+  return section(t("Ограничения контента", "Content restrictions"), [
+    t(
+      "- Без магии, мистики и сверхъестественного в любом сеттинге. Конфликты строятся на людях, технике, среде и случае; необъяснённое допустимо без мистической подоплёки.",
+      "- No magic, mysticism or the supernatural in any setting. Conflict comes from people, technology, environment and chance; the unexplained is fine without a mystical basis.",
+    ),
+    t("- Без расовых, этнических и национальных стереотипов.", "- No racial, ethnic or national stereotypes."),
+    t("- Без реальной политики, религии и пропаганды; ни одна сторона конфликта не однозначно права.", "- No real-world politics, religion or propaganda; no side of a conflict is simply right."),
+    t("- Без жестокого насилия в текстах для игроков, сексуального контента и грубой лексики.", "- No graphic violence in player-facing text, no sexual content, no crude language."),
+    t("- Тёмные темы допустимы, если служат драме и выбору. Игра комфортна для любой аудитории.", "- Dark themes are fine when they serve drama and choice. The game suits any audience."),
+  ]);
+}
+
+export function buildHostNotesRules({ t, params, hasHeroes }: PromptContext): string {
+  const language = params.languages.includes("ru") ? t("русском", "Russian") : t("английском", "English");
+  return section(t("Заметки ведущего", "Host notes"), [
+    t(`- \`masterNotes\` и \`hostOnlyNotes\` пиши на ${language} языке; игроки их не видят.`, `- Write \`masterNotes\` and \`hostOnlyNotes\` in ${language}; players never see them.`),
+    t(
+      "- `masterNotes`: NPC (роль, характер, что скрывает), тайны и общий контекст; читается за две минуты.",
+      "- `masterNotes`: NPCs (role, character, what they hide), secrets and overall context; a two-minute read.",
+    ),
+    hasHeroes
+      ? t(
+          "- `hostOnlyNotes`, три слоя: тайны и скрытый контекст; подсказки, если группа застряла; чья сильная сторона или слабость работает и когда включить штраф.",
+          "- `hostOnlyNotes`, three layers: secrets and hidden context; hints if the group is stuck; whose strength or weakness is in play and when to apply the penalty.",
+        )
+      : t(
+          "- `hostOnlyNotes`, три слоя: тайны и скрытый контекст; подсказки, если группа застряла; кому из участников подойдёт момент по характеристикам.",
+          "- `hostOnlyNotes`, three layers: secrets and hidden context; hints if the group is stuck; who suits the moment by trait.",
+        ),
+  ]);
+}
+
+export function buildIllustrationRules({ t }: PromptContext): string {
+  return section(t("Иллюстрации", "Illustrations"), [
+    t(
+      "- 0-2 слота на сцену, только где картинка нужна: подпись 2-6 слов, называющая место, предмет или NPC этой игры. Без описаний внешнего вида и без URL.",
+      "- 0-2 slots per scene, only where a picture is needed: a 2-6 word label naming a place, object or NPC of this game. No visual description, no URLs.",
+    ),
+  ]);
+}
