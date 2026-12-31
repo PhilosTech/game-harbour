@@ -16,6 +16,7 @@ import {
   type ModifierPlan,
   type RolledDie,
 } from "@/ecosystems/living-chronicles/game-state";
+import { canUseItem } from "./room-add-ons";
 import type { CheckRequestDraft } from "./room-host-action-schema";
 import type { PlayerSnapshot, RoomEventPayload, RoomState } from "./room-events";
 import { findSceneGameData, type RoomGameData } from "./room-game";
@@ -147,6 +148,10 @@ export function validateCheckRequest(
     return { ok: false, error: "Unknown trait" };
   }
 
+  if (draft.itemKey && (!isSkill || !canUseItem(state, draft.itemKey))) {
+    return { ok: false, error: "Item is not available" };
+  }
+
   const helpers = isSkill
     ? [...new Set(draft.helperPlayerIds)].filter((helperId) => helperId !== draft.playerId)
     : [];
@@ -176,6 +181,7 @@ export function validateCheckRequest(
       ...(standInBonus ? { standInBonus } : {}),
       ...(approach ? { approach } : {}),
       ...(modifiers ? { modifiers } : {}),
+      ...(draft.itemKey ? { itemKey: draft.itemKey } : {}),
     },
   };
 }
@@ -224,14 +230,8 @@ export function planPlayerCheckRoll(
   requestId: string,
   rng: () => number,
 ): PlanResult {
-  const pending = state.pendingCheck;
-  if (
-    state.phase !== "ACTIVE" ||
-    !pending ||
-    pending.requestId !== requestId ||
-    pending.playerId !== playerId ||
-    pending.rolledByHost
-  ) {
+  const pending = [state.pendingCheck, state.pairedCheck].find((request) => request?.requestId === requestId);
+  if (state.phase !== "ACTIVE" || !pending || pending.playerId !== playerId || pending.rolledByHost) {
     return planError("No check requested");
   }
   return planCheckRoll(state, pending, rollCheckDice(pending, rng));

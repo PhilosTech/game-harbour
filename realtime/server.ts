@@ -14,7 +14,7 @@ import {
 } from "../src/session-engine/room-host-actions";
 import { linkToRoll } from "../src/session-engine/room-outcomes";
 import { parseHostAction } from "../src/session-engine/room-host-action-schema";
-import { planTaskChoice } from "../src/session-engine/room-tasks";
+import { planHelpOffer, planTaskChoice } from "../src/session-engine/room-tasks";
 import { sanitizeStateForPlayers } from "../src/session-engine/room-sanitize";
 import {
   appendSessionEvent,
@@ -66,6 +66,13 @@ type PlayerTaskChoicePayload = {
   playerId: string;
   taskId: string;
   optionIndex: number;
+};
+
+type PlayerHelpOfferPayload = {
+  sessionId: string;
+  playerId: string;
+  taskId: string;
+  offered: boolean;
 };
 
 type PlayerLobbyActionPayload = {
@@ -373,6 +380,45 @@ io.on("connection", (socket: Socket) => {
         ack?.({ ok: true });
       } catch {
         ack?.({ ok: false, error: "Choice failed" });
+      }
+    },
+  );
+
+  socket.on(
+    "player:help_offer",
+    async (
+      payload: PlayerHelpOfferPayload,
+      ack?: (result: unknown) => void,
+    ) => {
+      try {
+        if (
+          !(await verifyPlayerInSession(payload.sessionId, payload.playerId))
+        ) {
+          ack?.({ ok: false, error: "Invalid player" });
+          return;
+        }
+        const state = await getRoomState(payload.sessionId);
+        if (!state) {
+          ack?.({ ok: false, error: "Session not found" });
+          return;
+        }
+
+        const plan = planHelpOffer(
+          state,
+          payload.playerId,
+          String(payload.taskId ?? ""),
+          payload.offered === true,
+        );
+        if (!plan.ok) {
+          ack?.({ ok: false, error: plan.error });
+          return;
+        }
+
+        await persistAndBroadcast(payload.sessionId, [plan.event]);
+        await emitRoomState(payload.sessionId);
+        ack?.({ ok: true });
+      } catch {
+        ack?.({ ok: false, error: "Offer failed" });
       }
     },
   );

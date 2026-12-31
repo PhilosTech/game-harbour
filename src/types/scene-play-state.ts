@@ -11,6 +11,15 @@ export type VisibleSceneTask = {
   /** Filled only in the state sent to players. */
   isDone?: boolean;
 
+  /** Option index by player id; players get only `voteCounts`. */
+  votes?: Record<string, number>;
+
+  /** Votes per option. */
+  voteCounts?: number[];
+
+  /** Ids of the players who offer to help. */
+  helpers?: string[];
+
   heroSlotId?: string;
 };
 

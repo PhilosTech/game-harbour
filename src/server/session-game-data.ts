@@ -18,6 +18,7 @@ import type {
   OutcomeMatch,
   VariableValue,
 } from "@/ecosystems/living-chronicles/game-state";
+import { readAddOns, readGameAddOns, readSceneAddOns } from "@/ecosystems/living-chronicles/add-ons/schema";
 import { diceConfigSchema, hiddenTableSchema } from "@/ecosystems/living-chronicles/server/game-state-schemas";
 import type { RoomGameData } from "@/session-engine/room-game";
 
@@ -69,6 +70,7 @@ export const sessionGameDataInclude = {
       isHazardous: true,
       hasPersonalEndings: true,
       hiddenTable: true,
+      addOnData: true,
       tasks: { orderBy: { order: "asc" }, select: { id: true, key: true } },
       checks: { orderBy: { order: "asc" } },
       outcomes: { orderBy: { order: "asc" } },
@@ -78,6 +80,7 @@ export const sessionGameDataInclude = {
 
 type GameWithSessionData = {
   generationSettings: Prisma.JsonValue | null;
+  addOnData: Prisma.JsonValue | null;
   heroSlots: GameHeroSlot[];
   traits: GameTrait[];
   variables: GameVariable[];
@@ -85,7 +88,7 @@ type GameWithSessionData = {
   diceConfig: Prisma.JsonValue | null;
   skillTags: GameSkillTag[];
   heroRelations: GameHeroRelation[];
-  scenes: (Pick<GameScene, "sceneKey" | "order" | "isHazardous" | "hasPersonalEndings" | "hiddenTable"> & {
+  scenes: (Pick<GameScene, "sceneKey" | "order" | "isHazardous" | "hasPersonalEndings" | "hiddenTable" | "addOnData"> & {
     tasks: { id: string; key: string | null }[];
     checks: GameSceneCheck[];
     outcomes: GameSceneOutcome[];
@@ -99,6 +102,8 @@ function toLevel(settings: Prisma.JsonValue | null): DifficultyLevel | null {
 export function toRoomGameData(game: GameWithSessionData): RoomGameData {
   return {
     level: toLevel(game.generationSettings),
+    addOns: readAddOns(game.generationSettings),
+    ...readGameAddOns(game.addOnData),
     variables: game.variables.map((variable) => ({
       key: variable.key,
       order: variable.order,
@@ -129,6 +134,7 @@ export function toRoomGameData(game: GameWithSessionData): RoomGameData {
       isHazardous: scene.isHazardous,
       hasPersonalEndings: scene.hasPersonalEndings,
       hiddenTable: parseOr(hiddenTableSchema.nullable(), scene.hiddenTable, null),
+      addOns: readSceneAddOns(scene.addOnData),
       tasks: scene.tasks,
       checks: scene.checks.map((check) => ({
         id: check.id,

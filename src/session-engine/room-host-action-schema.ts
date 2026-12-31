@@ -34,6 +34,8 @@ export const checkRequestDraftSchema = z.object({
       hindrance: z.boolean().optional(),
     })
     .optional(),
+  /** An item the group found, spent on this roll. */
+  itemKey: id.optional(),
   rolledByHost: z.boolean(),
 });
 
@@ -78,6 +80,7 @@ export const hostActionSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("check_requested"),
     request: checkRequestDraftSchema,
+    alongside: z.boolean().optional(),
   }),
   z.object({ type: z.literal("check_cancelled"), requestId: id }),
   z.object({
@@ -87,6 +90,8 @@ export const hostActionSchema = z.discriminatedUnion("type", [
     checkEventId: id.optional(),
   }),
   z.object({ type: z.literal("event_undone"), eventId: id }),
+  z.object({ type: z.literal("costly_success"), eventId: id, variableKey: id }),
+  z.object({ type: z.literal("twist_applied"), sceneKey: id }),
   z.object({ type: z.literal("hidden_rolled"), sceneKey: id }),
   z.object({ type: z.literal("hidden_applied"), sceneKey: id, rowIndex: z.number().int().min(0).max(11) }),
   z.object({

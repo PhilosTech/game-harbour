@@ -203,6 +203,8 @@ export type CheckRequest = {
   approach?: LocalizedLabel;
   /** Phone unavailable. */
   rolledByHost: boolean;
+  /** GameItem.key spent on this roll. */
+  itemKey?: string;
   /** Absent in SCALE rolls, in games without dice roles and in events stored before them: flat bonuses. */
   modifiers?: ModifierPlan;
 };
@@ -230,6 +232,8 @@ export type CheckRoll = {
   /** null for SCALE; natural 20 / natural 1 override. */
   success: boolean | null;
   suggestedOutcomeId: string | null;
+  /** GameItem.key spent on this roll. */
+  itemKey?: string;
 };
 
 export type CheckVerdict = {

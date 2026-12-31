@@ -1,3 +1,4 @@
+import type { AddOn, GameItem, PersonalGoal, SceneAddOns } from "@/ecosystems/living-chronicles/add-ons/types";
 import type {
   CheckDefinition,
   DiceConfig,
@@ -44,6 +45,7 @@ export type RoomSceneGameData = {
   /** Outcome texts here are personal endings: kept for the finale. */
   hasPersonalEndings?: boolean;
   hiddenTable?: HiddenRow[] | null;
+  addOns?: SceneAddOns;
 };
 
 export type RoomTraitRef = {
@@ -76,6 +78,10 @@ export type RoomGameData = {
   diceConfig?: DiceConfig | null;
   skillTags?: RoomSkillTag[];
   relations?: RoomHeroRelation[];
+  /** Optional mechanics of this game; absent = none. */
+  addOns?: AddOn[];
+  goals?: PersonalGoal[];
+  items?: GameItem[];
 };
 
 export function createEmptyRoomGameData(): RoomGameData {

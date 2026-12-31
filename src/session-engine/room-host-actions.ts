@@ -10,6 +10,8 @@ import type { RoomEventPayload, RoomState } from "./room-events";
 import { findSceneGameData } from "./room-game";
 import { planHiddenApply, planHiddenRoll } from "./room-hidden-event";
 import { buildOutcomeEvents, isGroupSettled } from "./room-outcomes";
+import { hasAddOn, planTwist } from "./room-add-ons";
+import { planCostlySuccess } from "./room-costly-success";
 import type { HostAction } from "./room-host-action-schema";
 
 /** Actions with their own DB side effects, handled by the realtime server directly. */
@@ -39,12 +41,22 @@ function planCheckRequested(
   if (!validation.ok) return planError(validation.error);
 
   const { request } = validation;
-  const events: RoomEventPayload[] = [];
-  // A new request replaces the one in flight, e.g. the host rolls for a player whose phone died.
-  if (state.pendingCheck) {
-    events.push({ type: "check_cancelled", requestId: state.pendingCheck.requestId });
+  const { pendingCheck, pairedCheck } = state;
+  const isAlongside = Boolean(action.alongside && pendingCheck);
+  if (isAlongside && (!hasAddOn(state.game, "PAIR_TASKS") || pairedCheck || pendingCheck?.playerId === request.playerId)) {
+    return planError("Two rolls at once are not available");
   }
-  events.push({ type: "check_requested", request });
+  if (request.itemKey && isAlongside && pendingCheck?.itemKey === request.itemKey) {
+    return planError("Item is not available");
+  }
+  const events: RoomEventPayload[] = [];
+  // A new request replaces the ones in flight, e.g. the host rolls for a player whose phone died.
+  if (!isAlongside) {
+    for (const old of [pendingCheck, pairedCheck]) {
+      if (old) events.push({ type: "check_cancelled", requestId: old.requestId });
+    }
+  }
+  events.push({ type: "check_requested", request, ...(isAlongside ? { alongside: true } : {}) });
 
   if (!request.rolledByHost) return planned(...events);
 
@@ -103,7 +115,8 @@ function planEventUndone(
   const canUndo =
     (target?.kind === "outcome_applied" ||
       target?.kind === "variable_adjusted" ||
-      target?.kind === "hidden_applied") &&
+      target?.kind === "hidden_applied" ||
+      target?.kind === "twist_applied") &&
     !target.undone;
   return canUndo ? planned(action) : planError("Nothing to undo");
 }
@@ -139,11 +152,15 @@ export function planHostAction(
     case "check_requested":
       return planCheckRequested(action, state, context);
     case "check_cancelled":
-      return state.pendingCheck?.requestId === action.requestId
+      return [state.pendingCheck, state.pairedCheck].some((request) => request?.requestId === action.requestId)
         ? planned(action)
         : planError("No check requested");
     case "outcome_applied":
       return planOutcomeApplied(action, state);
+    case "costly_success":
+      return planCostlySuccess(state, action.eventId, action.variableKey);
+    case "twist_applied":
+      return planTwist(state, action.sceneKey);
     case "hidden_rolled":
       return planHiddenRoll(state, action.sceneKey, context.rng);
     case "hidden_applied":

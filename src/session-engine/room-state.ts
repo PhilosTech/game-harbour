@@ -1,3 +1,4 @@
+import type { VisibleSceneTask } from "@/types/scene-play-state";
 import type {
   PersistedRoomEvent,
   PlayerSnapshot,
@@ -28,6 +29,12 @@ function completeActiveScene(state: RoomState): RoomState {
     completedSceneKeys,
     activeScene: null,
   };
+}
+
+function withTasks(state: RoomState, change: (task: VisibleSceneTask) => VisibleSceneTask): RoomState {
+  const { activeScene } = state;
+  if (!activeScene) return state;
+  return { ...state, activeScene: { ...activeScene, visibleTasks: activeScene.visibleTasks.map(change) } };
 }
 
 export function buildRoomState(
@@ -133,6 +140,8 @@ export function applyRoomEvent(
               ...(event.options?.length ? { options: event.options } : {}),
               ...(event.heroSlotId ? { heroSlotId: event.heroSlotId } : {}),
               ...(shown?.chosenOption !== undefined ? { chosenOption: shown.chosenOption } : {}),
+              ...(shown?.votes ? { votes: shown.votes } : {}),
+              ...(shown?.helpers ? { helpers: shown.helpers } : {}),
             },
           ]
         : state.activeScene.visibleTasks.filter(
@@ -148,18 +157,19 @@ export function applyRoomEvent(
       };
     }
     case "task_way_chosen":
-      if (!state.activeScene) {
-        return state;
-      }
-      return {
-        ...state,
-        activeScene: {
-          ...state.activeScene,
-          visibleTasks: state.activeScene.visibleTasks.map((task) =>
-            task.id === event.taskId ? { ...task, chosenOption: event.optionIndex } : task,
-          ),
-        },
-      };
+      return withTasks(state, (task) =>
+        task.id === event.taskId ? { ...task, chosenOption: event.optionIndex } : task,
+      );
+    case "task_voted":
+      return withTasks(state, (task) =>
+        task.id === event.taskId ? { ...task, votes: { ...task.votes, [event.playerId]: event.optionIndex } } : task,
+      );
+    case "help_offered":
+      // A hero can help in one place at a time.
+      return withTasks(state, (task) => {
+        const others = task.helpers?.filter((id) => id !== event.playerId) ?? [];
+        return { ...task, helpers: event.offered && task.id === event.taskId ? [...others, event.playerId] : others };
+      });
     case "scene_illustration_visibility": {
       if (!state.activeScene) {
         return state;

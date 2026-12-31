@@ -16,20 +16,31 @@ export const UNDOABLE_EVENT_TYPES = new Set<PersistedRoomEvent["type"]>([
   "outcome_applied",
   "variable_adjusted",
   "hidden_applied",
+  "twist_applied",
 ]);
 
-function withPendingCheck(
+function withPendingChecks(
   state: RoomState,
   pendingCheck: RoomState["pendingCheck"],
+  pairedCheck: RoomState["pairedCheck"] = null,
 ): RoomState {
+  const toPrompt = (request: RoomState["pendingCheck"]) =>
+    request && !request.rolledByHost ? toPlayerCheckPrompt(request) : null;
   return {
     ...state,
     pendingCheck,
-    checkPrompt:
-      pendingCheck && !pendingCheck.rolledByHost
-        ? toPlayerCheckPrompt(pendingCheck)
-        : null,
+    checkPrompt: toPrompt(pendingCheck),
+    pairedCheck,
+    pairedPrompt: toPrompt(pairedCheck),
   };
+}
+
+function withoutCheck(state: RoomState, requestId: string): RoomState {
+  const { pendingCheck, pairedCheck } = state;
+  const [first = null, second = null] = [pendingCheck, pairedCheck].filter(
+    (request) => request !== null && request.requestId !== requestId,
+  );
+  return withPendingChecks(state, first, second);
 }
 
 function upsertNarration(
@@ -58,24 +69,20 @@ export function applyGameStateEvent(
 
   switch (event.type) {
     case "check_requested":
-      return withPendingCheck(
-        { ...state, lastVerdict: null },
-        event.request,
-      );
+      return event.alongside && state.pendingCheck
+        ? withPendingChecks(state, state.pendingCheck, event.request)
+        : withPendingChecks({ ...state, lastVerdict: null }, event.request);
     case "check_cancelled":
-      if (state.pendingCheck?.requestId !== event.requestId) {
+      if (![state.pendingCheck, state.pairedCheck].some((request) => request?.requestId === event.requestId)) {
         return state;
       }
-      return appendJournal(withPendingCheck(state, null), {
+      return appendJournal(withoutCheck(state, event.requestId), {
         ...base,
         kind: "check_cancelled",
         requestId: event.requestId,
       });
     case "check_rolled": {
-      const next =
-        state.pendingCheck?.requestId === event.check.requestId
-          ? withPendingCheck(state, null)
-          : state;
+      const next = withoutCheck(state, event.check.requestId);
       return appendJournal(
         { ...next, lastCheck: event.check, lastCheckEventId: event.id },
         { ...base, kind: "check_rolled", check: event.check },
@@ -125,6 +132,15 @@ export function applyGameStateEvent(
         atLimit: [],
         undone: false,
       });
+    case "twist_applied":
+      return appendJournal(state, {
+        ...base,
+        kind: "twist_applied",
+        sceneKey: event.sceneKey,
+        effects: event.effects,
+        atLimit: [],
+        undone: false,
+      });
     case "event_undone":
       return appendJournal(state, {
         ...base,
@@ -169,7 +185,7 @@ export function applyGameStateEvent(
 /** A new scene starts with no check in flight and no verdict banner. */
 export function resetSceneCheckState(state: RoomState): RoomState {
   return {
-    ...withPendingCheck(state, null),
+    ...withPendingChecks(state, null),
     lastCheck: null,
     lastCheckEventId: null,
     lastVerdict: null,
@@ -180,8 +196,8 @@ export function resetSceneCheckState(state: RoomState): RoomState {
 function toGameStateEvents(events: PersistedRoomEvent[]): GameStateEvent[] {
   const result: GameStateEvent[] = [];
   for (const event of events) {
-    if (event.type === "outcome_applied" || event.type === "hidden_applied") {
-      // Replay treats both the same way: a list of effects that can be undone.
+    if (event.type === "outcome_applied" || event.type === "hidden_applied" || event.type === "twist_applied") {
+      // Replay treats them the same way: a list of effects that can be undone.
       result.push({
         eventId: event.id,
         type: "outcome_applied",
@@ -220,7 +236,10 @@ export function finalizeGameState(
   const undone = new Set(replay.undoneEventIds);
 
   const journal = state.journal.map((entry) =>
-    entry.kind === "outcome_applied" || entry.kind === "variable_adjusted" || entry.kind === "hidden_applied"
+    entry.kind === "outcome_applied" ||
+    entry.kind === "variable_adjusted" ||
+    entry.kind === "hidden_applied" ||
+    entry.kind === "twist_applied"
       ? {
           ...entry,
           atLimit: replay.atLimitByEvent[entry.eventId] ?? [],

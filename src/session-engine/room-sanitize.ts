@@ -1,11 +1,13 @@
 import type { VariableValues } from "@/ecosystems/living-chronicles/game-state";
 import type { HeroSheet, RoomState } from "./room-events";
+import { listFoundItems, listGoals } from "./room-add-ons";
 import type { RoomGameData } from "./room-game";
 import { isTaskSettled } from "./room-tasks";
 
 function sanitizeGameData(game: RoomGameData): RoomGameData {
   return {
     level: game.level,
+    ...(game.addOns?.length ? { addOns: game.addOns } : {}),
     variables: game.variables.filter((variable) => variable.visibleToPlayers),
     endings: [],
     scenes: [],
@@ -24,14 +26,22 @@ function pickVisibleVariables(state: RoomState): VariableValues {
   return visible;
 }
 
-function markDoneTasks(state: RoomState): RoomState["activeScene"] {
+function toPlayerTasks(state: RoomState, playerId?: string): RoomState["activeScene"] {
   const scene = state.activeScene;
   if (!scene) return null;
   return {
     ...scene,
-    visibleTasks: scene.visibleTasks.map((task) =>
-      isTaskSettled(state, scene.sceneKey, task.id) ? { ...task, isDone: true } : task,
-    ),
+    visibleTasks: scene.visibleTasks.map(({ votes, ...task }) => {
+      const ownVote = playerId ? votes?.[playerId] : undefined;
+      return {
+        ...task,
+        ...(isTaskSettled(state, scene.sceneKey, task.id) ? { isDone: true } : {}),
+        ...(votes
+          ? { voteCounts: task.options?.map((_, index) => Object.values(votes).filter((vote) => vote === index).length) }
+          : {}),
+        ...(ownVote !== undefined ? { chosenOption: ownVote } : {}),
+      };
+    }),
   };
 }
 
@@ -40,7 +50,9 @@ function buildHeroSheet(state: RoomState, playerId: string): HeroSheet | null {
   const slot = state.game.heroSlots.find((item) => item.id === slotId);
   if (!slot) return null;
   const { level, skillTags = [], relations = [] } = state.game;
+  const goal = listGoals(state).find((item) => item.heroSlotId === slot.id)?.goal;
   return {
+    ...(goal ? { goal: { textRu: goal.textRu, textEn: goal.textEn } } : {}),
     skills: skillTags.filter((skill) => slot.tags?.includes(skill.key)),
     relations:
       level === "EXTENDED"
@@ -60,13 +72,14 @@ function buildHeroSheet(state: RoomState, playerId: string): HeroSheet | null {
 export function sanitizeStateForPlayers(state: RoomState, playerId?: string): RoomState {
   return {
     ...state,
-    activeScene: markDoneTasks(state),
+    activeScene: toPlayerTasks(state, playerId),
     hostPrivateNotes: [],
     game: sanitizeGameData(state.game),
     variables: pickVisibleVariables(state),
     journal: [],
     appliedOutcomes: [],
     pendingCheck: null,
+    pairedCheck: null,
     lastCheck: null,
     lastCheckEventId: null,
     narrations: state.narrations.filter((narration) => narration.visible),
@@ -76,5 +89,6 @@ export function sanitizeStateForPlayers(state: RoomState, playerId?: string): Ro
     hostNotes: {},
     forecast: null,
     heroSheet: playerId ? buildHeroSheet(state, playerId) : null,
+    inventory: listFoundItems(state).map(({ item: { key, labelRu, labelEn }, isUsed }) => ({ key, labelRu, labelEn, isUsed })),
   };
 }

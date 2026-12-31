@@ -184,6 +184,7 @@ export function buildCheckRoll({
     sides: request.sides,
     dc: request.dc,
     suggestedOutcomeId: suggested?.id ?? null,
+    ...(request.itemKey ? { itemKey: request.itemKey } : {}),
   };
 }
 

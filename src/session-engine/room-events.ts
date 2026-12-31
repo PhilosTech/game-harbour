@@ -54,6 +54,8 @@ export type RoomEventPayload =
       visible: boolean;
     }
   | { type: "task_way_chosen"; taskId: string; optionIndex: number; playerId: string }
+  | { type: "task_voted"; taskId: string; optionIndex: number; playerId: string }
+  | { type: "help_offered"; taskId: string; playerId: string; offered: boolean }
   | {
       type: "scene_illustration_visibility";
       illustrationId: string;
@@ -71,12 +73,14 @@ export type RoomEventPayload =
     }
   | { type: "host_private_note"; text: string }
   | { type: "session_ended" }
-  | { type: "check_requested"; request: CheckRequest }
+  /** `alongside`: a second hero rolls at the same time, the pending request stays. */
+  | { type: "check_requested"; request: CheckRequest; alongside?: boolean }
   | { type: "check_cancelled"; requestId: string }
   | { type: "check_rolled"; check: CheckRoll }
   | { type: "check_verdict"; verdict: CheckVerdict }
   | { type: "hidden_rolled"; sceneKey: string; value: number; rowIndex: number | null }
   | { type: "hidden_applied"; sceneKey: string; rowIndex: number; effects: Effect[] }
+  | { type: "twist_applied"; sceneKey: string; effects: Effect[] }
   | {
       type: "outcome_applied";
       sceneKey: string;
@@ -107,6 +111,10 @@ export type RoomEventPayload =
   | { type: "host_preferences_updated"; autoShowTransition: boolean }
   | { type: "group_skipped"; sceneKey: string; group: string; skipped: boolean }
   | { type: "host_notes_updated"; notes: HostNotesState };
+
+export type LocalizedText = { textRu: string; textEn: string };
+
+export type InventoryItem = { key: string; labelRu: string; labelEn: string; isUsed: boolean };
 
 export type NarrationKind = "transition" | "ending" | "personal" | "alternative";
 
@@ -161,6 +169,7 @@ export type JournalEntry = JournalBase &
         atLimit: string[];
         undone: boolean;
       }
+    | { kind: "twist_applied"; sceneKey: string; effects: Effect[]; atLimit: string[]; undone: boolean }
     | { kind: "event_undone"; targetEventId: string }
     | { kind: "ending_declared"; endingKey: string; manual: boolean }
   );
@@ -172,6 +181,7 @@ export type PersistedRoomEvent = RoomEventPayload & {
 
 /** A player's own skills and relations; never broadcast to the whole room. */
 export type HeroSheet = {
+  goal?: LocalizedText;
   skills: RoomSkillTag[];
   relations: { heroSlotId: string; kind: RelationKind; noteRu: string; noteEn: string }[];
 };
@@ -196,6 +206,9 @@ export type RoomState = {
   /** Host only; players get `checkPrompt` instead. */
   pendingCheck: CheckRequest | null;
   checkPrompt: PlayerCheckPrompt | null;
+  /** The second of two simultaneous rolls; becomes the pending one when the first is made. */
+  pairedCheck: CheckRequest | null;
+  pairedPrompt: PlayerCheckPrompt | null;
   lastCheck: CheckRoll | null;
   lastCheckEventId: string | null;
   lastVerdict: CheckVerdict | null;
@@ -208,6 +221,8 @@ export type RoomState = {
   forecast: EndingForecast | null;
   /** Filled only in the state sent to one player. */
   heroSheet: HeroSheet | null;
+  /** Filled only in the state sent to players; the host derives it. */
+  inventory: InventoryItem[];
 };
 
 /** Sent only to the host channel; everything else is broadcast to the whole room. */
@@ -218,6 +233,7 @@ export const HOST_ONLY_EVENT_TYPES = new Set<RoomEventPayload["type"]>([
   "check_rolled",
   "hidden_rolled",
   "hidden_applied",
+  "twist_applied",
   "outcome_applied",
   "event_undone",
   "variable_adjusted",
@@ -254,6 +270,8 @@ export function createInitialRoomState(
     appliedOutcomes: [],
     pendingCheck: null,
     checkPrompt: null,
+    pairedCheck: null,
+    pairedPrompt: null,
     lastCheck: null,
     lastCheckEventId: null,
     lastVerdict: null,
@@ -264,5 +282,6 @@ export function createInitialRoomState(
     hostNotes: {},
     forecast: null,
     heroSheet: null,
+    inventory: [],
   };
 }
