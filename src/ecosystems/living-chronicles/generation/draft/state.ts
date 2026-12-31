@@ -56,7 +56,7 @@ export function evaluateDraft(draft: GenerationDraft, context: ImportContext) {
   const { skeleton, texts, answer } = draft;
   const checked = skeleton ? checkSkeleton(skeleton, context).problems : [];
   const skeletonProblems = skeleton && !hasErrors(checked) ? [...checked, ...balanceWarnings(skeleton, context)] : checked;
-  const textProblems = skeleton ? checkTexts(texts, skeleton, context) : [];
+  const textProblems = skeleton ? checkTexts(texts, context) : [];
   const missing = skeleton ? listMissingTexts(skeleton, texts) : { sceneKeys: [], endingKeys: [] };
   const answerProblems = answer?.problems ?? [];
   const isAnswerBlocking = answer?.pass === "skeleton" && hasErrors(answerProblems);
@@ -113,6 +113,6 @@ export function pasteAnswer(draft: GenerationDraft, raw: string, context: Import
     const early = problem("error", "texts_before_skeleton", "", "Fix the skeleton before sending texts");
     return { ...draft, answer: report("texts", [early]) };
   }
-  const result = applyTextsBatch(draft.texts, parsed.patch, draft.skeleton, context);
+  const result = applyTextsBatch(draft.texts, parsed.patch, draft.skeleton);
   return { ...draft, texts: result.texts, legacy: null, answer: report("texts", [...parsed.problems, ...result.problems]) };
 }

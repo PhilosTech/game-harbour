@@ -10,7 +10,7 @@ const GAMES = [
   ["no heroes", noHeroGame],
 ] as const;
 const LOCALES: GenerationLanguage[] = ["ru", "en"];
-const FORMAT_VALUES = /^(<[^<>]+>|skeleton|texts|COUNTER|FLAG|CHOICE|CHECK|SKILL|SCALE|success|failure|add|set|gte|choice|CONFLICT)$/;
+const FORMAT_VALUES = /^(<[^<>]+>|skeleton|texts|COUNTER|FLAG|CHOICE|CHECK|SKILL|SCALE|success|failure|add|set|gte|CONFLICT)$/;
 const request = { sceneKeys: ["scene_0", "scene_1"], endingKeys: ["end_0"] };
 
 function sampleStrings(prompt: string): string[] {

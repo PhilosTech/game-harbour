@@ -75,7 +75,7 @@ export function useRollHelper(room: RoomState, sceneKey: string, checks: CheckDe
   const playerId =
     choice.playerId && room.players.some((player) => player.id === choice.playerId)
       ? choice.playerId
-      : (boundRollerId ?? sortRollers(room.players, room.game, check?.requiredTag ?? null)[0]?.id ?? null);
+      : (boundRollerId ?? sortRollers(room.players, room.game, check?.requiredTag ?? null, check?.traitKey)[0]?.id ?? null);
   // A hero in conflict cannot help, even if ticked before the roller changed.
   const helperIds = choice.helperIds.filter(
     (id) => id !== playerId && relationKindBetween(room, playerId, id) !== "CONFLICT",
@@ -138,6 +138,8 @@ export function useRollHelper(room: RoomState, sceneKey: string, checks: CheckDe
     isSkill,
     dc,
     isUnclaimedRole,
+    /** The task names its roller, so the host rarely needs to pick one. */
+    hasBoundRoller: boundRollerId !== null,
     preview,
     override,
     setBonusOverride: (bonus: DiceOverride["bonus"]) => setOverride({ bonus }),

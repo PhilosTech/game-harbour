@@ -7,6 +7,7 @@ import {
   resolveFinalEnding,
   SKILL_DIE_SIDES,
   STRENGTH_TRAIT_PREFIX,
+  waysOfTask,
   type GameStateTemplate,
   type OutcomeDefinition,
   type VariableValues,
@@ -65,6 +66,20 @@ function groupsOf(scene: Scene): OutcomeDefinition[][] {
   return [...groups.values()];
 }
 
+/** The table does each task one way, so the other ways never happen in that game. */
+function chooseWays(scene: Scene, rng: Rng): (group: string) => boolean {
+  const picked = new Map<string, string>();
+  for (const { taskKey } of scene.checks) {
+    if (!taskKey || picked.has(taskKey)) continue;
+    const ways = waysOfTask(scene.checks, taskKey);
+    picked.set(taskKey, ways[Math.floor(rng() * ways.length)].group);
+  }
+  return (group) => {
+    const taskKey = scene.checks.find((check) => check.group === group)?.taskKey;
+    return !taskKey || picked.get(taskKey) === group;
+  };
+}
+
 /** The last decision of the group, played once per option in every game. */
 function splitFinale(template: GameStateTemplate) {
   const last = template.scenes.at(-1);
@@ -90,7 +105,9 @@ export function simulateGames(template: GameStateTemplate, games = GAMES) {
         const face = roll(rng, HIDDEN_DIE_SIDES);
         apply(scene.hiddenTable.find((row) => face >= row.min && face <= row.max)?.effects ?? []);
       }
+      const chosen = chooseWays(scene, rng);
       for (const group of groupsOf(scene)) {
+        if (!chosen(group[0].group)) continue;
         if (finale.includes(group[0])) continue;
         const check = scene.checks.find((item) => item.group === group[0].group);
         const outcome = check ? rollOutcome(scene, check, scene.outcomes, rng) : group[Math.floor(rng() * group.length)];

@@ -37,16 +37,19 @@ export function buildWritingRules({ t, params, hasHeroes }: PromptContext): stri
       : null,
     t("- Первая сцена - атмосферное вступление, последняя - сильный финал.", "- The first scene is an atmospheric opening, the last a strong finale."),
     t(
-      "- Задание: до 120 символов, повелительное, с выбором, ставкой или эмоцией; не повторяет текст сцены. Рутина без риска и спора - плохое задание.",
-      "- A task: up to 120 characters, imperative, with a choice, stake or emotion; it does not repeat the scene text. A chore with no risk or argument is a bad task.",
+      "- Текст задания: до 160 символов, повелительный. Из него ясно, что герой делает прямо сейчас, чего добивается и чем рискует. Он подходит к любому способу из каркаса и не перечисляет их: приложение покажет способы само.",
+      "- Task text: up to 160 characters, imperative. It makes clear what the hero does right now, what they want to achieve and what they risk. It fits every way in the skeleton and does not list them: the app shows the ways itself.",
     ),
     hasHeroes
       ? t("- Именное задание соответствует профилю роли.", "- A named task fits the role's profile.")
       : null,
-    t("- Задание к сцене с проверкой не дублирует сам бросок.", "- A task in a check scene does not duplicate the roll itself."),
     t(
-      "- Текст перехода исхода: 1-3 предложения для чтения вслух, описывает последствие.",
-      "- Outcome transition text: 1-3 sentences to read aloud, describing the consequence.",
+      "- Никаких заданий «расскажи», «опиши» или «вспомни»: каждое решается броском или выбором из каркаса.",
+      "- No tasks to tell, describe or recall something: each one is settled by a roll or a decision from the skeleton.",
+    ),
+    t(
+      "- Текст перехода исхода: 1-3 предложения для чтения вслух. Говорит, что именно вышло у героя и что от этого изменилось; согласуется со способом и эффектами исхода.",
+      "- Outcome transition text: 1-3 sentences to read aloud. It says what came of the hero's action and what changed because of it, in line with the way and the outcome's effects.",
     ),
   ]);
 }

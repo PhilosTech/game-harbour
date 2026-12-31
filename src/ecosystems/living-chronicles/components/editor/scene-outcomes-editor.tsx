@@ -1,26 +1,28 @@
 "use client";
 
-import { newClientId, removeAt, replaceAt, uniqueKey, type EditorRow, type Languages } from "@/ecosystems/living-chronicles/lib/editor-rows";
+import { newClientId, removeAt, replaceAt, type EditorRow, type Languages, type SceneTaskRow } from "@/ecosystems/living-chronicles/lib/editor-rows";
 import type { GameVariableDto, SceneCheckDto, SceneOutcomeDto } from "@/ecosystems/living-chronicles/types/game-state-dto";
 import { useTranslations } from "next-intl";
 import { smallButtonClass } from "./editor-styles";
 import { SceneOutcomeRow } from "./scene-outcome-row";
 
-const DECISION_GROUP = "choice";
-
 type SceneOutcomesEditorProps = {
   outcomes: EditorRow<SceneOutcomeDto>[];
   checks: EditorRow<SceneCheckDto>[];
+  tasks: SceneTaskRow[];
   variables: GameVariableDto[];
   languages: Languages;
   onChange: (outcomes: EditorRow<SceneOutcomeDto>[]) => void;
 };
 
-/** Outcomes shown by group: one block per check, plus decision groups without a roll. */
-export function SceneOutcomesEditor({ outcomes, checks, variables, languages, onChange }: SceneOutcomesEditorProps) {
+/** Outcomes shown by group: one block per check, plus one per task without a roll (a group decision). */
+export function SceneOutcomesEditor({ outcomes, checks, tasks, variables, languages, onChange }: SceneOutcomesEditorProps) {
   const t = useTranslations("gameEditor");
   const checkByGroup = new Map(checks.map((check) => [check.group, check]));
-  const groups = [...new Set([...checks.map((check) => check.group), ...outcomes.map((outcome) => outcome.group)])];
+  const decisions = tasks.map((task) => task.key).filter((key) => !checks.some((check) => check.taskKey === key));
+  const groups = [
+    ...new Set([...checks.map((check) => check.group), ...decisions, ...outcomes.map((outcome) => outcome.group)]),
+  ];
 
   // Inserted after the group's last outcome, so the numbers shown in errors follow the blocks.
   const addOutcome = (group: string) => {
@@ -75,14 +77,6 @@ export function SceneOutcomesEditor({ outcomes, checks, variables, languages, on
           </div>
         );
       })}
-      <button
-        type="button"
-        onClick={() => addOutcome(uniqueKey(DECISION_GROUP, groups))}
-        disabled={outcomes.length >= 24}
-        className={smallButtonClass}
-      >
-        {t("addDecisionGroup")}
-      </button>
     </section>
   );
 }

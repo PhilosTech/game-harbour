@@ -3,9 +3,12 @@ import type { CheckRoll } from "@/ecosystems/living-chronicles/game-state";
 import { createInitialRoomState, type JournalEntry, type RoomState } from "@/session-engine/room-events";
 import type { RoomOutcomeDefinition } from "@/session-engine/room-game";
 import type { SessionSceneData } from "@/types/session-scene";
-import { buildApplyOutcomeAction, buildHideAllButBackground } from "../console-actions";
+import { buildApplyOutcomeAction, buildHideAllButBackground, buildTaskVisibilityAction } from "../console-actions";
 import { formatMissing, traitLabelFor } from "../console-labels";
-import { buildConsoleScene, computeNowSteps, findGroupRollEventId, findSuggestedOutcome } from "../console-scene";
+import { buildConsoleScene, findGroupRollEventId } from "../console-scene";
+import { successChance } from "../console-dice";
+import { computeNowSteps } from "../console-steps";
+import { buildConsoleTasks, isTaskDone } from "../console-tasks";
 
 function scene(order: number, overrides: Partial<SessionSceneData> = {}): SessionSceneData {
   return {
@@ -104,29 +107,75 @@ describe("buildConsoleScene", () => {
 });
 
 describe("computeNowSteps", () => {
-  it("highlights reading first, then checks, and counts skipped groups as done", () => {
+  it("highlights reading first, then tasks, and counts skipped groups as done", () => {
     const room = activeRoom();
     const model = buildConsoleScene(room, scenes)!;
     expect(computeNowSteps(model, room, new Set()).find((step) => !step.done)?.id).toBe("read");
 
     room.activeScene!.textVisible = true;
-    expect(computeNowSteps(model, room, new Set()).find((step) => !step.done)?.id).toBe("checks");
+    expect(computeNowSteps(model, room, new Set()).find((step) => !step.done)?.id).toBe("resolve");
 
     const skipped = new Set(["roll", "choice"]);
     expect(computeNowSteps(model, room, skipped).find((step) => !step.done)?.id).toBe("next");
   });
 });
 
-describe("findSuggestedOutcome", () => {
-  it("takes the latest roll's suggestion while its group is open", () => {
-    const room = activeRoom();
-    room.journal = [rollEntry("e1", roll("roll", "lose")), rollEntry("e2", roll("roll", "win"))];
-    const model = buildConsoleScene(room, scenes)!;
-    expect(findSuggestedOutcome(model)).toMatchObject({ outcome: { id: "win" }, checkEventId: "e2" });
-    expect(findGroupRollEventId(model, "roll")).toBe("e2");
+describe("buildConsoleTasks", () => {
+  const task = (id: string, key: string, heroSlotId: string | null = null) => ({
+    id, key, order: 1, textRu: `Текст ${key}`, textEn: "", heroSlotId,
+  });
+  const way = (id: string, group: string, taskKey: string | null) => ({
+    id, order: 0, group, taskKey, labelRu: id, labelEn: id,
+    mode: "SKILL" as const, die: 20, traitKey: "tech", dc: 12, heroSlotId: null,
+  });
+  const taskScenes = [scene(1, { tasks: [task("t1", "fix", "slot"), task("t2", "vote")] }), scene(3)];
 
-    room.appliedOutcomes = [{ eventId: "e3", sceneKey: "scene_1", group: "roll", outcomeId: "win" }];
-    expect(findSuggestedOutcome(buildConsoleScene(room, scenes)!)).toBeNull();
+  function room(): RoomState {
+    const state = activeRoom();
+    state.game.scenes[0].checks = [way("quick", "g1", "fix"), way("careful", "g2", "fix"), way("extra", "g3", null)];
+    state.game.scenes[0].outcomes = ["g1", "g2", "vote", "vote", "g3"].map((group, index) => outcome(`o${index}`, group));
+    return state;
+  }
+
+  it("collects the ways of a task, decisions and rolls without a task", () => {
+    const items = buildConsoleTasks(buildConsoleScene(room(), taskScenes)!);
+    expect(items.map((item) => [item.id, item.ways.map((check) => check.id), item.groups.map((group) => group.group)])).toEqual([
+      ["t1", ["quick", "careful"], ["g1", "g2"]],
+      ["t2", [], ["vote"]],
+      ["group:g3", ["extra"], ["g3"]],
+    ]);
+  });
+
+  it("is done once any way is settled", () => {
+    const state = room();
+    state.appliedOutcomes = [{ eventId: "e1", sceneKey: "scene_1", group: "g2", outcomeId: "o1" }];
+    const [first, second] = buildConsoleTasks(buildConsoleScene(state, taskScenes)!);
+    expect(first.settled?.group).toBe("g2");
+    expect([isTaskDone(first, new Set()), isTaskDone(second, new Set())]).toEqual([true, false]);
+    expect(isTaskDone(second, new Set(["vote"]))).toBe(true);
+  });
+
+  it("links the latest roll of a group", () => {
+    const state = room();
+    state.journal = [rollEntry("e1", roll("g1", "o0")), rollEntry("e2", roll("g1", "o0"))];
+    const model = buildConsoleScene(state, taskScenes)!;
+    expect(findGroupRollEventId(model, "g1")).toBe("e2");
+    expect(buildConsoleTasks(model)[0].lastRoll?.eventId).toBe("e2");
+  });
+
+  it("shows players the ways or the options with the task", () => {
+    const [first, second] = buildConsoleTasks(buildConsoleScene(room(), taskScenes)!);
+    expect(buildTaskVisibilityAction(first, true, "ru")).toMatchObject({ taskId: "t1", options: ["quick", "careful"], heroSlotId: "slot" });
+    expect(buildTaskVisibilityAction(second, true, "ru")).toMatchObject({ options: ["o2", "o3"], heroSlotId: null });
+  });
+});
+
+describe("successChance", () => {
+  it("counts d20 faces, with 1 and 20 decided by the die", () => {
+    expect(successChance(12, 0, null)).toBe(45);
+    expect(successChance(12, 5, null)).toBe(70);
+    expect(successChance(12, 30, null)).toBe(95);
+    expect(successChance(30, 0, null)).toBe(5);
   });
 });
 

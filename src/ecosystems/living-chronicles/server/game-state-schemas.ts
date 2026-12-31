@@ -100,6 +100,9 @@ export const sceneCheckInputSchema = z.object({
   // Omitted = null.
   requiredTag: z.string().max(MAX_KEY_LENGTH).nullable().optional(),
   favoredSlotId: z.string().max(64).nullable().optional(),
+  taskKey: stateKeySchema.nullable().optional(),
+  labelRu: shortText(160).optional(),
+  labelEn: shortText(160).optional(),
 });
 
 export const sceneOutcomeInputSchema = z

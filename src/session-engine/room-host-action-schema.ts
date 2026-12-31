@@ -64,6 +64,8 @@ export const hostActionSchema = z.discriminatedUnion("type", [
     type: z.literal("scene_task_visibility"),
     taskId: id,
     text: longText,
+    options: z.array(shortText).max(8).optional(),
+    heroSlotId: id.nullable().optional(),
     visible: z.boolean(),
   }),
   z.object({

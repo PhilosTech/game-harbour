@@ -1,12 +1,10 @@
 import type { Condition, Effect, VariableValue } from "@/ecosystems/living-chronicles/game-state";
 import type { GameSkeleton, SkeletonOutcome, SkeletonScene, SkeletonVariable } from "../types";
 
-/** Outcome groups that happen whatever roles are at the table. */
-export function sharedGroups(scene: SkeletonScene): SkeletonOutcome[][] {
-  const roleGroups = new Set(scene.checks.filter((check) => check.role !== null).map((check) => check.group));
+/** Outcome groups of a scene; a task without its hero is handed over, so all of them happen. */
+export function outcomeGroups(scene: SkeletonScene): SkeletonOutcome[][] {
   const groups = new Map<string, SkeletonOutcome[]>();
   for (const outcome of scene.outcomes) {
-    if (roleGroups.has(outcome.group)) continue;
     groups.set(outcome.group, [...(groups.get(outcome.group) ?? []), outcome]);
   }
   return [...groups.values()];
@@ -23,7 +21,7 @@ function applyEffects(variable: SkeletonVariable, start: number, effects: Effect
 function counterBounds(skeleton: GameSkeleton, variable: SkeletonVariable) {
   let low = Number(variable.initial);
   let high = low;
-  for (const group of skeleton.scenes.flatMap(sharedGroups)) {
+  for (const group of skeleton.scenes.flatMap(outcomeGroups)) {
     const lows = group.map((outcome) => applyEffects(variable, low, outcome.effects));
     const highs = group.map((outcome) => applyEffects(variable, high, outcome.effects));
     low = Math.min(...lows);
@@ -34,7 +32,7 @@ function counterBounds(skeleton: GameSkeleton, variable: SkeletonVariable) {
 
 function settableValues(skeleton: GameSkeleton, variable: SkeletonVariable): Set<VariableValue> {
   const values = new Set<VariableValue>([variable.initial]);
-  for (const outcome of skeleton.scenes.flatMap(sharedGroups).flat()) {
+  for (const outcome of skeleton.scenes.flatMap(outcomeGroups).flat()) {
     for (const effect of outcome.effects) {
       if (effect.variableKey === variable.key && effect.op === "set") values.add(effect.value);
     }

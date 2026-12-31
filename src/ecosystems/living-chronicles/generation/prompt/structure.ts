@@ -30,8 +30,8 @@ export function buildStructureRules({ t, params }: PromptContext): string {
       `- Сцен: ровно ${sceneCount}, около ${durationMinutes} минут (около ${perScene} минут на сцену), три акта.`,
       `- Exactly ${sceneCount} scenes, about ${durationMinutes} minutes (about ${perScene} per scene), three acts.`,
     ),
-    t("- Первая сцена - вступление типа STORY, последняя - финальная STORY без проверок.", "- The first scene is a STORY opening, the last is a STORY finale without checks."),
-    t("- Типы сцен: STORY (сюжет) и CHECK (бросок кубика).", "- Scene types: STORY (narrative) and CHECK (dice roll)."),
+    t("- Первая сцена - вступление типа STORY, последняя - финальная STORY: в ней нет бросков, только последнее решение группы.", "- The first scene is a STORY opening, the last is a STORY finale: no rolls, only the group's last decision."),
+    t("- Типы сцен: STORY (главное - сюжет) и CHECK (главное - испытание). Задания есть в каждой сцене.", "- Scene types: STORY (led by the story) and CHECK (led by a trial). Every scene has tasks."),
     t(
       "- Сцены линейны: текст каждой сцены верен при любом исходе любой предыдущей. Всё, что зависит от исхода, - только в тексте перехода этого исхода.",
       "- Scenes are linear: each scene text stays true whatever happened before. Anything that depends on an outcome goes only into that outcome's transition text.",
@@ -46,8 +46,8 @@ export function buildFocusRules(context: PromptContext): string {
     hasHeroes
       ? [
           t(
-            `- Героев в фокусе сцены: ${focusLabel(context, params.focusHeroes)}. Их ключи - в \`focusRoles\`; каждый из них получает именное задание, остальные - нет. Одно общее задание группы - только если его требует сцена.`,
-            `- Heroes in focus per scene: ${focusLabel(context, params.focusHeroes)}. Put their keys in \`focusRoles\`; each gets a named task, the others do not. Add one group task only if the scene calls for it.`,
+            `- Героев в фокусе сцены: ${focusLabel(context, params.focusHeroes)}. Их ключи - в \`focusRoles\`; каждый из них получает именное задание (\`role\`), остальные - нет. Общее задание (\`role\`: null) - только если его требует сцена.`,
+            `- Heroes in focus per scene: ${focusLabel(context, params.focusHeroes)}. Put their keys in \`focusRoles\`; each gets a named task (\`role\`), the others do not. Add a group task (\`role\`: null) only if the scene calls for it.`,
           ),
           isEveryoneBusy(params.focusHeroes)
             ? t(

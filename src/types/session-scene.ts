@@ -3,6 +3,7 @@ import type { SceneType } from "@prisma/client";
 export type SessionSceneTaskData = {
   id: string;
   order: number;
+  key: string | null;
   textRu: string;
   textEn: string;
   heroSlotId: string | null;
@@ -11,7 +12,10 @@ export type SessionSceneTaskData = {
 export type SessionSceneIllustrationData = {
   id: string;
   order: number;
-  imageUrl: string;
+  /** null = an empty slot: the host sees its label, players nothing. */
+  imageUrl: string | null;
+  labelRu: string;
+  labelEn: string;
 };
 
 export type SessionSceneData = {

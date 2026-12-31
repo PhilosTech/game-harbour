@@ -7,8 +7,9 @@ import {
   type PlanResult,
 } from "./room-checks";
 import type { RoomEventPayload, RoomState } from "./room-events";
-import { findSceneGameData, transitionNarrationId } from "./room-game";
+import { findSceneGameData } from "./room-game";
 import { planHiddenApply, planHiddenRoll } from "./room-hidden-event";
+import { buildOutcomeEvents, isGroupSettled } from "./room-outcomes";
 import type { HostAction } from "./room-host-action-schema";
 
 /** Actions with their own DB side effects, handled by the realtime server directly. */
@@ -60,10 +61,9 @@ function planOutcomeApplied(
   );
   if (!outcome) return planError("Outcome not found");
 
-  const groupTaken = state.appliedOutcomes.some(
-    (applied) => applied.sceneKey === action.sceneKey && applied.group === outcome.group,
-  );
-  if (groupTaken) return planError("Outcome already applied in this group");
+  if (isGroupSettled(state, action.sceneKey, outcome.group)) {
+    return planError("Outcome already applied in this group");
+  }
 
   if (
     action.checkEventId !== undefined &&
@@ -74,27 +74,7 @@ function planOutcomeApplied(
     return planError("Check not found");
   }
 
-  const applied: RoomEventPayload = {
-    type: "outcome_applied",
-    sceneKey: action.sceneKey,
-    outcomeId: outcome.id,
-    group: outcome.group,
-    labelRu: outcome.labelRu,
-    labelEn: outcome.labelEn,
-    effects: outcome.effects,
-    ...(action.checkEventId ? { checkEventId: action.checkEventId } : {}),
-  };
-  const hasTransition = Boolean(outcome.textRu?.trim() || outcome.textEn?.trim());
-  if (!state.autoShowTransition || !hasTransition) return planned(applied);
-
-  return planned(applied, {
-    type: "narration_visibility",
-    narrationId: transitionNarrationId(action.sceneKey, outcome.id),
-    kind: "transition",
-    textRu: outcome.textRu ?? "",
-    textEn: outcome.textEn ?? "",
-    visible: true,
-  });
+  return planned(...buildOutcomeEvents(state, action.sceneKey, outcome, action.checkEventId));
 }
 
 function planVariableAdjusted(

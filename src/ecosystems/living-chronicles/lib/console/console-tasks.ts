@@ -1,0 +1,57 @@
+import { linkedGroups, type CheckDefinition, type CheckRequest } from "@/ecosystems/living-chronicles/game-state";
+import type { SessionSceneTaskData } from "@/types/session-scene";
+import type { ConsoleScene, OutcomeGroup, SceneCheckRoll } from "./console-scene";
+
+export type ConsoleTask = {
+  id: string;
+  /** null = a roll or decision of the scene that no task refers to. */
+  task: SessionSceneTaskData | null;
+  /** Alternative ways to do the task; empty = a group decision without dice. */
+  ways: CheckDefinition[];
+  /** Outcome groups, one per way, or the decision's own group. */
+  groups: OutcomeGroup[];
+  /** The group whose outcome settled the task. */
+  settled: OutcomeGroup | null;
+  lastRoll: SceneCheckRoll | null;
+};
+
+/** Everything the scene asks of the heroes, in the order of its tasks. */
+export function buildConsoleTasks(model: ConsoleScene): ConsoleTask[] {
+  const checks = model.game?.checks ?? [];
+  const taken = new Set<string>();
+
+  const build = (id: string, task: SessionSceneTaskData | null, keys: string[]): ConsoleTask => {
+    keys.forEach((key) => taken.add(key));
+    const groups = model.outcomeGroups.filter((group) => keys.includes(group.group));
+    return {
+      id,
+      task,
+      ways: checks.filter((check) => keys.includes(check.group)),
+      groups,
+      settled: groups.find((group) => group.applied) ?? null,
+      lastRoll: model.rolls.findLast((roll) => roll.check.group !== null && keys.includes(roll.check.group)) ?? null,
+    };
+  };
+
+  const tasks = model.scene.tasks.map((task) => {
+    const way = task.key ? checks.find((check) => check.taskKey === task.key) : undefined;
+    return build(task.id, task, way ? linkedGroups(checks, way.group) : task.key ? [task.key] : []);
+  });
+  const others = [...new Set([...checks.map((check) => check.group), ...model.outcomeGroups.map((item) => item.group)])]
+    .filter((group) => !taken.has(group))
+    .map((group) => build(`group:${group}`, null, [group]));
+  return [...tasks, ...others];
+}
+
+export const taskGroupKeys = (item: ConsoleTask): string[] => [
+  ...new Set([...item.ways.map((way) => way.group), ...item.groups.map((group) => group.group)]),
+];
+
+/** Settled, skipped by the host, or nothing to settle. */
+export function isTaskDone(item: ConsoleTask, skippedGroups: ReadonlySet<string>): boolean {
+  return item.settled !== null || taskGroupKeys(item).every((group) => skippedGroups.has(group));
+}
+
+export function isRequestFor(item: ConsoleTask, request: CheckRequest | null): boolean {
+  return Boolean(request?.checkId && item.ways.some((way) => way.id === request.checkId));
+}

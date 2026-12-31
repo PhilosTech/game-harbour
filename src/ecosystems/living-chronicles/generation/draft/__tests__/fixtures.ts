@@ -37,7 +37,8 @@ const scene = (sceneKey: string) => ({
   summaryRu: "Кратко",
   summaryEn: "Short",
   focusRoles: ["engineer"],
-  checks: [{ group: "roll", mode: "SKILL" as const, die: 20, trait: "languages", dc: 12, role: "engineer" }],
+  tasks: [{ key: "repair", role: "engineer" }],
+  checks: [{ group: "roll", task: "repair", ...both("label", "Способ"), mode: "SKILL" as const, die: 20, trait: "languages", dc: 12 }],
   outcomes: [
     { key: "success", group: "roll", ...both("label", "Успех"), match: { result: "success" }, effects: [] },
     { key: "failure", group: "roll", ...both("label", "Провал"), match: { result: "failure" }, effects: [heat] },
@@ -46,7 +47,7 @@ const scene = (sceneKey: string) => ({
 });
 
 export const skeletonAnswer = () => ({
-  version: 2,
+  version: 4,
   pass: "skeleton" as const,
   masterNotes: "Notes",
   variables: [
@@ -74,13 +75,13 @@ export const skeletonAnswer = () => ({
 });
 
 export const textsAnswer = () => ({
-  version: 2,
+  version: 4,
   pass: "texts",
   scenes: ["scene_01", "scene_02"].map((sceneKey) => ({
     sceneKey,
     ...both("content", "Текст сцены"),
     hostOnlyNotes: "Подсказка",
-    tasks: [{ role: "engineer", ...both("text", "Задание") }],
+    tasks: [{ key: "repair", ...both("text", "Задание") }],
     outcomes: ["success", "failure"].map((key) => ({ key, ...both("text", "Переход") })),
   })),
   endings: ["truth", "silence"].map((key) => ({ key, ...both("leaning", "К"), ...both("epilogue", "Эпилог") })),

@@ -10,6 +10,8 @@ import type {
 import { heroKeyResolver } from "./context";
 import { normalizeKey } from "./keys";
 
+const GROUP_ROLES = new Set(["group", "team", "all", "группа", "команда", "все"]);
+
 function clamp(variable: SkeletonVariable | undefined, value: VariableValue): VariableValue {
   if (!variable) return value;
   if (variable.kind === "CHOICE") return String(value);
@@ -40,6 +42,13 @@ export function normalizeSkeleton(skeleton: GameSkeleton, data: GenerationGameDa
       ? `${STRENGTH_TRAIT_PREFIX}${hero(key.slice(STRENGTH_TRAIT_PREFIX.length))}`
       : (traits.get(key) ?? key);
 
+  const heroKeys = new Set(data.heroes.map((item) => item.key));
+  // Models tend to name the group instead of leaving the role empty.
+  const taskRole = (role: string | null) => {
+    const key = role && hero(role);
+    return key && !heroKeys.has(key) && GROUP_ROLES.has(key.trim().toLowerCase()) ? null : key;
+  };
+
   const variables = skeleton.variables.map((variable) => ({
     ...variable,
     initial: clamp(variable, variable.initial),
@@ -64,10 +73,10 @@ export function normalizeSkeleton(skeleton: GameSkeleton, data: GenerationGameDa
     })),
     scenes: skeleton.scenes.map((scene) => ({
       ...scene,
+      tasks: scene.tasks.map((task) => ({ ...task, role: taskRole(task.role) })),
       focusRoles: [...new Set(scene.focusRoles.map(hero))],
       checks: scene.checks.map((check) => ({
         ...check,
-        role: check.role === null ? null : hero(check.role),
         trait: check.trait === null ? null : trait(check.trait),
         // Scale rolls take no modifier dice.
         requiredTag: check.mode === "SKILL" ? (check.requiredTag ?? null) : null,

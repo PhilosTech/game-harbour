@@ -50,6 +50,9 @@ export type SceneCheckDto = {
   heroSlotId: string | null;
   requiredTag: string | null;
   favoredSlotId: string | null;
+  taskKey: string | null;
+  labelRu: string;
+  labelEn: string;
 };
 
 export type SceneOutcomeDto = {
@@ -98,7 +101,7 @@ export type EditorSceneDto = {
   contentEn: string;
   hostOnlyNotes: string | null;
   imageUrl: string | null;
-  tasks: { id: string; order: number; textRu: string; textEn: string; heroSlotId: string | null }[];
+  tasks: { id: string; order: number; key: string | null; textRu: string; textEn: string; heroSlotId: string | null }[];
   illustrations: { id: string; order: number; imageUrl: string | null; labelRu: string; labelEn: string }[];
   checks: SceneCheckDto[];
   outcomes: SceneOutcomeDto[];

@@ -27,10 +27,6 @@ export type ConsoleScene = {
   isFinalScene: boolean;
 };
 
-export type NowStepId = "read" | "tasks" | "checks" | "outcome" | "next";
-
-export type NowStep = { id: NowStepId; done: boolean };
-
 function groupOutcomes(
   outcomes: RoomOutcomeDefinition[],
   applied: AppliedOutcome[],
@@ -70,45 +66,6 @@ export function buildConsoleScene(room: RoomState, scenes: SessionSceneData[]): 
     nextScene,
     isFinalScene: nextScene === null,
   };
-}
-
-/** Guide steps for the active scene; nothing is blocked, the first undone step is highlighted. */
-export function computeNowSteps(
-  model: ConsoleScene,
-  room: RoomState,
-  skippedGroups: ReadonlySet<string>,
-): NowStep[] {
-  const active = room.activeScene;
-  const rolledGroups = new Set(model.rolls.map((roll) => roll.check.group));
-  const checks = model.game?.checks ?? [];
-  const hasText = Boolean(model.scene.contentRu.trim() || model.scene.contentEn.trim());
-
-  return [
-    { id: "read", done: !hasText || Boolean(active?.textVisible) },
-    { id: "tasks", done: model.scene.tasks.length === 0 || (active?.visibleTasks.length ?? 0) > 0 },
-    {
-      id: "checks",
-      done: checks.every((check) => rolledGroups.has(check.group) || skippedGroups.has(check.group)),
-    },
-    {
-      id: "outcome",
-      done: model.outcomeGroups.every((group) => group.applied !== null || skippedGroups.has(group.group)),
-    },
-    { id: "next", done: false },
-  ];
-}
-
-/** The last roll's suggestion, if its group is still open. */
-export function findSuggestedOutcome(model: ConsoleScene): { outcome: RoomOutcomeDefinition; checkEventId: string } | null {
-  for (const roll of [...model.rolls].reverse()) {
-    const suggestedId = roll.check.suggestedOutcomeId;
-    if (!suggestedId) continue;
-    const group = model.outcomeGroups.find((item) => item.group === roll.check.group);
-    if (!group || group.applied) continue;
-    const outcome = group.outcomes.find((item) => item.id === suggestedId);
-    if (outcome) return { outcome, checkEventId: roll.eventId };
-  }
-  return null;
 }
 
 /** Latest roll of the outcome's group in this scene, linked into outcome_applied. */

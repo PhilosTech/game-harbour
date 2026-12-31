@@ -208,6 +208,7 @@ export function toPlayerCheckPrompt(request: CheckRequest): PlayerCheckPrompt {
     requestId: request.requestId,
     playerId: request.playerId,
     traitLabel: request.traitLabel,
+    ...(request.approach ? { approach: request.approach } : {}),
     dice: planCheckDice(request).map((die) => `${DIE_SIGN[die.role] ?? ""}d${die.sides}`),
     ...(modifiers.length > 0 ? { modifiers } : {}),
   };

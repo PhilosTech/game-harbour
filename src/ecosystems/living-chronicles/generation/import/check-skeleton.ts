@@ -3,7 +3,7 @@ import {
   validateGameState,
   type ValidationIssue,
 } from "@/ecosystems/living-chronicles/game-state";
-import { maxFocusHeroes } from "../focus";
+import { isEveryoneBusy, maxFocusHeroes } from "../focus";
 import type { GameSkeleton, ImportProblem, SkeletonScene } from "../types";
 import { diceWarnings, dropExtendedParts } from "./check-dice";
 import { missingTexts, type ImportContext } from "./context";
@@ -11,7 +11,8 @@ import { collectTexts, findForbiddenWords, type LocatedText } from "./forbidden-
 import { pairKey } from "./keys";
 import { normalizeSkeleton } from "./normalize";
 import { problem } from "./problems";
-import { findUnreachableEndings, sharedGroups } from "./reachability";
+import { taskProblems } from "./check-tasks";
+import { findUnreachableEndings, outcomeGroups } from "./reachability";
 import { templatePathToKeys, toGameStateTemplate } from "./template";
 
 function validatorProblems(skeleton: GameSkeleton, context: ImportContext): ImportProblem[] {
@@ -70,6 +71,9 @@ function textProblems(skeleton: GameSkeleton, context: ImportContext): ImportPro
       ...scene.hiddenTable.flatMap((row) =>
         missingTexts(row, "text", `${scene.sceneKey}.hiddenTable.${row.min}-${row.max}`, languages),
       ),
+      ...scene.checks.flatMap((check) =>
+        missingTexts(check, "label", `${scene.sceneKey}.checks.${check.group}`, languages),
+      ),
       ...scene.outcomes.flatMap((outcome) =>
         missingTexts(outcome, "label", `${scene.sceneKey}.outcomes.${outcome.key}`, languages),
       ),
@@ -94,7 +98,7 @@ function designWarnings(skeleton: GameSkeleton): ImportProblem[] {
       "warning",
       "ending_unreachable",
       `endings.${endingKey}`,
-      `Ending "${endingKey}" looks unreachable: outcomes of non-role groups cannot satisfy "${variableKey}"`,
+      `Ending "${endingKey}" looks unreachable: outcomes cannot satisfy "${variableKey}"`,
       { ending: endingKey, variable: variableKey },
     ),
   );
@@ -103,7 +107,7 @@ function designWarnings(skeleton: GameSkeleton): ImportProblem[] {
     .slice(-2)
     .filter(
       (scene) =>
-        !sharedGroups(scene).some((group) =>
+        !outcomeGroups(scene).some((group) =>
           group.some((outcome) => outcome.effects.some((effect) => conditionKeys.has(effect.variableKey))),
         ),
     )
@@ -112,15 +116,11 @@ function designWarnings(skeleton: GameSkeleton): ImportProblem[] {
         "warning",
         "final_scene_no_impact",
         scene.sceneKey,
-        "A final scene needs a non-role outcome group that changes a variable used by the endings",
+        "A final scene needs an outcome group that changes a variable used by the endings",
       ),
     );
 
-  const unfocused = skeleton.scenes
-    .filter((scene) => scene.focusRoles.length === 0)
-    .map((scene) => problem("warning", "scene_without_focus", scene.sceneKey, "No roles are in focus"));
-
-  return [...unused, ...unreachable, ...weakFinals, ...unfocused];
+  return [...unused, ...unreachable, ...weakFinals];
 }
 
 function focusWarnings(skeleton: GameSkeleton, context: ImportContext): ImportProblem[] {
@@ -133,6 +133,19 @@ function focusWarnings(skeleton: GameSkeleton, context: ImportContext): ImportPr
       const detail = `At most ${max} roles in focus, got ${actual}: keep only those the scene needs`;
       return problem("warning", "too_many_in_focus", scene.sceneKey, detail, { max, actual });
     });
+
+  if (isEveryoneBusy(context.params.focusHeroes)) {
+    const rolesOf = (scene: SkeletonScene) => new Set(scene.tasks.map((task) => task.role));
+    // Scenes with only a group task, like the finale, keep everyone busy.
+    const named = skeleton.scenes.filter((scene) => scene.tasks.some((task) => task.role !== null));
+    named.slice(1).forEach((scene, index) => {
+      const busy = new Set([...rolesOf(named[index]), ...rolesOf(scene)]);
+      const roles = heroKeys.filter((key) => !busy.has(key)).join(", ");
+      if (!roles) return;
+      const detail = `No named task two scenes in a row for: ${roles}`;
+      crowded.push(problem("warning", "role_without_task", `${scene.sceneKey}.tasks`, detail, { roles }));
+    });
+  }
 
   const used = new Set(skeleton.scenes.flatMap((scene) => scene.focusRoles));
   const idle = heroKeys.filter((key) => !used.has(key));
@@ -197,6 +210,7 @@ export function checkSkeleton(input: GameSkeleton, context: ImportContext) {
     ...countProblems(skeleton, context),
     ...skeleton.scenes.flatMap((scene) => coverageProblems(scene, context)),
     ...referenceProblems(skeleton, context),
+    ...skeleton.scenes.flatMap((scene) => taskProblems(scene, context)),
     ...textProblems(skeleton, context),
     ...designWarnings(skeleton),
     ...focusWarnings(skeleton, context),

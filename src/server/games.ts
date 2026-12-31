@@ -20,6 +20,7 @@ import {
   gameStateInputSchema,
   hiddenTableSchema,
   sceneCheckInputSchema,
+  stateKeySchema,
   sceneOutcomeInputSchema,
 } from "@/ecosystems/living-chronicles/server/game-state-schemas";
 import {
@@ -81,6 +82,7 @@ export const createSceneSchema = z
   .merge(bilingualSceneBodySchema);
 
 const sceneTaskInputSchema = z.object({
+  key: stateKeySchema.nullable().optional().default(null),
   textRu: z.string().trim().max(2000),
   textEn: z.string().trim().max(2000),
   heroSlotId: z.string().max(64).nullable().optional().default(null),
@@ -290,6 +292,7 @@ async function copyGame(
           data: scene.tasks.map((task) => ({
             sceneId: created.id,
             order: task.order,
+            key: task.key,
             textRu: task.textRu,
             textEn: task.textEn,
             heroSlotId: remapSlot(task.heroSlotId),
@@ -786,9 +789,12 @@ export async function updateGameScene(
       });
       const keepSlot = (slotId: string | null | undefined) =>
         slotId && heroSlotIds.has(slotId) ? slotId : null;
+      const taskByKey = new Map(data.tasks.flatMap((task) => (task.key ? [[task.key, task] as const] : [])));
       const checks = (data.checks ?? stored.checks.map(toCheckDto)).map((check) => ({
         ...check,
-        heroSlotId: keepSlot(check.heroSlotId),
+        taskKey: check.taskKey && taskByKey.has(check.taskKey) ? check.taskKey : null,
+        // The hero of the task rolls for it.
+        heroSlotId: keepSlot((check.taskKey ? taskByKey.get(check.taskKey) : check)?.heroSlotId),
         favoredSlotId: keepSlot(check.favoredSlotId),
       }));
       const outcomes = data.outcomes ?? stored.outcomes.map(toOutcomeDto);
@@ -812,6 +818,7 @@ export async function updateGameScene(
         data: data.tasks.map((task, index) => ({
           sceneId,
           order: index + 1,
+          key: task.key,
           textRu: task.textRu,
           textEn: task.textEn,
           heroSlotId:

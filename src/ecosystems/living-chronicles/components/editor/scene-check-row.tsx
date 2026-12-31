@@ -1,10 +1,11 @@
 "use client";
 
 import { SKILL_DCS, STRENGTH_TRAIT_PREFIX, type RollMode } from "@/ecosystems/living-chronicles/game-state";
-import type { EditorRow } from "@/ecosystems/living-chronicles/lib/editor-rows";
+import type { EditorRow, Languages, SceneTaskRow } from "@/ecosystems/living-chronicles/lib/editor-rows";
 import type { SceneCheckDto, SceneEditorContext } from "@/ecosystems/living-chronicles/types/game-state-dto";
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
 import { useLocale, useTranslations } from "next-intl";
+import { BilingualTextFields } from "./bilingual-text-fields";
 import { CheckDiceFields } from "./check-dice-fields";
 import { checkModeFields } from "./check-defaults";
 import { cardClass } from "./editor-styles";
@@ -16,11 +17,13 @@ type SceneCheckRowProps = {
   index: number;
   check: EditorRow<SceneCheckDto>;
   context: SceneEditorContext;
+  tasks: SceneTaskRow[];
+  languages: Languages;
   onChange: (check: EditorRow<SceneCheckDto>) => void;
   onRemove: () => void;
 };
 
-export function SceneCheckRow({ index, check, context, onChange, onRemove }: SceneCheckRowProps) {
+export function SceneCheckRow({ index, check, context, tasks, languages, onChange, onRemove }: SceneCheckRowProps) {
   const t = useTranslations("gameEditor");
   const locale = useLocale();
   const label = (ref: { labelRu: string; labelEn: string; key: string }) =>
@@ -42,7 +45,19 @@ export function SceneCheckRow({ index, check, context, onChange, onRemove }: Sce
   return (
     <li className={cardClass}>
       <RowHeader title={`${t("checkNumber", { number: index + 1 })} · d${check.die}`} onRemove={onRemove} />
+      <BilingualTextFields
+        label={t("wayLabel")}
+        valueRu={check.labelRu}
+        valueEn={check.labelEn}
+        languages={languages}
+        maxLength={120}
+        onChange={({ ru, en }) => update({ labelRu: ru ?? check.labelRu, labelEn: en ?? check.labelEn })}
+      />
       <div className="grid gap-3 md:grid-cols-2">
+        {select(check.taskKey ?? "", (taskKey) => update({ taskKey: taskKey || null }), t("checkTask"), [
+          ["", t("checkTaskNone")],
+          ...tasks.map((task, at): [string, string] => [task.key, t("taskOption", { number: at + 1, key: task.key })]),
+        ])}
         <KeyInput value={check.group} onChange={(group) => update({ group })} label={t("outcomeGroup")} />
         {select(check.mode, (mode) => update(checkModeFields(mode as RollMode, context.level)), t("checkMode"), [
           ["SKILL", t("rollModes.SKILL")],
@@ -57,10 +72,6 @@ export function SceneCheckRow({ index, check, context, onChange, onRemove }: Sce
             <CheckDiceFields check={check} context={context} onChange={update} />
           </>
         ) : null}
-        {select(check.heroSlotId ?? "", (heroSlotId) => update({ heroSlotId: heroSlotId || null }), t("checkRoller"), [
-          ["", t("rollerHostChooses")],
-          ...context.heroSlots.map((slot): [string, string] => [slot.id, label(slot)]),
-        ])}
       </div>
     </li>
   );

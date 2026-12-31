@@ -126,7 +126,12 @@ export function applyRoomEvent(
             ...state.activeScene.visibleTasks.filter(
               (task) => task.id !== event.taskId,
             ),
-            { id: event.taskId, text: event.text },
+            {
+              id: event.taskId,
+              text: event.text,
+              ...(event.options?.length ? { options: event.options } : {}),
+              ...(event.heroSlotId ? { heroSlotId: event.heroSlotId } : {}),
+            },
           ]
         : state.activeScene.visibleTasks.filter(
             (task) => task.id !== event.taskId,

@@ -43,7 +43,7 @@ describe("parseAnswer", () => {
   });
 
   it("rejects another version", () => {
-    expect(parseAnswer('{"version": 4}').problems[0].code).toBe("version_unsupported");
+    expect(parseAnswer('{"version": 3}').problems[0].code).toBe("version_unsupported");
   });
 
   it("addresses schema errors by keys", () => {
@@ -70,12 +70,12 @@ describe("parseAnswer", () => {
   });
 
   it("adds no fields to a partial fix", () => {
-    const result = parseAnswer('{"version": 2, "pass": "skeleton", "scenes": [{"sceneKey": "scene_01"}]}');
+    const result = parseAnswer('{"version": 4, "pass": "skeleton", "scenes": [{"sceneKey": "scene_01"}]}');
     expect(result.status === "ok" && result.patch).toStrictEqual({ scenes: [{ sceneKey: "scene_01" }] });
   });
 
   it("parses a texts batch", () => {
-    const result = parseAnswer('{"version": "2", "pass": "texts", "scenes": [{"sceneKey": " Scene_01 "}]}');
+    const result = parseAnswer('{"version": "4", "pass": "texts", "scenes": [{"sceneKey": " Scene_01 "}]}');
     expect(result).toMatchObject({ status: "ok", pass: "texts", patch: { scenes: [{ sceneKey: "scene_01" }] } });
   });
 });

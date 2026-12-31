@@ -3,7 +3,7 @@
 import { SceneType } from "@prisma/client";
 import { useTranslations } from "next-intl";
 import { buildSceneStartedAction } from "@/ecosystems/living-chronicles/lib/console/console-actions";
-import { computeNowSteps } from "@/ecosystems/living-chronicles/lib/console/console-scene";
+import { computeNowSteps } from "@/ecosystems/living-chronicles/lib/console/console-steps";
 import type { SessionSceneData } from "@/types/session-scene";
 import { useHostConsole } from "./console-context";
 import { ConsolePanel } from "./console-panel";

@@ -5,5 +5,6 @@ export * from "./dice-plan";
 export * from "./hidden-event";
 export * from "./check";
 export * from "./outcomes";
+export * from "./tasks";
 export * from "./endings";
 export * from "./validate";

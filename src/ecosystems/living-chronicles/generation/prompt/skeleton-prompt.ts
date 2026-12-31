@@ -5,7 +5,7 @@ import { buildDiceRules, buildHiddenEventRules, buildRelationRules, buildSkillRu
 import { buildEndingRules } from "./endings";
 import { buildIntro } from "./intro";
 import { buildJsonRules, sampleBlock } from "./json-rules";
-import { buildMechanicsRules } from "./mechanics";
+import { buildMechanicsRules, buildTaskRules } from "./mechanics";
 import { buildSkeletonSelfCheck } from "./self-check";
 import { buildSkeletonSample } from "./skeleton-sample";
 import { buildOutcomeRules, buildStateRules } from "./state";
@@ -24,13 +24,14 @@ export function buildSkeletonPrompt(
     buildIntro(context),
     section(t("Задача: проход A, каркас", "Task: pass A, the skeleton"), [
       t(
-        "Придумай только каркас игры: переменные, концовки с условиями, план сцен с проверками, исходами и слотами картинок. Тексты сцен и эпилоги будут запрошены отдельно.",
-        "Design only the skeleton: variables, endings with conditions, a scene plan with checks, outcomes and picture slots. Scene texts and epilogues will be requested separately.",
+        "Придумай только каркас игры: переменные, концовки с условиями, план сцен с заданиями, проверками, исходами и слотами картинок. Тексты сцен и эпилоги будут запрошены отдельно.",
+        "Design only the skeleton: variables, endings with conditions, a scene plan with tasks, checks, outcomes and picture slots. Scene texts and epilogues will be requested separately.",
       ),
     ]),
     buildDataBlock(context),
     buildStructureRules(context),
     buildStoryRules(context),
+    buildTaskRules(context),
     buildMechanicsRules(context),
     buildDiceRules(context),
     buildSkillRules(context),

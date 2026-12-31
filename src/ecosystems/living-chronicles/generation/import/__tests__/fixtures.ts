@@ -50,21 +50,27 @@ export function skeletonAnswer() {
     type: "CHECK",
     ...both("summary", "summary"),
     focusRoles: ["alpha", "beta"],
+    tasks: [
+      { key: "alpha_task", role: "alpha" },
+      { key: "beta_task", role: "beta" },
+      { key: "choice", role: null },
+    ],
     checks: [
-      { group: "roll", mode: "SKILL", die: 20, trait: "tech", dc: 12, role: null },
-      { group: "storm", mode: "SCALE", die: 6, trait: null, dc: null, role: null },
+      { group: "roll", task: "alpha_task", ...label("fix"), mode: "SKILL", die: 20, trait: "tech", dc: 12 },
+      { group: "storm", task: "beta_task", ...label("wait out"), mode: "SCALE", die: 6, trait: null, dc: null },
     ],
     outcomes: [
       { key: "success", group: "roll", ...label("ok"), match: { result: "success" }, effects: [{ variableKey: "heat", op: "add", value: 1 }] },
       { key: "failure", group: "roll", ...label("no"), match: { result: "failure" }, effects: [{ variableKey: "heat", op: "add", value: -1 }] },
       { key: "low", group: "storm", ...label("low"), match: { min: 1, max: 3 }, effects: [] },
-      { key: "high", group: "storm", ...label("high"), match: { min: 4, max: 6 }, effects: [] },
+      { key: "high", group: "storm", ...label("high"), match: { min: 4, max: 6 }, effects: [{ variableKey: "heat", op: "add", value: -1 }] },
       { key: "call", group: "choice", ...label("call"), match: null, effects: [{ variableKey: "called", op: "set", value: true }] },
+      { key: "quiet", group: "choice", ...label("quiet"), match: null, effects: [] },
     ],
     illustrations: [label("screen")],
   });
   return {
-    version: 2,
+    version: 4,
     pass: "skeleton",
     masterNotes: "notes",
     variables: [
@@ -95,8 +101,8 @@ export function sceneTexts(sceneKey: string) {
     sceneKey,
     ...(both("content", "a".repeat(700)) as { contentRu: string; contentEn: string }),
     hostOnlyNotes: "secret",
-    tasks: ["alpha", "beta"].map((role) => ({ role, textRu: "task", textEn: "task" })),
-    outcomes: ["success", "failure", "low", "high", "call"].map((key) => ({ key, textRu: "t", textEn: "t" })),
+    tasks: ["alpha_task", "beta_task", "choice"].map((key) => ({ key, textRu: "task", textEn: "task" })),
+    outcomes: ["success", "failure", "low", "high", "call", "quiet"].map((key) => ({ key, textRu: "t", textEn: "t" })),
   };
 }
 

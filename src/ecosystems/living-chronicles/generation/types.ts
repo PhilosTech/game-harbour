@@ -14,9 +14,7 @@ import type { FocusHeroes } from "@/ecosystems/living-chronicles/types/game-stat
 import type { SceneType } from "@prisma/client";
 
 /** AI answer format: pass A is the skeleton, pass B adds texts scene by scene. */
-export const GENERATION_FORMAT_VERSION = 3;
-/** v2 is v3 without skills, relations, hazards and hidden events. */
-export const SUPPORTED_FORMAT_VERSIONS: readonly number[] = [2, GENERATION_FORMAT_VERSION];
+export const GENERATION_FORMAT_VERSION = 4;
 
 export type GenerationLanguage = "ru" | "en";
 
@@ -86,15 +84,26 @@ export type SkeletonEnding = {
   isFallback: boolean;
 };
 
+/** Every task ends in a roll (its checks) or a group decision (an outcome group named after it). */
+export type SkeletonTask = {
+  /** Unique within the scene. */
+  key: string;
+  /** Hero key; null = the whole group. */
+  role: string | null;
+};
+
 export type SkeletonCheck = {
   group: string;
+  /** SkeletonTask.key; checks of one task are alternative ways to do it. */
+  task: string;
+  /** The way, as offered to players. */
+  labelRu: string;
+  labelEn: string;
   mode: RollMode;
   die: number;
   /** Trait key or "strength:<hero key>"; null for SCALE. */
   trait: string | null;
   dc: number | null;
-  /** Hero key; null = host chooses the roller. */
-  role: string | null;
   /** Skill key; SKILL only. */
   requiredTag: string | null;
   /** Hero key; SKILL only. */
@@ -119,6 +128,7 @@ export type SkeletonScene = {
   summaryEn: string;
   /** Hero keys. */
   focusRoles: string[];
+  tasks: SkeletonTask[];
   checks: SkeletonCheck[];
   outcomes: SkeletonOutcome[];
   illustrations: { labelRu: string; labelEn: string }[];
@@ -154,8 +164,8 @@ export type SceneTexts = {
   contentRu: string;
   contentEn: string;
   hostOnlyNotes: string;
-  /** role: hero key; null = the whole group. */
-  tasks: { role: string | null; textRu: string; textEn: string }[];
+  /** key: SkeletonTask.key. */
+  tasks: { key: string; textRu: string; textEn: string }[];
   outcomes: { key: string; textRu: string; textEn: string }[];
 };
 

@@ -1,7 +1,6 @@
 import { SCALE_DIE_SIDES_BY_LEVEL, SKILL_DIE_SIDES } from "@/ecosystems/living-chronicles/game-state";
 import { GENERATION_FORMAT_VERSION } from "../types";
 import type { PromptContext } from "./context";
-import { DECISION_GROUP } from "./limits";
 
 export function localised(context: PromptContext, base: string, placeholder: string): Record<string, string> {
   return Object.fromEntries(context.fields(base).map((field) => [field, placeholder]));
@@ -37,22 +36,27 @@ export function buildSkeletonSample(context: PromptContext): object {
     effects: [add],
   };
 
+  const way = localised(context, "label", t("<способ>", "<way>"));
+  const taskKey = (index: number) => t(`<ключ задания ${index}>`, `<task key ${index}>`);
+
   const skillCheck = {
     group: group(1),
+    task: taskKey(1),
+    ...way,
     mode: "SKILL",
     die: SKILL_DIE_SIDES,
     trait: t("<ключ характеристики>", "<trait key>"),
     dc: num,
-    role: null,
     ...(hasHeroes ? { requiredTag: skill, favoredRole: roleKey } : {}),
   };
   const scaleCheck = {
     group: group(2),
+    task: taskKey(1),
+    ...way,
     mode: "SCALE",
     die: SCALE_DIE_SIDES_BY_LEVEL[params.level],
     trait: null,
     dc: null,
-    role: null,
   };
 
   return {
@@ -106,6 +110,10 @@ export function buildSkeletonSample(context: PromptContext): object {
         type: "CHECK",
         ...localised(context, "summary", t("<суть сцены в 1-2 строки>", "<scene gist in 1-2 lines>")),
         focusRoles: hasHeroes ? [roleKey] : [],
+        tasks: [
+          { key: taskKey(1), role: hasHeroes ? roleKey : null },
+          { key: taskKey(2), role: null },
+        ],
         checks: hasSkill ? [skillCheck, scaleCheck] : [scaleCheck],
         outcomes: [
           ...(hasSkill
@@ -116,7 +124,8 @@ export function buildSkeletonSample(context: PromptContext): object {
             : []),
           outcome(t("<ключ исхода 3>", "<outcome key 3>"), group(2), { min: num, max: num }, [add]),
           outcome(t("<ключ исхода 4>", "<outcome key 4>"), group(2), { min: num, max: num }, []),
-          outcome(t("<ключ исхода 5>", "<outcome key 5>"), DECISION_GROUP, null, [set]),
+          outcome(t("<ключ исхода 5>", "<outcome key 5>"), taskKey(2), null, [set]),
+          outcome(t("<ключ исхода 6>", "<outcome key 6>"), taskKey(2), null, [add]),
         ],
         illustrations: [label(t("<подпись картинки>", "<picture label>"))],
         isHazardous: false,

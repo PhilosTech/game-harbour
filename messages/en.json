@@ -196,7 +196,7 @@
     "sceneContentRu": "Scene text (RU)",
     "hostOnlyNotes": "Host-only notes (players never see this)",
     "playerTask": "Player task",
-    "playerTaskHint": "Short tasks for players. The host reveals each one separately during the scene.",
+    "playerTaskHint": "A task is an action with an unknown result. It is settled by a roll (ways below) or, without rolls, by a group decision whose options are set in the outcomes.",
     "playerTaskRu": "Task (RU)",
     "playerTaskEn": "Task (EN)",
     "sceneBackground": "Scene background",
@@ -236,7 +236,8 @@
     "account": "Account",
     "accountModalTitle": "Your account",
     "accountModalHint": "Sign in with this username. We cannot show your password - it is stored encrypted. Use \"Forgot password\" if needed.",
-    "close": "Close"
+    "close": "Close",
+    "taskKeyDuplicate": "Two tasks have the same key."
   },
   "play": {
     "title": "Join session",
@@ -332,10 +333,7 @@
     "startScene": "Start scene",
     "showSceneText": "Show text",
     "hideSceneText": "Hide text",
-    "showTask": "Show task",
-    "hideTask": "Hide task",
     "endScene": "End scene",
-    "taskNumber": "Task {number}",
     "sceneHasBackground": "Has background",
     "sceneIllustrationsCount": "Pictures: {count}",
     "showIllustration": "Show picture",
@@ -382,11 +380,12 @@
     "rollD20": "Roll d20",
     "rollResult": "Total {total} vs DC {dc} - {success}",
     "success": "success",
-    "fail": "fail"
+    "fail": "fail",
+    "illustrationEmpty": "No picture uploaded"
   },
   "dice": {
     "rollDice": "Roll dice",
-    "rollDiceHostHint": "Pick a die — all players will see the result",
+    "rollDiceHostHint": "Just a die: all players see it, it has no effect on the game.",
     "moreDice": "More",
     "chooseDie": "Choose a die",
     "tapForMoreDice": "Tap for more dice",
@@ -426,7 +425,8 @@
     "checkRollingBy": "Rolling: {name}",
     "verdictSuccess": "{name} - success",
     "verdictFailure": "{name} - failure",
-    "verdictScale": "{name} - roll"
+    "verdictScale": "{name} - roll",
+    "taskOptions": "How to do it is your choice:"
   },
   "gameEditor": {
     "stateTitle": "Game state",
@@ -487,11 +487,9 @@
       "gt": "more than",
       "lt": "less than"
     },
-    "checksTitle": "Checks",
-    "checksHint": "Each check resolves its own outcome group. A scene without checks is a story scene.",
-    "addCheck": "Add check",
-    "addFocusChecks": "A check for each hero in focus",
-    "focusChecksHint": "First set a role on this scene's tasks",
+    "checksTitle": "Ways and rolls",
+    "checksHint": "Each roll is a way to do a task. A task may have several ways, the player picks one. The hero of the task rolls.",
+    "addCheck": "Add a way",
     "checkNumber": "Check {number}",
     "checkMode": "Mode",
     "rollModes": {
@@ -508,15 +506,12 @@
       "15": "Hard ({dc})",
       "18": "Very hard ({dc})"
     },
-    "checkRoller": "Who rolls",
-    "rollerHostChooses": "Host chooses",
     "outcomesTitle": "Outcomes",
     "outcomesHint": "An outcome is a host button: it applies effects and shows the transition text. One outcome is chosen per group.",
     "outcomeGroup": "Outcome group",
     "groupWithCheck": "Group {group} - from a check",
     "groupDecision": "Group {group} - decision without a roll",
     "addOutcome": "Add outcome",
-    "addDecisionGroup": "Add a decision without a roll",
     "outcomeNumber": "Outcome {number}",
     "outcomeLabel": "Button text",
     "transitionText": "Transition text (read aloud)",
@@ -623,7 +618,12 @@
       "fallback_has_conditions": "the fallback ending must have no conditions",
       "variable_never_changed": "no outcome changes this variable",
       "ending_uses_unchanged_variable": "the ending depends on a variable that no outcome changes"
-    }
+    },
+    "addTaskChecks": "Add a roll to tasks without one",
+    "wayLabel": "Way (what the hero does)",
+    "checkTask": "For which task",
+    "checkTaskNone": "Not chosen",
+    "taskOption": "Task {number} ({key})"
   },
   "hostConsole": {
     "actionFailed": "That did not work: {reason}",
@@ -642,15 +642,14 @@
       "steps": {
         "read": "Read the text",
         "tasks": "Open the tasks",
-        "checks": "Checks",
-        "outcome": "Choose an outcome",
-        "next": "Next scene"
+        "next": "Next scene",
+        "resolve": "Settle the tasks (cards below)"
       },
       "showText": "Show to players",
       "hideText": "Hide text",
-      "applySuggested": "Apply suggested outcome: {label}",
       "lastScene": "This is the last scene - see the finale",
-      "autoShow": "Show transition text automatically"
+      "autoShow": "Show transition text automatically",
+      "showTasks": "Show all"
     },
     "playersSee": {
       "label": "Players now see:",
@@ -665,11 +664,8 @@
       "hideAll": "Hide all but the background"
     },
     "roll": {
-      "title": "Roll",
-      "noScene": "Start a scene to roll checks.",
+      "title": "Roll outside the script",
       "noPlayers": "No players to roll.",
-      "check": "Check",
-      "freeCheck": "Free check",
       "trait": "Trait",
       "noTrait": "no trait",
       "dc": "Difficulty",
@@ -683,11 +679,6 @@
       "weakness": "Weakness gets in the way",
       "weaknessNamed": "Weakness gets in the way: {trait} (-{value})",
       "scaleHint": "Outcome scale: no bonuses or difficulty.",
-      "unclaimedRole": "Nobody took the role “{role}” in this game.",
-      "handOver": "Hand to another hero",
-      "skip": "Skip",
-      "skipped": "Check skipped.",
-      "unskip": "Restore",
       "request": "Request roll",
       "rollForPlayer": "Roll for the player",
       "waiting": "Waiting for the roll: {player}",
@@ -700,11 +691,10 @@
       "total": "= {total}",
       "success": "success",
       "failure": "failure",
-      "suggested": "Suggested: {label}"
+      "freeHint": "For actions no task covers. The result changes nothing by itself: you decide what follows.",
+      "chance": "{value}% chance"
     },
     "outcomes": {
-      "title": "Outcomes",
-      "noOutcomes": "This scene has no outcomes.",
       "suggested": "suggested",
       "atLimit": "at limit",
       "noEffects": "no effects",
@@ -713,10 +703,7 @@
       "readAloud": "Read aloud",
       "showTransition": "Show to players",
       "hideTransition": "Hide from players",
-      "undo": "Undo",
-      "skip": "Skip",
-      "unskip": "Restore",
-      "skipped": "Group skipped."
+      "undo": "Undo"
     },
     "state": {
       "title": "State",
@@ -761,6 +748,29 @@
       "endingManual": "Finale chosen manually: {title}",
       "undone": "undone",
       "undo": "Undo"
+    },
+    "tasks": {
+      "title": "Tasks",
+      "empty": "This scene has no tasks.",
+      "group": "Whole group",
+      "visible": "players see it",
+      "withoutTask": "A roll or decision without a task",
+      "show": "Show to players",
+      "hide": "Hide from players",
+      "skip": "Skip",
+      "unskip": "Bring back",
+      "skipped": "Task skipped.",
+      "decision": "The group decides without dice. Mark what they chose:",
+      "ways": "How the hero acts is the player's choice:",
+      "way": "What the roll decides:",
+      "wayUnnamed": "Roll",
+      "conditions": "Change the conditions",
+      "otherPending": "Wait for the other roll first, or cancel it.",
+      "applyByHand": "Or apply an outcome by hand:",
+      "unclaimedRole": "Nobody took the role “{role}”. The best fit is {player}.",
+      "harderStrength": "Harder: no strength of that role.",
+      "harderSkill": "Harder: no “{skill}” skill.",
+      "harderNothing": "Only the hero's trait differs."
     }
   },
   "diceSession": {
@@ -911,9 +921,18 @@
       "final_scene_no_impact": "A final scene does not affect the endings.",
       "too_many_in_focus": "Too many tasks in the scene: {actual} heroes, {max} at most is better.",
       "role_never_in_focus": "No task in the whole game: {roles}.",
-      "scene_without_focus": "No roles are in focus in this scene.",
       "content_length": "Text length is {length}, expected {min}-{max}.",
       "epilogue_length": "Epilogue length is {length}, expected {min}-{max}.",
+      "task_key_duplicate": "Task key “{key}” is used twice.",
+      "scene_without_tasks": "The scene has no tasks: players have nothing to do.",
+      "task_leads_nowhere": "The task leads nowhere: no roll and no decision.",
+      "task_without_effect": "The task changes nothing in the game.",
+      "task_too_many_ways": "Too many ways: {actual}, keep it to {max}.",
+      "check_task_unknown": "The check points at an unknown task “{task}”.",
+      "outcome_group_unlinked": "Outcome group “{group}” belongs to no task.",
+      "focus_without_task": "In focus but without a task: {roles}.",
+      "text_task_unknown": "Extra task “{key}”: it is not in the skeleton.",
+      "text_task_missing": "The task text is missing.",
       "role_without_task": "No named task two scenes in a row: {roles}.",
       "scene_count_mismatch": "Asked for {expected} scenes, got {actual}.",
       "variable_count_mismatch": "Asked for {expected} variables, got {actual}.",

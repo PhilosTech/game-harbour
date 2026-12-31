@@ -1,6 +1,6 @@
 "use client";
 
-import { toEditorRows, type Languages, type IllustrationRow, type SceneTaskRow } from "@/ecosystems/living-chronicles/lib/editor-rows";
+import { toEditorRows, uniqueKey, type Languages, type IllustrationRow, type SceneTaskRow } from "@/ecosystems/living-chronicles/lib/editor-rows";
 import type { EditorSceneDto, ValidationIssueDto } from "@/ecosystems/living-chronicles/types/game-state-dto";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -8,14 +8,22 @@ import { useEditorSave } from "./use-editor-save";
 
 type SaveSceneResponse = { scene: EditorSceneDto; warnings: ValidationIssueDto[] };
 
+/** Tasks saved without a key get one: checks and decisions refer to it. */
+function toTaskRows(tasks: EditorSceneDto["tasks"]): SceneTaskRow[] {
+  const taken = tasks.flatMap((task) => task.key ?? []);
+  return tasks.map((task) => {
+    const key = task.key ?? uniqueKey("task", taken);
+    if (!task.key) taken.push(key);
+    return { ...task, key, clientId: task.id };
+  });
+}
+
 const hasText = (value: string) => value.trim().length > 0;
 
 export function useSceneEditForm(gameId: string, scene: EditorSceneDto, onSaved: (scene: EditorSceneDto) => void) {
   const t = useTranslations("bridge");
   const [languages, setLanguages] = useState<Languages>({ ru: hasText(scene.contentRu), en: hasText(scene.contentEn) });
-  const [tasks, setTasks] = useState<SceneTaskRow[]>(() =>
-    scene.tasks.map((task) => ({ ...task, clientId: task.id })),
-  );
+  const [tasks, setTasks] = useState<SceneTaskRow[]>(() => toTaskRows(scene.tasks));
   const [backgroundUrl, setBackgroundUrl] = useState(scene.imageUrl ?? "");
   const [illustrations, setIllustrations] = useState<IllustrationRow[]>(() =>
     scene.illustrations.map(({ id, imageUrl, labelRu, labelEn }) => ({
@@ -38,6 +46,17 @@ export function useSceneEditForm(gameId: string, scene: EditorSceneDto, onSaved:
       return next.ru || next.en ? next : current;
     });
 
+  /** Ways and the decision group follow the key of their task. */
+  const renameTask = (index: number, key: string) => {
+    const previous = tasks[index].key;
+    setTasks((current) => current.map((task, at) => (at === index ? { ...task, key } : task)));
+    if (tasks.some((task, at) => at !== index && task.key === previous)) return;
+    const isDecision = !checks.some((check) => check.taskKey === previous);
+    setChecks((current) => current.map((check) => (check.taskKey === previous ? { ...check, taskKey: key } : check)));
+    if (!isDecision) return;
+    setOutcomes((current) => current.map((item) => (item.group === previous ? { ...item, group: key } : item)));
+  };
+
   /** `editsHiddenTable` is false on the standard level, where the stored table is left alone. */
   const save = async (form: HTMLFormElement, editsHiddenTable: boolean) => {
     if (!languages.ru && !languages.en) return request.setError(t("sceneLanguageRequired"));
@@ -47,6 +66,7 @@ export function useSceneEditForm(gameId: string, scene: EditorSceneDto, onSaved:
     const contentEn = languages.en ? text("contentEn") : "";
     if (languages.en && !contentEn) return request.setError(t("englishSceneIncomplete"));
     if (languages.ru && !contentRu) return request.setError(t("russianSceneIncomplete"));
+    if (new Set(tasks.map((task) => task.key)).size < tasks.length) return request.setError(t("taskKeyDuplicate"));
 
     const saved = await request.send<SaveSceneResponse>(`/api/games/${gameId}/scenes/${scene.id}`, "PATCH", {
       type: text("type"),
@@ -56,6 +76,7 @@ export function useSceneEditForm(gameId: string, scene: EditorSceneDto, onSaved:
       imageUrl: backgroundUrl.trim(),
       tasks: tasks
         .map((task) => ({
+          key: task.key,
           textRu: languages.ru ? task.textRu.trim() : "",
           textEn: languages.en ? task.textEn.trim() : "",
           heroSlotId: task.heroSlotId,
@@ -81,6 +102,7 @@ export function useSceneEditForm(gameId: string, scene: EditorSceneDto, onSaved:
     toggleLanguage,
     tasks,
     setTasks,
+    renameTask,
     backgroundUrl,
     setBackgroundUrl,
     illustrations,

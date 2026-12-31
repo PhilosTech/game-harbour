@@ -1,6 +1,6 @@
 "use client";
 
-import { removeAt, replaceAt, uniqueKey, type EditorRow } from "@/ecosystems/living-chronicles/lib/editor-rows";
+import { removeAt, replaceAt, uniqueKey, type EditorRow, type Languages, type SceneTaskRow } from "@/ecosystems/living-chronicles/lib/editor-rows";
 import type { SceneCheckDto, SceneEditorContext } from "@/ecosystems/living-chronicles/types/game-state-dto";
 import { useTranslations } from "next-intl";
 import { newCheck } from "./check-defaults";
@@ -10,28 +10,29 @@ import { SceneCheckRow } from "./scene-check-row";
 type SceneChecksEditorProps = {
   checks: EditorRow<SceneCheckDto>[];
   context: SceneEditorContext;
-  /** Hero slots that have a task in this scene. */
-  focusSlotIds: string[];
+  tasks: SceneTaskRow[];
+  languages: Languages;
+  /** Tasks settled by a group decision; they need no roll. */
+  decisionKeys: string[];
   onChange: (checks: EditorRow<SceneCheckDto>[]) => void;
 };
 
-export function SceneChecksEditor({ checks, context, focusSlotIds, onChange }: SceneChecksEditorProps) {
+export function SceneChecksEditor({ checks, context, tasks, languages, decisionKeys, onChange }: SceneChecksEditorProps) {
   const t = useTranslations("gameEditor");
   const groups = checks.map((check) => check.group);
-  const checkedSlots = new Set(checks.map((check) => check.heroSlotId));
-  const missingFocusSlots = context.heroSlots.filter(
-    (slot) => focusSlotIds.includes(slot.id) && !checkedSlots.has(slot.id),
+  const openTasks = tasks.filter(
+    ({ key }) => !decisionKeys.includes(key) && !checks.some((check) => check.taskKey === key),
   );
 
-  const addCheck = () => onChange([...checks, newCheck(uniqueKey("roll", groups), null, checks[0])]);
+  const addCheck = () => onChange([...checks, newCheck(uniqueKey("roll", groups), openTasks[0]?.key ?? tasks.at(-1)?.key ?? null, checks[0])]);
 
-  // One check per hero in focus, each resolving its own outcome group.
-  const addFocusChecks = () => {
+  // One way per task that leads nowhere yet, each resolving its own outcome group.
+  const addTaskChecks = () => {
     const taken = [...groups];
-    const added = missingFocusSlots.map((slot) => {
-      const group = uniqueKey(`roll_${slot.key}`, taken);
+    const added = openTasks.map((task) => {
+      const group = uniqueKey("roll", taken);
       taken.push(group);
-      return newCheck(group, slot.id, checks[0]);
+      return newCheck(group, task.key, checks[0]);
     });
     onChange([...checks, ...added]);
   };
@@ -49,6 +50,8 @@ export function SceneChecksEditor({ checks, context, focusSlotIds, onChange }: S
             index={index}
             check={check}
             context={context}
+            tasks={tasks}
+            languages={languages}
             onChange={(next) => onChange(replaceAt(checks, index, next))}
             onRemove={() => onChange(removeAt(checks, index))}
           />
@@ -60,12 +63,11 @@ export function SceneChecksEditor({ checks, context, focusSlotIds, onChange }: S
         </button>
         <button
           type="button"
-          onClick={addFocusChecks}
-          disabled={missingFocusSlots.length === 0 || checks.length + missingFocusSlots.length > 8}
-          title={focusSlotIds.length === 0 ? t("focusChecksHint") : undefined}
+          onClick={addTaskChecks}
+          disabled={openTasks.length === 0 || checks.length + openTasks.length > 8}
           className={smallButtonClass}
         >
-          {t("addFocusChecks")}
+          {t("addTaskChecks")}
         </button>
       </div>
     </section>

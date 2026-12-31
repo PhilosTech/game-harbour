@@ -279,6 +279,9 @@ export function checkData(row: SceneCheckInput, index: number) {
     heroSlotId: row.heroSlotId,
     requiredTag: row.mode === "SKILL" ? (row.requiredTag ?? null) : null,
     favoredSlotId: row.mode === "SKILL" ? (row.favoredSlotId ?? null) : null,
+    taskKey: row.taskKey ?? null,
+    labelRu: row.labelRu ?? "",
+    labelEn: row.labelEn ?? "",
   };
 }
 

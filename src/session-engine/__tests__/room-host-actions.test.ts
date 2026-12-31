@@ -97,8 +97,35 @@ describe("check request flow", () => {
         { newId: () => "req-2", rng: rngFor(10) },
       ),
     );
-    expect(events.map((event) => event.type)).toEqual(["check_cancelled", "check_requested", "check_rolled", "check_verdict"]);
+    expect(events.map((event) => event.type)).toEqual(["check_cancelled", "check_requested", "check_rolled", "check_verdict", "outcome_applied"]);
     expect(events[2]).toMatchObject({ check: { total: 10, weaknessPenalty: 3, success: false } });
+  });
+
+  it("one settled way closes the other ways of its task", () => {
+    const base = build(persisted([sceneStarted]));
+    const [scene] = base.game.scenes.filter((item) => item.sceneKey === "terminal");
+    const [check] = scene.checks;
+    const other = { ...scene.outcomes[0], id: "out-other", group: "other", match: null };
+    const state = {
+      ...base,
+      game: {
+        ...base.game,
+        scenes: base.game.scenes.map((item) =>
+          item === scene
+            ? {
+                ...scene,
+                checks: [{ ...check, taskKey: "fix" }, { ...check, id: "check-other", group: "other", taskKey: "fix" }],
+                outcomes: [...scene.outcomes, other],
+              }
+            : item,
+        ),
+      },
+      appliedOutcomes: [{ eventId: "e", sceneKey: "terminal", group: "other", outcomeId: "out-other" }],
+    };
+    const events = eventsOf(
+      planHostAction({ type: "check_requested", request: { ...draft, rolledByHost: true } }, state, context()),
+    );
+    expect(events.map((event) => event.type)).not.toContain("outcome_applied");
   });
 
   it("rejects checks for unknown players, inactive scenes and wrong dice", () => {

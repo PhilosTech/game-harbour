@@ -43,10 +43,11 @@ describe("check dice fields", () => {
   const row = {
     id: "c1", sceneId: "s1", order: 1, group: "roll", mode: "SKILL" as const, die: 20,
     traitKey: null, dc: 12, heroSlotId: null, requiredTag: "tech", favoredSlotId: "slot-1",
+    taskKey: "repair", labelRu: "w", labelEn: "w",
   };
 
   it("round-trips through the DTO", () => {
-    expect(checkData(toCheckDto(row), 0)).toMatchObject({ requiredTag: "tech", favoredSlotId: "slot-1" });
+    expect(checkData(toCheckDto(row), 0)).toMatchObject({ requiredTag: "tech", favoredSlotId: "slot-1", taskKey: "repair", labelRu: "w" });
   });
 
   it("drops them from scale checks", () => {

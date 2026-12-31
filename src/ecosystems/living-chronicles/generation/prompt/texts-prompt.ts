@@ -12,15 +12,17 @@ import { buildTextsSample } from "./texts-sample";
 
 function buildRequest({ t }: PromptContext, skeleton: GameSkeleton, request: TextBatch): string {
   const scenes = request.sceneKeys.map((sceneKey) => {
-    const outcomes = skeleton.scenes.find((scene) => scene.sceneKey === sceneKey)?.outcomes ?? [];
+    const scene = skeleton.scenes.find((item) => item.sceneKey === sceneKey);
+    const outcomes = scene?.outcomes ?? [];
+    const tasks = scene?.tasks.map((task) => task.key).join(", ") || t("нет", "none");
     const keys = outcomes.map((outcome) => outcome.key).join(", ") || t("нет", "none");
-    return `- \`${sceneKey}\`, ${t("исходы", "outcomes")}: ${keys}`;
+    return `- \`${sceneKey}\`, ${t("задания", "tasks")}: ${tasks}; ${t("исходы", "outcomes")}: ${keys}`;
   });
   return section(t("Что вернуть сейчас", "What to return now"), [
     scenes.length
       ? t(
-          "Сцены (текст, заметки ведущего, задания для ролей из `focusRoles` и при желании общее, тексты переходов всех исходов):",
-          "Scenes (text, host notes, tasks for the roles in `focusRoles` plus optionally a group one, transition texts for all outcomes):",
+          "Сцены (текст, заметки ведущего, тексты всех заданий, тексты переходов всех исходов):",
+          "Scenes (text, host notes, texts of all tasks, transition texts for all outcomes):",
         )
       : null,
     ...scenes,
@@ -48,8 +50,8 @@ export function buildTextsPrompt(
     buildIntro(context),
     section(t("Задача: проход B, тексты", "Task: pass B, the texts"), [
       t(
-        "Каркас ниже проверен и окончателен: не меняй ключи, проверки, исходы, эффекты и условия. Напиши тексты по нему.",
-        "The skeleton below is checked and final: do not change keys, checks, outcomes, effects or conditions. Write the texts for it.",
+        "Каркас ниже проверен и окончателен: не меняй ключи, задания, проверки, исходы, эффекты и условия. Напиши тексты по нему.",
+        "The skeleton below is checked and final: do not change keys, tasks, checks, outcomes, effects or conditions. Write the texts for it.",
       ),
     ]),
     buildDataBlock(context),

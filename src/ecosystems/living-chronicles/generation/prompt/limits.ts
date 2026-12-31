@@ -1,6 +1,11 @@
 import type { DifficultyLevel } from "@/ecosystems/living-chronicles/game-state";
 
-export const CHECKS_PER_GAME: Record<DifficultyLevel, string> = { STANDARD: "3-4", EXTENDED: "5-7" };
+/** For games without roles; with roles the focus sets the number. */
+export const GROUP_TASKS_PER_SCENE: Record<DifficultyLevel, string> = { STANDARD: "1-2", EXTENDED: "1-3" };
+export const MAX_WAYS_PER_TASK = 3;
+// What the server accepts for one scene.
+export const MAX_CHECKS_PER_SCENE = 8;
+export const MAX_OUTCOMES_PER_SCENE = 24;
 
 // Prisma template defaults: GenerationGameData does not carry the host's own values.
 export const DEFAULT_TRAIT_MAX = 3;
@@ -11,6 +16,3 @@ export const SKILL_COUNT = { min: 4, max: 8 };
 
 export const SCENE_TEXT_LENGTH = "600-900";
 export const EPILOGUE_LENGTH = "400-700";
-
-/** Outcome group of a group decision; the scene editor uses the same name. */
-export const DECISION_GROUP = "choice";

@@ -1,7 +1,8 @@
 "use client";
 
 import type { PlayerCheckPrompt } from "@/ecosystems/living-chronicles/game-state";
-import { useTranslations } from "next-intl";
+import { pickLocalizedGameText } from "@/lib/game-content-i18n";
+import { useLocale, useTranslations } from "next-intl";
 import { useId, useState } from "react";
 
 /** Key by `prompt.requestId` so a new request resets the card. */
@@ -14,9 +15,12 @@ type CheckPromptCardProps = {
 export function CheckPromptCard({ prompt, onRoll }: CheckPromptCardProps) {
   const t = useTranslations("playerStage");
   const tReasons = useTranslations("diceSession.player.reasons");
+  const locale = useLocale();
   const titleId = useId();
   const [isRolling, setIsRolling] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const approach = prompt.approach && pickLocalizedGameText(locale, prompt.approach.labelRu, prompt.approach.labelEn);
 
   const handleRoll = async () => {
     setError(null);
@@ -33,6 +37,7 @@ export function CheckPromptCard({ prompt, onRoll }: CheckPromptCardProps) {
       aria-labelledby={titleId}
       className="relative z-30 mx-4 mb-3 shrink-0 rounded-2xl border-2 border-accent bg-card/95 p-4 shadow-2xl backdrop-blur-sm"
     >
+      {approach ? <p className="mb-1 text-sm font-medium text-accent">{approach}</p> : null}
       <h2 id={titleId} className="text-lg font-semibold leading-snug">
         {prompt.traitLabel
           ? t("checkTitle", { trait: prompt.traitLabel })

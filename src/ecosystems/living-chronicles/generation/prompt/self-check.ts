@@ -15,6 +15,10 @@ export function buildSkeletonSelfCheck({ t, params, hasHeroes }: PromptContext):
       "- Мысленно сыграй партию со средним везением для каждого варианта последнего решения: выходит задуманная концовка, ресурс не кончается раньше финала.",
       "- Play an average-luck game in your head for each option of the last decision: the intended ending comes up and the resource does not run out before the finale.",
     ),
+    t(
+      "- Каждое задание ведёт к броску или решению; каждая проверка относится к заданию своей сцены; у каждого задания есть исход, меняющий переменную.",
+      "- Every task leads to a roll or a decision; every check belongs to a task of its scene; every task has an outcome that changes a variable.",
+    ),
     t("- У каждой проверки исходы покрывают все результаты.", "- Every check has outcomes covering all results."),
     t("- Всё, что в заметках названо «запомните» или «повлияет позже», выражено эффектом исхода.", "- Anything the notes call \"remember this\" or \"matters later\" is an outcome effect."),
     t("- Каждая сцена верна при любых исходах предыдущих.", "- Every scene stays true whatever happened before."),
@@ -42,7 +46,7 @@ export function buildSkeletonSelfCheck({ t, params, hasHeroes }: PromptContext):
 
 export function buildTextsSelfCheck({ t }: PromptContext): string {
   return section(t(...TITLE), [
-    t("- Возвращены все запрошенные ключи и только они; ключи исходов совпадают с каркасом.", "- All requested keys and only those are returned; outcome keys match the skeleton."),
+    t("- Возвращены все запрошенные ключи и только они; ключи заданий и исходов совпадают с каркасом.", "- All requested keys and only those are returned; task and outcome keys match the skeleton."),
     t(
       `- Тексты сцен - ${SCENE_TEXT_LENGTH} символов, эпилоги - ${EPILOGUE_LENGTH}, для всех языков игры.`,
       `- Scene texts are ${SCENE_TEXT_LENGTH} characters, epilogues ${EPILOGUE_LENGTH}, in every game language.`,

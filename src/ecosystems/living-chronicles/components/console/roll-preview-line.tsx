@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import type { RollHelperState } from "@/ecosystems/living-chronicles/hooks/use-roll-helper";
+import { successChance } from "@/ecosystems/living-chronicles/lib/console/console-dice";
 import { formatSigned as signed, traitLabelFor } from "@/ecosystems/living-chronicles/lib/console/console-labels";
 import { useHostConsole } from "./console-context";
 import { useDiceReasons } from "./use-dice-reasons";
@@ -30,7 +31,13 @@ export function RollPreviewLine({ helper }: { helper: RollHelperState }) {
       <p>
         {dice.join(" ")} {signed(preview.modifier)}
         {parts.length > 0 ? <span className="text-muted"> ({parts.join(", ")})</span> : null}
-        {helper.dc !== null ? <span> · {t("dcShort", { dc: helper.dc })}</span> : null}
+        {helper.dc !== null ? (
+          <span>
+            {" "}
+            · {t("dcShort", { dc: helper.dc })} ·{" "}
+            {t("chance", { value: successChance(helper.dc, preview.modifier, preview.plan) })}
+          </span>
+        ) : null}
       </p>
       {bonus ? (
         <p className="text-emerald-300">

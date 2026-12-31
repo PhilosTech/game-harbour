@@ -50,7 +50,7 @@ export function applySkeletonPatch(current: GameSkeleton | null, patch: Skeleton
   return { skeleton: { ...skeleton, masterNotes: skeleton.masterNotes || current.masterNotes }, isReplaced: true };
 }
 
-/** Fills the parts a draft stored before format v3 does not have. */
+/** Fills the parts an older stored draft does not have; the checks then ask for what is missing. */
 export function upgradeSkeleton(stored: GameSkeleton): GameSkeleton {
   return mergeSkeleton(null, {
     ...stored,
@@ -58,6 +58,9 @@ export function upgradeSkeleton(stored: GameSkeleton): GameSkeleton {
       ...scene,
       checks: scene.checks.map((check) => ({
         ...check,
+        task: check.task ?? "",
+        labelRu: check.labelRu ?? "",
+        labelEn: check.labelEn ?? "",
         requiredTag: check.requiredTag ?? null,
         favoredRole: check.favoredRole ?? null,
       })),

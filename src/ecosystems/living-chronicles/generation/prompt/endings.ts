@@ -20,8 +20,8 @@ export function buildEndingRules({ t, params }: PromptContext): string {
       "- Exactly one fallback (`isFallback`: true) with no conditions: it applies when no other ending matches.",
     ),
     t(
-      "- Каждая концовка достижима: нужные значения набираются исходами не ролевых групп.",
-      "- Every ending is reachable: the required values can be obtained through outcomes of non-role groups.",
+      "- Каждая концовка достижима: нужные значения набираются исходами заданий.",
+      "- Every ending is reachable: the required values can be obtained through task outcomes.",
     ),
     t(
       "- Последнее решение группы - главное условие концовок: разные варианты ведут к разным концовкам, а прошлые броски меняют цену или срывают план примерно в трети партий.",

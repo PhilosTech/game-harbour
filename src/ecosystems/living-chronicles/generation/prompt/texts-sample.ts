@@ -4,7 +4,7 @@ import { EPILOGUE_LENGTH, SCENE_TEXT_LENGTH } from "./limits";
 import { localised } from "./skeleton-sample";
 
 export function buildTextsSample(context: PromptContext, hasScenes: boolean, hasEndings: boolean): object {
-  const { t, hasHeroes } = context;
+  const { t } = context;
   const text = (base: string, placeholder: string) => localised(context, base, placeholder);
   const scene = {
     sceneKey: t("<ключ сцены из запроса>", "<requested scene key>"),
@@ -12,7 +12,7 @@ export function buildTextsSample(context: PromptContext, hasScenes: boolean, has
     hostOnlyNotes: t("<три слоя заметок>", "<three layers of notes>"),
     tasks: [
       {
-        role: hasHeroes ? t("<ключ роли>", "<role key>") : null,
+        key: t("<ключ задания из каркаса>", "<task key from the skeleton>"),
         ...text("text", t("<задание>", "<task>")),
       },
     ],

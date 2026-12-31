@@ -63,7 +63,7 @@ export function prepareGeneration(input: z.infer<typeof saveGenerationSchema>, d
     ...missing.endingKeys.map((key) =>
       problem("error", "text_ending_missing", `endings.${key}`, "Texts are missing", { key }),
     ),
-    ...checkTexts(texts, skeleton, context),
+    ...checkTexts(texts, context),
   ];
   if (hasErrors(problems)) throw new GenerationInvalidError(problems);
   return { skeleton, texts };
@@ -141,18 +141,21 @@ export function buildGenerationRows(skeleton: GameSkeleton, texts: GameTexts, sl
       hostOnlyNotes: written?.hostOnlyNotes ?? "",
       isHazardous: scene.isHazardous,
       hiddenTable: scene.hiddenTable,
-      tasks: (written?.tasks ?? []).map((task) => ({
-        textRu: task.textRu,
-        textEn: task.textEn,
-        heroSlotId: slotId(task.role),
-      })),
+      tasks: scene.tasks.map((task) => {
+        const text = written?.tasks.find((item) => item.key === task.key);
+        return { key: task.key, textRu: text?.textRu ?? "", textEn: text?.textEn ?? "", heroSlotId: slotId(task.role) };
+      }),
       checks: scene.checks.map((check) => ({
         group: check.group,
         mode: check.mode,
         die: check.die,
         traitKey: check.trait,
         dc: check.dc,
-        heroSlotId: slotId(check.role),
+        // The hero of the task rolls for it.
+        heroSlotId: slotId(scene.tasks.find((task) => task.key === check.task)?.role ?? null),
+        taskKey: check.task,
+        labelRu: check.labelRu,
+        labelEn: check.labelEn,
         requiredTag: check.requiredTag,
         favoredSlotId: slotId(check.favoredRole),
       })),

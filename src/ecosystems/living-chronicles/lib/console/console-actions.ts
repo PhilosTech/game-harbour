@@ -6,6 +6,7 @@ import {
 } from "@/session-engine/room-game";
 import type { HostAction } from "@/session-engine/room-host-action-schema";
 import type { SessionSceneData } from "@/types/session-scene";
+import type { ConsoleTask } from "./console-tasks";
 
 /** Null when the scene has nothing to show to players. */
 export function buildSceneStartedAction(scene: SessionSceneData, locale: string): HostAction | null {
@@ -13,7 +14,7 @@ export function buildSceneStartedAction(scene: SessionSceneData, locale: string)
   const hasContent =
     text.length > 0 ||
     Boolean(scene.imageUrl) ||
-    scene.illustrations.length > 0 ||
+    scene.illustrations.some((item) => item.imageUrl) ||
     scene.tasks.some((task) => pickLocalizedGameText(locale, task.textRu, task.textEn).trim());
   if (!hasContent) return null;
 
@@ -70,6 +71,25 @@ export function buildApplyOutcomeAction(
   checkEventId: string | undefined,
 ): HostAction {
   return { type: "outcome_applied", sceneKey, outcomeId: outcome.id, ...(checkEventId ? { checkEventId } : {}) };
+}
+
+/** Players see the task with the ways or options they can choose from; null when it has no text. */
+export function buildTaskVisibilityAction(item: ConsoleTask, visible: boolean, locale: string): HostAction | null {
+  const { task, ways, groups } = item;
+  const text = task ? pickLocalizedGameText(locale, task.textRu, task.textEn).trim() : "";
+  if (!task || !text) return null;
+  const choices = ways.length > 0 ? ways : groups.flatMap((group) => group.outcomes);
+  const options = choices
+    .map((choice) => pickLocalizedGameText(locale, choice.labelRu ?? "", choice.labelEn ?? "").trim())
+    .filter(Boolean);
+  return {
+    type: "scene_task_visibility",
+    taskId: task.id,
+    text,
+    visible,
+    ...(options.length > 0 ? { options: options.slice(0, 8) } : {}),
+    heroSlotId: task.heroSlotId,
+  };
 }
 
 /** Hides scene text, tasks, pictures and narrations; the background stays. */

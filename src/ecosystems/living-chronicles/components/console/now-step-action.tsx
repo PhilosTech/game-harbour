@@ -1,12 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { buildApplyOutcomeAction } from "@/ecosystems/living-chronicles/lib/console/console-actions";
-import { findSuggestedOutcome, type NowStepId } from "@/ecosystems/living-chronicles/lib/console/console-scene";
-import { pickLocalizedGameText } from "@/lib/game-content-i18n";
+import { buildTaskVisibilityAction } from "@/ecosystems/living-chronicles/lib/console/console-actions";
+import type { NowStepId } from "@/ecosystems/living-chronicles/lib/console/console-steps";
+import { buildConsoleTasks } from "@/ecosystems/living-chronicles/lib/console/console-tasks";
 import type { SessionSceneData } from "@/types/session-scene";
 import { useHostConsole } from "./console-context";
-import { buttonClass, primaryButtonClass } from "./console-styles";
+import { buttonClass } from "./console-styles";
 
 type NowStepActionProps = {
   stepId: NowStepId;
@@ -33,26 +33,15 @@ export function NowStepAction({ stepId, onStartScene }: NowStepActionProps) {
     );
   }
 
-  if (stepId === "outcome") {
-    const suggested = findSuggestedOutcome(scene);
-    if (!suggested) return null;
-    const label = pickLocalizedGameText(locale, suggested.outcome.labelRu, suggested.outcome.labelEn);
+  if (stepId === "tasks") {
+    const shown = new Set(room.activeScene?.visibleTasks.map((task) => task.id));
+    const actions = buildConsoleTasks(scene).flatMap((item) =>
+      item.task && !shown.has(item.task.id) ? (buildTaskVisibilityAction(item, true, locale) ?? []) : [],
+    );
+    if (actions.length === 0) return null;
     return (
-      <button
-        type="button"
-        className={`${primaryButtonClass} w-full sm:w-auto`}
-        disabled={isBusy}
-        onClick={() =>
-          void run(
-            buildApplyOutcomeAction(
-              scene.scene.sceneKey,
-              suggested.outcome,
-              suggested.checkEventId,
-            ),
-          )
-        }
-      >
-        {t("applySuggested", { label })}
+      <button type="button" className={buttonClass} disabled={isBusy} onClick={() => void run(...actions)}>
+        {t("showTasks")}
       </button>
     );
   }

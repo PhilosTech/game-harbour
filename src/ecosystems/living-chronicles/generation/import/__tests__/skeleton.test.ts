@@ -26,7 +26,14 @@ describe("checkSkeleton", () => {
 
   it.each<[string, (draft: GameSkeleton) => void]>([
     ["unknown_variable", (d) => (scene(d).outcomes[0].effects = [{ variableKey: "x", op: "add", value: 1 }])],
-    ["unknown_hero_slot", (d) => (scene(d).checks[0].role = "gamma")],
+    ["unknown_hero_slot", (d) => (scene(d).tasks[0].role = "gamma")],
+    ["scene_without_tasks", (d) => (scene(d).tasks = [])],
+    ["task_leads_nowhere", (d) => scene(d).tasks.push({ key: "talk", role: "alpha" })],
+    ["task_without_effect", (d) => scene(d).outcomes.slice(0, 2).forEach((outcome) => (outcome.effects = []))],
+    ["check_task_unknown", (d) => (scene(d).checks[0].task = "other")],
+    ["outcome_group_unlinked", (d) => (scene(d).outcomes[4].group = "other")],
+    ["focus_without_task", (d) => (scene(d).tasks[0].role = null)],
+    ["role_without_task", (d) => d.scenes.forEach((s) => (s.tasks[1].role = null))],
     ["unknown_trait", (d) => (scene(d).checks[0].trait = "luck")],
     ["add_on_non_counter", (d) => (scene(d).outcomes[0].effects = [{ variableKey: "called", op: "add", value: 1 }])],
     ["effect_value_invalid", (d) => (scene(d).outcomes[0].effects = [{ variableKey: "called", op: "set", value: 2 }])],
@@ -43,8 +50,7 @@ describe("checkSkeleton", () => {
     ["variable_never_changed", (d) => d.scenes.forEach((s) => (s.outcomes[4].effects = []))],
     ["variable_unused", (d) => d.endings[0].conditions.pop()],
     ["ending_unreachable", (d) => (d.endings[0].conditions[0].op = "gt") && (d.variables[0].initial = 0)],
-    ["final_scene_no_impact", (d) => scene(d, 1).checks.forEach((c) => (c.role = "alpha")) ?? scene(d, 1).outcomes.pop()],
-    ["scene_without_focus", (d) => (scene(d).focusRoles = [])],
+    ["final_scene_no_impact", (d) => scene(d, 1).outcomes.forEach((outcome) => (outcome.effects = []))],
     ["forbidden_word", (d) => (scene(d).summaryEn = "A Generator hums")],
   ])("reports %s", (code, mutate) => {
     expect(codes(mutate)).toContain(code);
@@ -95,15 +101,15 @@ describe("checkSkeleton", () => {
     expect(fixed.variables[0].initial).toBe(6);
     expect(fixed.endings[0].conditions[0].value).toBe(6);
     expect(fixed.scenes[0].focusRoles).toEqual(["alpha", "beta"]);
-    expect(fixed.scenes[0].outcomes.map((o) => o.key)).toEqual(["success", "failure", "low", "high", "call"]);
+    expect(fixed.scenes[0].outcomes.map((o) => o.key)).toEqual(["success", "failure", "low", "high", "call", "quiet"]);
   });
 });
 
 describe("reachability", () => {
   const unreachable = (mutate: (draft: GameSkeleton) => void) => codes(mutate).includes("ending_unreachable");
 
-  it("ignores role-only groups", () => {
-    expect(unreachable((d) => d.scenes.forEach((s) => (s.checks[0].role = "alpha")))).toBe(true);
+  it("counts the tasks of a hero: without them somebody else rolls", () => {
+    expect(unreachable(() => undefined)).toBe(false);
   });
 
   it("flags a flag nobody sets", () => {
@@ -128,7 +134,7 @@ describe("mergeSkeleton", () => {
       ],
     });
     expect(merged.variables[0]).toMatchObject({ max: 8, min: 0, initial: 3 });
-    expect(merged.scenes[1].outcomes).toHaveLength(5);
+    expect(merged.scenes[1].outcomes).toHaveLength(6);
     expect(merged.scenes[1].outcomes[1].labelEn).toBe("x");
     expect(merged.scenes[0]).toEqual(skeleton().scenes[0]);
     expect(merged.masterNotes).toBe("notes");
@@ -136,7 +142,7 @@ describe("mergeSkeleton", () => {
 
   it("replaces a scene sent whole", () => {
     const merged = mergeSkeleton(skeleton(), {
-      scenes: [{ sceneKey: "scene_01", type: "STORY", checks: [], outcomes: [] }],
+      scenes: [{ sceneKey: "scene_01", type: "STORY", tasks: [], checks: [], outcomes: [] }],
     });
     expect(merged.scenes[0].outcomes).toEqual([]);
   });

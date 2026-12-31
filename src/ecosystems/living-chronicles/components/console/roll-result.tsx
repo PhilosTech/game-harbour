@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl";
 import type { CheckRoll } from "@/ecosystems/living-chronicles/game-state";
 import { formatSigned as signed, playerLabel } from "@/ecosystems/living-chronicles/lib/console/console-labels";
-import { pickLocalizedGameText } from "@/lib/game-content-i18n";
 import { findSceneGameData } from "@/session-engine/room-game";
 import { useHostConsole } from "./console-context";
 import { useDiceReasons } from "./use-dice-reasons";
@@ -42,35 +41,27 @@ export function useRollBreakdown() {
   };
 }
 
-/** Rolls of the active scene, newest first, so per-hero checks read as a list. */
+/** Unscripted rolls of the active scene, newest first. */
 export function RollResults() {
   const t = useTranslations("hostConsole.roll");
   const { room, scene, locale } = useHostConsole();
   const breakdown = useRollBreakdown();
-  const rolls = [...(scene?.rolls ?? [])].reverse();
+  const rolls = (scene?.rolls ?? []).filter((roll) => roll.check.group === null).reverse();
   if (rolls.length === 0) return null;
-
-  const outcomeLabel = (id: string | null) => {
-    const outcome = scene?.game?.outcomes.find((item) => item.id === id);
-    return outcome ? pickLocalizedGameText(locale, outcome.labelRu, outcome.labelEn) : null;
-  };
 
   return (
     <div className="space-y-2" aria-live="polite">
       <h3 className="text-sm text-muted">{t("rollsInScene")}</h3>
       <ul className="space-y-2">
         {rolls.map(({ eventId, check }, index) => {
-          const suggestion = outcomeLabel(check.suggestedOutcomeId);
           const tone =
             check.success === true ? "border-emerald-500/60" : check.success === false ? "border-red-500/60" : "border-border";
           return (
             <li key={eventId} className={`rounded-xl border p-3 text-sm ${tone} ${index === 0 ? "bg-background/40" : "opacity-80"}`}>
               <p className="text-muted">
                 {playerLabel(room.players.find((player) => player.id === check.playerId), locale)}
-                {check.group ? ` · ${check.group}` : ""}
               </p>
               <p className={index === 0 ? "text-base font-semibold" : ""}>{breakdown(check)}</p>
-              {suggestion ? <p className="text-accent">{t("suggested", { label: suggestion })}</p> : null}
             </li>
           );
         })}

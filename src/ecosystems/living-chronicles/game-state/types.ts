@@ -70,6 +70,11 @@ export type CheckDefinition = {
   requiredTag?: string | null;
   /** This hero gets the bonus die unless the check already uses their strength. */
   favoredSlotId?: string | null;
+  /** Task this check is a way to do; null or absent = a check of its own. */
+  taskKey?: string | null;
+  /** The way, as offered to players. */
+  labelRu?: string;
+  labelEn?: string;
 };
 
 /** Which modifier dice the game uses; `strongBonus` and `hiddenEvent` work on the extended level only. */
@@ -174,6 +179,8 @@ export type RolledDie = PlannedDie & {
   value: number;
 };
 
+export type LocalizedLabel = { labelRu: string; labelEn: string };
+
 export type CheckRequest = {
   requestId: string;
   sceneKey: string;
@@ -190,6 +197,8 @@ export type CheckRequest = {
   sides: number;
   dc: number | null;
   weaknessActive: boolean;
+  /** The chosen way to do the task. */
+  approach?: LocalizedLabel;
   /** Phone unavailable. */
   rolledByHost: boolean;
   /** Absent in SCALE rolls, in games without dice roles and in events stored before them: flat bonuses. */
@@ -233,6 +242,7 @@ export type PlayerCheckPrompt = {
   requestId: string;
   playerId: string;
   traitLabel: string | null;
+  approach?: LocalizedLabel;
   /** ["d20", "+d4", "-d6"] */
   dice: string[];
   modifiers?: { role: "bonus" | "hindrance"; sides: number; reasons: DiceReason[] }[];

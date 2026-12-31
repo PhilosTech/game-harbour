@@ -17,6 +17,7 @@ import {
   planHostAction,
   type HostActionContext,
 } from "../src/session-engine/room-host-actions";
+import { linkToRoll } from "../src/session-engine/room-outcomes";
 import { parseHostAction } from "../src/session-engine/room-host-action-schema";
 import { sanitizeStateForPlayers } from "../src/session-engine/room-sanitize";
 import {
@@ -134,8 +135,11 @@ async function persistAndBroadcast(
   sessionId: string,
   events: RoomEventPayload[],
 ) {
-  for (const event of events) {
+  let rollEventId: string | null = null;
+  for (const planned of events) {
+    const event = linkToRoll(planned, rollEventId);
     const record = await appendSessionEvent(sessionId, event);
+    if (event.type === "check_rolled") rollEventId = record.id;
     await broadcastEvent(sessionId, event, record.id);
   }
 }

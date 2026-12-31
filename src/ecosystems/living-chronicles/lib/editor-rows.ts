@@ -8,7 +8,7 @@ export function countSceneImages({ imageUrl, illustrations }: SceneImages): numb
 /** Languages a game or scene uses; one input per enabled language. */
 export type Languages = { ru: boolean; en: boolean };
 
-export type SceneTaskRow = { clientId: string; textRu: string; textEn: string; heroSlotId: string | null };
+export type SceneTaskRow = { clientId: string; key: string; textRu: string; textEn: string; heroSlotId: string | null };
 
 export type IllustrationRow = { clientId: string; imageUrl: string; labelRu: string; labelEn: string };
 

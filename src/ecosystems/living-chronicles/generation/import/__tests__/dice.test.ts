@@ -6,12 +6,11 @@ import { context, skeletonAnswer } from "./fixtures";
 const both = (name: string, value: string) => ({ [`${name}Ru`]: value, [`${name}En`]: value });
 const row = (min: number, max: number, effects: object[] = []) => ({ min, max, ...both("text", "t"), effects });
 
-function v3Answer() {
+function extendedAnswer() {
   const answer = skeletonAnswer();
   const [first, second] = answer.scenes;
   return {
     ...answer,
-    version: 3,
     skillTags: [{ key: "Repair", ...both("label", "Repair") }],
     heroTags: [
       { role: "ALPHA", tags: ["repair"] },
@@ -50,19 +49,19 @@ const onExtended = (skeleton: GameSkeleton): GameSkeleton => ({
   })),
 });
 
-const v3 = () => onExtended(mergeSkeleton(null, parsed(v3Answer())));
+const extended = () => onExtended(mergeSkeleton(null, parsed(extendedAnswer())));
 
 const problemsOf = (mutate: (draft: GameSkeleton) => void, target = EXTENDED): ImportProblem[] => {
-  const draft = v3();
+  const draft = extended();
   mutate(draft);
   return checkSkeleton(draft, target).problems;
 };
 
 const find = (problems: ImportProblem[], code: string) => problems.find((item) => item.code === code);
 
-describe("format v3", () => {
+describe("dice parts of a skeleton", () => {
   it("parses and normalises small slips", () => {
-    const { skeleton, problems } = checkSkeleton(v3(), EXTENDED);
+    const { skeleton, problems } = checkSkeleton(extended(), EXTENDED);
     expect(problems.filter((item) => item.severity === "error")).toEqual([]);
     expect(skeleton.skillTags[0].key).toBe("repair");
     expect(skeleton.heroTags[0]).toEqual({ role: "alpha", tags: ["repair"] });
@@ -72,7 +71,7 @@ describe("format v3", () => {
     expect(skeleton.scenes[0].hiddenTable.map((item) => item.min)).toEqual([1, 7]);
   });
 
-  it("imports v2 with the new parts empty and without new warnings", () => {
+  it("accepts an answer without the dice parts and without new warnings", () => {
     const { skeleton, problems } = checkSkeleton(mergeSkeleton(null, parsed(skeletonAnswer())), context());
     expect(skeleton).toMatchObject({ skillTags: [], heroTags: [], relations: [] });
     expect(skeleton.scenes[0]).toMatchObject({ isHazardous: false, hiddenTable: [] });
@@ -110,7 +109,7 @@ describe("format v3", () => {
   });
 
   it("reports two relations for one pair and a repeated skill", () => {
-    const answer = v3Answer();
+    const answer = extendedAnswer();
     const result = parseAnswer(
       JSON.stringify({
         ...answer,
@@ -125,7 +124,7 @@ describe("format v3", () => {
   });
 
   it("drops extended parts on the standard level with one warning", () => {
-    const { skeleton, problems } = checkSkeleton(mergeSkeleton(null, parsed(v3Answer())), context());
+    const { skeleton, problems } = checkSkeleton(mergeSkeleton(null, parsed(extendedAnswer())), context());
     expect(skeleton.relations).toEqual([]);
     expect(skeleton.scenes[0].hiddenTable).toEqual([]);
     expect(find(problems, DROPPED_PART_CODE)?.params).toEqual({ keys: "relations, scene_01.hiddenTable" });
@@ -163,7 +162,7 @@ describe("format v3", () => {
   });
 
   it("merges a partial fix without dropping the rest", () => {
-    const current = v3();
+    const current = extended();
     const fixed = mergeSkeleton(current, {
       skillTags: [{ key: "climbing", labelRu: "c", labelEn: "c" }],
       heroTags: [{ role: "Beta", tags: ["climbing"] }],

@@ -65,6 +65,9 @@ export type RoomEventPayload =
       type: "scene_task_visibility";
       taskId: string;
       text: string;
+      /** Ways to do the task, already in the host's language. */
+      options?: string[];
+      heroSlotId?: string | null;
       visible: boolean;
     }
   | {

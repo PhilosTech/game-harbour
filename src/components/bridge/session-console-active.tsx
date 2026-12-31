@@ -8,9 +8,9 @@ import {
 import { ConsoleBottomTabs, type ConsoleTab } from "@/ecosystems/living-chronicles/components/console/console-bottom-tabs";
 import { ForecastPanel } from "@/ecosystems/living-chronicles/components/console/forecast-panel";
 import { NowCard } from "@/ecosystems/living-chronicles/components/console/now-card";
-import { OutcomeGroups } from "@/ecosystems/living-chronicles/components/console/outcome-groups";
 import { RollHelper } from "@/ecosystems/living-chronicles/components/console/roll-helper";
 import { StatePanel } from "@/ecosystems/living-chronicles/components/console/state-panel";
+import { TaskCards } from "@/ecosystems/living-chronicles/components/console/task-cards";
 import { buildConsoleScene } from "@/ecosystems/living-chronicles/lib/console/console-scene";
 import type { RunHostActions } from "@/ecosystems/living-chronicles/hooks/use-host-action-runner";
 import type { RoomState } from "@/session-engine/room-events";
@@ -25,13 +25,13 @@ type SessionConsoleActiveProps = {
   run: RunHostActions;
   isBusy: boolean;
   onHostAction: (event: HostAction) => Promise<unknown>;
-  /** Free dice roll, kept from the pre-stage-1 console. */
+  /** Dice without any effect on the game. */
   freeDice: ReactNode;
   bottomTabs: ConsoleTab[];
 };
 
 /**
- * Laptop (xl, 1280+): three columns - now + outcomes | roll + scene | state + forecast.
+ * Laptop (xl, 1280+): three columns - now + tasks | scene + extra rolls | state + forecast.
  * Tablet (md, 768+): two columns - the first two stacked | state + forecast. Phone: one column.
  */
 export function SessionConsoleActive({
@@ -56,9 +56,9 @@ export function SessionConsoleActive({
     run,
     isBusy,
     skippedGroups,
-    toggleSkippedGroup: (group) => {
+    setGroupsSkipped: (groups, skipped) => {
       if (!sceneKey) return;
-      void run({ type: "group_skipped", sceneKey, group, skipped: !skippedGroups.has(group) });
+      void run(...groups.map((group) => ({ type: "group_skipped" as const, sceneKey, group, skipped })));
     },
   };
 
@@ -68,18 +68,17 @@ export function SessionConsoleActive({
         <div className="flex flex-col gap-4 xl:col-span-2 xl:grid xl:grid-cols-2 xl:items-start">
           <div className="flex flex-col gap-4">
             <NowCard />
-            <OutcomeGroups />
+            <TaskCards />
           </div>
           <div className="flex flex-col gap-4">
-            <RollHelper />
-            {freeDice}
             <SessionScenePanel
               scenes={scenes}
               phase={room.phase}
               activeScene={room.activeScene}
-              heroSlots={room.lobby.heroSlots}
               onHostAction={onHostAction}
             />
+            <RollHelper />
+            {freeDice}
           </div>
         </div>
         <div className="flex flex-col gap-4">

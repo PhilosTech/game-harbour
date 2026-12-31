@@ -106,6 +106,9 @@ export async function copySceneStateRows(
         heroSlotId: remapSlot(check.heroSlotId),
         requiredTag: check.requiredTag,
         favoredSlotId: remapSlot(check.favoredSlotId),
+        taskKey: check.taskKey,
+        labelRu: check.labelRu,
+        labelEn: check.labelEn,
       })),
     });
   }

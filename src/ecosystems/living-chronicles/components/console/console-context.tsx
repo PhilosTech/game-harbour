@@ -18,7 +18,7 @@ export type HostConsoleValue = {
   isBusy: boolean;
   /** Outcome groups and role checks the host chose to skip in this scene. */
   skippedGroups: ReadonlySet<string>;
-  toggleSkippedGroup: (group: string) => void;
+  setGroupsSkipped: (groups: string[], skipped: boolean) => void;
 };
 
 const HostConsoleContext = createContext<HostConsoleValue | null>(null);

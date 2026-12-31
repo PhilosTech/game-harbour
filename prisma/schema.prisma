@@ -294,6 +294,8 @@ model GameSceneTask {
   id         String   @id @default(cuid())
   sceneId    String
   order      Int
+  // unique within scene; checks point at it, or an outcome group has this name (a decision)
+  key        String?
   textRu     String   @db.Text
   textEn     String   @db.Text
   // null = task for the whole group or anyone
@@ -326,6 +328,11 @@ model GameSceneCheck {
   requiredTag   String?
   // this hero gets the bonus die
   favoredSlotId String?
+  // GameSceneTask.key; checks of one task are alternative ways to do it
+  taskKey       String?
+  // the way, as offered to players
+  labelRu       String  @default("")
+  labelEn       String  @default("")
 
   scene    GameScene     @relation(fields: [sceneId], references: [id], onDelete: Cascade)
   heroSlot GameHeroSlot? @relation("CheckHeroSlot", fields: [heroSlotId], references: [id], onDelete: SetNull)

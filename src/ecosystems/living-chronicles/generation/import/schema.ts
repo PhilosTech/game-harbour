@@ -74,13 +74,17 @@ const match = z.union([
   z.object({ min: integer, max: integer }),
 ]);
 
+const task = z.object({ key, role: nullableKey.default(null) });
+
 const check = z.object({
   group: key,
+  task: key,
+  labelRu: text.default(""),
+  labelEn: text.default(""),
   mode: z.preprocess(upper, z.enum(["SKILL", "SCALE"])),
   die,
   trait: nullableKey.default(null),
   dc: nullableInteger.default(null),
-  role: nullableKey.default(null),
   requiredTag: nullableKey.default(null),
   favoredRole: nullableKey.default(null),
 });
@@ -120,6 +124,7 @@ const scene = z.object({
   summaryRu: text.optional(),
   summaryEn: text.optional(),
   focusRoles: list(key).optional(),
+  tasks: list(task).optional(),
   checks: list(check).optional(),
   outcomes: list(outcome).optional(),
   illustrations: list(z.object({ labelRu: text.default(""), labelEn: text.default("") })).optional(),
@@ -143,7 +148,7 @@ const sceneTexts = z.object({
   contentEn: text.optional(),
   hostOnlyNotes: text.optional(),
   tasks: list(
-    z.object({ role: nullableKey.default(null), textRu: text.default(""), textEn: text.default("") }),
+    z.object({ key, textRu: text.default(""), textEn: text.default("") }),
   ).optional(),
   outcomes: list(z.object({ key, textRu: text.default(""), textEn: text.default("") })).optional(),
 });

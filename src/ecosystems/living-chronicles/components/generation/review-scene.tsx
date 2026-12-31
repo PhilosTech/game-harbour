@@ -32,13 +32,25 @@ export function ReviewScene({ scene, written }: ReviewSceneProps) {
         <p className="text-amber-200">{t("textsMissing")}</p>
       )}
       <ul className="space-y-1">
+        {scene.tasks.map((task) => {
+          const text = written?.tasks.find((item) => item.key === task.key);
+          return (
+            <li key={task.key}>
+              <span className="text-muted">
+                {task.key} · {task.role ?? t("group")}:{" "}
+              </span>
+              {text ? pickText(text.textRu, text.textEn, locale) : null}
+            </li>
+          );
+        })}
+      </ul>
+      <ul className="space-y-1">
         {scene.checks.map((check) => (
           <li key={check.group}>
-            {t("check", { group: check.group, mode: check.mode, die: check.die })}
+            {pickText(check.labelRu, check.labelEn, locale)} ({check.task}) · {t("check", { group: check.group, mode: check.mode, die: check.die })}
             {[
               check.trait,
               check.dc && `DC ${check.dc}`,
-              check.role,
               check.requiredTag && t("requiredTag", { key: check.requiredTag }),
               check.favoredRole && t("favoredRole", { key: check.favoredRole }),
             ]
@@ -79,16 +91,6 @@ export function ReviewScene({ scene, written }: ReviewSceneProps) {
           );
         })}
       </ul>
-      {written?.tasks.length ? (
-        <ul className="space-y-1">
-          {written.tasks.map((task, index) => (
-            <li key={index}>
-              <span className="text-muted">{task.role ?? t("group")}: </span>
-              {pickText(task.textRu, task.textEn, locale)}
-            </li>
-          ))}
-        </ul>
-      ) : null}
       {scene.illustrations.length ? (
         <p className="text-muted">
           {t("pictures")}: {scene.illustrations.map((item) => pickText(item.labelRu, item.labelEn, locale)).join(", ")}

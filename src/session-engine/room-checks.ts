@@ -18,6 +18,7 @@ import {
 import type { CheckRequestDraft } from "./room-host-action-schema";
 import type { PlayerSnapshot, RoomEventPayload, RoomState } from "./room-events";
 import { findSceneGameData, type RoomGameData } from "./room-game";
+import { buildOutcomeEvents, isGroupSettled } from "./room-outcomes";
 
 export type PlanResult =
   | { ok: true; events: RoomEventPayload[] }
@@ -118,6 +119,7 @@ export function validateCheckRequest(
   }
 
   let group: string | null = null;
+  let approach: CheckRequest["approach"];
   if (draft.checkId !== null) {
     const check = findSceneGameData(state.game, draft.sceneKey)?.checks.find(
       (item) => item.id === draft.checkId,
@@ -125,6 +127,8 @@ export function validateCheckRequest(
     if (!check) return { ok: false, error: "Check not found" };
     if (check.die !== draft.sides) return { ok: false, error: "Invalid die" };
     group = check.group;
+    const { labelRu = "", labelEn = "" } = check;
+    if (labelRu || labelEn) approach = { labelRu, labelEn };
   }
 
   const isSkill = draft.sides === SKILL_DIE_SIDES;
@@ -161,6 +165,7 @@ export function validateCheckRequest(
       dc: isSkill ? draft.dc : null,
       weaknessActive: isSkill && draft.weaknessActive,
       rolledByHost: draft.rolledByHost,
+      ...(approach ? { approach } : {}),
       ...(modifiers ? { modifiers } : {}),
     },
   };
@@ -171,7 +176,7 @@ export function rollCheckDice(request: CheckRequest, rng: () => number): RolledD
   return rollPlannedDice(planCheckDice(request), rng);
 }
 
-/** Server-side roll: one `check_rolled` (host-only numbers) and one public `check_verdict`. */
+/** Server-side roll: `check_rolled` (host-only numbers), public `check_verdict`, then the matching outcome if it is still open. */
 export function planCheckRoll(
   state: RoomState,
   request: CheckRequest,
@@ -181,20 +186,24 @@ export function planCheckRoll(
   if (!player) return planError("Player not found");
 
   const [main, ...modifierDice] = dice;
+  const outcomes = findSceneGameData(state.game, request.sceneKey)?.outcomes ?? [];
   const check = buildCheckRoll({
     request,
     natural: main.value,
     modifierDice,
     hero: buildHeroTraits(player, state.game),
     weaknessValue: player.character?.weaknessValue ?? 0,
-    outcomes: findSceneGameData(state.game, request.sceneKey)?.outcomes ?? [],
+    outcomes,
   });
+  const matched = outcomes.find((outcome) => outcome.id === check.suggestedOutcomeId);
+  const isOpen = matched && !isGroupSettled(state, request.sceneKey, matched.group);
 
   return {
     ok: true,
     events: [
       { type: "check_rolled", check },
       { type: "check_verdict", verdict: toCheckVerdict(check) },
+      ...(isOpen ? buildOutcomeEvents(state, request.sceneKey, matched) : []),
     ],
   };
 }

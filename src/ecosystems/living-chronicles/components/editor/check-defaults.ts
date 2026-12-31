@@ -19,7 +19,7 @@ export function checkModeFields(mode: RollMode, level: DifficultyLevel) {
 /** New check; copies roll settings from `template` (e.g. the scene's first check). */
 export function newCheck(
   group: string,
-  heroSlotId: string | null,
+  taskKey: string | null,
   template?: Pick<SceneCheckDto, "mode" | "die" | "traitKey" | "dc" | "requiredTag">,
 ) {
   const check: EditorRow<SceneCheckDto> = {
@@ -29,7 +29,11 @@ export function newCheck(
     die: template?.die ?? SKILL_DIE_SIDES,
     traitKey: template?.traitKey ?? null,
     dc: template ? template.dc : DEFAULT_DC,
-    heroSlotId,
+    // The server copies the hero of the task.
+    heroSlotId: null,
+    taskKey,
+    labelRu: "",
+    labelEn: "",
     requiredTag: template?.requiredTag ?? null,
     favoredSlotId: null,
   };

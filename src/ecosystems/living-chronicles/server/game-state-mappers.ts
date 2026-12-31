@@ -77,6 +77,9 @@ export function toCheckDto(row: GameSceneCheck): SceneCheckDto {
     heroSlotId: row.heroSlotId,
     requiredTag: row.requiredTag,
     favoredSlotId: row.favoredSlotId,
+    taskKey: row.taskKey,
+    labelRu: row.labelRu,
+    labelEn: row.labelEn,
   };
 }
 
@@ -110,7 +113,14 @@ export function toEditorSceneDto(
     contentEn: scene.contentEn,
     hostOnlyNotes: scene.hostOnlyNotes,
     imageUrl: scene.imageUrl,
-    tasks: scene.tasks.map(({ id, order, textRu, textEn, heroSlotId }) => ({ id, order, textRu, textEn, heroSlotId })),
+    tasks: scene.tasks.map(({ id, order, key, textRu, textEn, heroSlotId }) => ({
+      id,
+      order,
+      key,
+      textRu,
+      textEn,
+      heroSlotId,
+    })),
     illustrations: scene.illustrations.map(({ id, order, imageUrl, labelRu, labelEn }) => ({
       id,
       order,
@@ -127,8 +137,8 @@ export function toEditorSceneDto(
 
 type VariableLike = Omit<GameVariableDto, "id">;
 type EndingLike = Pick<GameEndingDto, "key" | "conditions" | "isFallback">;
-type CheckLike = Omit<SceneCheckDto, "id" | "requiredTag" | "favoredSlotId"> &
-  Partial<Pick<SceneCheckDto, "id" | "requiredTag" | "favoredSlotId">>;
+type OptionalCheckField = "id" | "requiredTag" | "favoredSlotId" | "taskKey" | "labelRu" | "labelEn";
+type CheckLike = Omit<SceneCheckDto, OptionalCheckField> & Partial<Pick<SceneCheckDto, OptionalCheckField>>;
 type OutcomeLike = Pick<SceneOutcomeDto, "group" | "match" | "effects"> & { id?: string };
 
 export function toVariableDefinition(variable: VariableLike): VariableDefinition {

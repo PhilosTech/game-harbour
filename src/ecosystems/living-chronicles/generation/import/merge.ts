@@ -46,6 +46,7 @@ const sceneDefaults: Omit<SkeletonScene, "sceneKey"> = {
   summaryRu: "",
   summaryEn: "",
   focusRoles: [],
+  tasks: [],
   checks: [],
   outcomes: [],
   illustrations: [],
@@ -70,11 +71,12 @@ const endingTextsDefaults: Omit<EndingTexts, "key"> = {
 
 /** A scene sent whole replaces the old one; a partial one updates checks and outcomes item by item. */
 function mergeScene(old: SkeletonScene | null, patch: NonNullable<SkeletonPatch["scenes"]>[number]): SkeletonScene {
-  const isWhole = patch.type !== undefined && patch.checks !== undefined && patch.outcomes !== undefined;
+  const isWhole = patch.type !== undefined && patch.tasks !== undefined && patch.checks !== undefined && patch.outcomes !== undefined;
   if (!old || isWhole) return { ...sceneDefaults, ...old, ...patch };
   return {
     ...old,
     ...patch,
+    tasks: mergeBy(old.tasks, patch.tasks ?? [], (task) => task.key, (_, task) => task),
     checks: mergeBy(old.checks, patch.checks ?? [], (check) => check.group, (_, check) => check),
     outcomes: mergeBy(old.outcomes, patch.outcomes ?? [], (outcome) => outcome.key, (_, outcome) => outcome),
   };
@@ -87,6 +89,7 @@ function mergeSceneTexts(old: SceneTexts | null, patch: NonNullable<TextsPatch["
   return {
     ...old,
     ...patch,
+    tasks: mergeBy(old.tasks, patch.tasks ?? [], (task) => task.key, (_, task) => task),
     outcomes: mergeBy(old.outcomes, patch.outcomes ?? [], (outcome) => outcome.key, (_, outcome) => outcome),
   };
 }

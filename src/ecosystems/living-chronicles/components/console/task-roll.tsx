@@ -1,0 +1,70 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useRollHelper } from "@/ecosystems/living-chronicles/hooks/use-roll-helper";
+import { buildTaskVisibilityAction } from "@/ecosystems/living-chronicles/lib/console/console-actions";
+import { traitLabelFor } from "@/ecosystems/living-chronicles/lib/console/console-labels";
+import { isRequestFor, type ConsoleTask } from "@/ecosystems/living-chronicles/lib/console/console-tasks";
+import { useHostConsole } from "./console-context";
+import { buttonClass, primaryButtonClass } from "./console-styles";
+import { DicePlanControls } from "./dice-plan-controls";
+import { PendingRoll } from "./pending-roll";
+import { RollParticipants } from "./roll-participants";
+import { RollPreviewLine } from "./roll-preview-line";
+import { RollRoleNotice } from "./roll-role-notice";
+import { RollerSelect } from "./roller-select";
+import { TaskOutcomes } from "./task-outcomes";
+import { TaskWays } from "./task-ways";
+
+/** Choose a way, ask for the roll; the server applies the outcome. */
+export function TaskRoll({ item }: { item: ConsoleTask }) {
+  const t = useTranslations("hostConsole.tasks");
+  const tr = useTranslations("hostConsole.roll");
+  const { room, scene, locale, run, isBusy } = useHostConsole();
+  const helper = useRollHelper(room, scene?.scene.sceneKey ?? "", item.ways);
+  const pending = room.pendingCheck;
+
+  if (pending && isRequestFor(item, pending)) return <PendingRoll request={pending} />;
+  if (room.players.length === 0) return <p className="text-sm text-muted">{tr("noPlayers")}</p>;
+
+  const isDisabled = isBusy || !helper.playerId || pending !== null;
+  const isShown = room.activeScene?.visibleTasks.some((task) => task.id === item.task?.id) ?? false;
+  const showTask = isShown ? null : buildTaskVisibilityAction(item, true, locale);
+
+  const send = (rolledByHost: boolean) => {
+    const traitLabel = traitLabelFor(helper.traitKey, room.game, room.lobby, locale);
+    const request = helper.buildDraft(traitLabel, rolledByHost);
+    // Players must see what the roll is for.
+    if (request) void run(...(showTask ? [showTask] : []), { type: "check_requested", request });
+  };
+
+  return (
+    <div className="space-y-3">
+      <TaskWays item={item} selectedId={helper.checkId} onSelect={helper.selectCheck} />
+      <RollRoleNotice helper={helper} />
+      {helper.hasBoundRoller ? null : <RollerSelect helper={helper} />}
+      <RollPreviewLine helper={helper} />
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className={primaryButtonClass} disabled={isDisabled} onClick={() => send(false)}>
+          {tr("request")}
+        </button>
+        <button type="button" className={buttonClass} disabled={isDisabled} onClick={() => send(true)}>
+          {tr("rollForPlayer")}
+        </button>
+      </div>
+      {pending ? <p className="text-xs text-muted">{t("otherPending")}</p> : null}
+      <details>
+        <summary className="flex min-h-11 cursor-pointer items-center text-sm text-muted">{t("conditions")}</summary>
+        <RollParticipants helper={helper} />
+        <DicePlanControls helper={helper} />
+      </details>
+      {item.lastRoll ? (
+        <TaskOutcomes
+          title={t("applyByHand")}
+          groups={item.groups.filter((group) => group.group === item.lastRoll?.check.group)}
+          suggestedId={item.lastRoll.check.suggestedOutcomeId}
+        />
+      ) : null}
+    </div>
+  );
+}

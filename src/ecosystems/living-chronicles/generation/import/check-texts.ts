@@ -1,6 +1,5 @@
-import { isEveryoneBusy } from "../focus";
 import type { GameSkeleton, GameTexts, ImportProblem } from "../types";
-import { heroKeyResolver, missingTexts, type ImportContext } from "./context";
+import { missingTexts, type ImportContext } from "./context";
 import { collectTexts, findForbiddenWords } from "./forbidden-words";
 import { mergeTexts } from "./merge";
 import type { TextsPatch } from "./patch";
@@ -8,8 +7,6 @@ import { hasErrors, problem } from "./problems";
 
 export const CONTENT_LENGTH = { min: 600, max: 900 };
 export const EPILOGUE_LENGTH = { min: 400, max: 700 };
-
-const GROUP_ROLES = new Set(["group", "team", "all", "группа", "команда", "все"]);
 
 /** Keys requested from the AI in this batch; omit for a fix answer. */
 export type RequestedTexts = { sceneKeys?: string[]; endingKeys?: string[] };
@@ -52,7 +49,16 @@ function keyProblems(
     for (const { key } of item.outcomes ?? []) {
       if (!expected.has(key)) unknown("text_outcome_unknown", `${item.sceneKey}.outcomes.${key}`, key);
     }
-    const written = new Set(merged.scenes.find((s) => s.sceneKey === item.sceneKey)?.outcomes.map((o) => o.key));
+    const mergedScene = merged.scenes.find((s) => s.sceneKey === item.sceneKey);
+    const taskKeys = new Set(scene.tasks.map((task) => task.key));
+    for (const { key } of item.tasks ?? []) {
+      if (!taskKeys.has(key)) unknown("text_task_unknown", `${item.sceneKey}.tasks.${key}`, key);
+    }
+    const writtenTasks = new Set(mergedScene?.tasks.map((task) => task.key));
+    for (const key of taskKeys) {
+      if (!writtenTasks.has(key)) missing("text_task_missing", `${item.sceneKey}.tasks.${key}`, key);
+    }
+    const written = new Set(mergedScene?.outcomes.map((o) => o.key));
     for (const key of expected) {
       if (!written.has(key)) missing("text_outcome_missing", `${item.sceneKey}.outcomes.${key}`, key);
     }
@@ -80,59 +86,21 @@ export function applyTextsBatch(
   current: GameTexts,
   batch: TextsPatch,
   skeleton: GameSkeleton,
-  context: ImportContext,
   requested: RequestedTexts = {},
 ): { accepted: boolean; texts: GameTexts; problems: ImportProblem[] } {
-  const hero = heroKeyResolver(context.data);
-  const heroKeys = new Set(context.data.heroes.map((item) => item.key));
-  // Models tend to name the group instead of leaving the role empty.
-  const taskRole = (role: string | null) => {
-    const key = role && hero(role);
-    return key && !heroKeys.has(key) && GROUP_ROLES.has(key.trim().toLowerCase()) ? null : key;
-  };
-  const canonical: TextsPatch = {
-    ...batch,
-    scenes: batch.scenes?.map((scene) =>
-      scene.tasks
-        ? { ...scene, tasks: scene.tasks.map((task) => ({ ...task, role: taskRole(task.role) })) }
-        : scene,
-    ),
-  };
-  if (!canonical.scenes?.length && !canonical.endings?.length) {
+  if (!batch.scenes?.length && !batch.endings?.length) {
     const empty = problem("error", "texts_empty", "", "The answer has no scenes and no endings");
     return { accepted: false, texts: current, problems: [empty] };
   }
-  const merged = mergeTexts(current, canonical);
-  const problems = keyProblems(canonical, merged, skeleton, requested);
+  const merged = mergeTexts(current, batch);
+  const problems = keyProblems(batch, merged, skeleton, requested);
   return hasErrors(problems)
     ? { accepted: false, texts: current, problems }
     : { accepted: true, texts: merged, problems };
 }
 
-function focusWarnings(texts: GameTexts, skeleton: GameSkeleton, context: ImportContext): ImportProblem[] {
-  if (!isEveryoneBusy(context.params.focusHeroes)) return [];
-  const byKey = new Map(texts.scenes.map((scene) => [scene.sceneKey, scene]));
-  const rolesInScene = skeleton.scenes.map((scene) => {
-    const written = byKey.get(scene.sceneKey);
-    return written ? new Set(written.tasks.map((task) => task.role)) : null;
-  });
-  return skeleton.scenes.flatMap((scene, index) => {
-    const current = rolesInScene[index];
-    const previous = rolesInScene[index - 1];
-    if (!current || !previous) return [];
-    const roles = context.data.heroes
-      .map((hero) => hero.key)
-      .filter((key) => !current.has(key) && !previous.has(key))
-      .join(", ");
-    if (!roles) return [];
-    const detail = `No named task two scenes in a row for: ${roles}`;
-    return [problem("warning", "role_without_task", `${scene.sceneKey}.tasks`, detail, { roles })];
-  });
-}
-
-export function checkTexts(texts: GameTexts, skeleton: GameSkeleton, context: ImportContext): ImportProblem[] {
+export function checkTexts(texts: GameTexts, context: ImportContext): ImportProblem[] {
   const { languages } = context.params;
-  const heroKeys = new Set(context.data.heroes.map((hero) => hero.key));
   const problems: ImportProblem[] = [];
 
   for (const scene of texts.scenes) {
@@ -142,13 +110,9 @@ export function checkTexts(texts: GameTexts, skeleton: GameSkeleton, context: Im
       const name = language === "ru" ? "contentRu" : "contentEn";
       problems.push(...lengthWarnings(scene[name], CONTENT_LENGTH, "content_length", `${path}.${name}`));
     }
-    scene.tasks.forEach((task, index) => {
-      problems.push(...missingTexts(task, "text", `${path}.tasks.${index}`, languages));
-      if (task.role !== null && !heroKeys.has(task.role)) {
-        const detail = `Unknown hero "${task.role}"`;
-        problems.push(problem("error", "unknown_hero_slot", `${path}.tasks.${index}`, detail, { role: task.role }));
-      }
-    });
+    for (const task of scene.tasks) {
+      problems.push(...missingTexts(task, "text", `${path}.tasks.${task.key}`, languages));
+    }
     for (const outcome of scene.outcomes) {
       problems.push(...missingTexts(outcome, "text", `${path}.outcomes.${outcome.key}`, languages));
     }
@@ -168,5 +132,5 @@ export function checkTexts(texts: GameTexts, skeleton: GameSkeleton, context: Im
     ...texts.scenes.flatMap((scene) => collectTexts(scene, scene.sceneKey)),
     ...texts.endings.flatMap((ending) => collectTexts(ending, `endings.${ending.key}`)),
   ];
-  return [...problems, ...focusWarnings(texts, skeleton, context), ...findForbiddenWords(located, context)];
+  return [...problems, ...findForbiddenWords(located, context)];
 }

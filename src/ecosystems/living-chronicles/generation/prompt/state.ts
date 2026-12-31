@@ -1,5 +1,4 @@
 import { section, type PromptContext } from "./context";
-import { DECISION_GROUP } from "./limits";
 
 export function buildStateRules({ t, params }: PromptContext): string {
   return section(t("Состояние игры (переменные)", "Game state (variables)"), [
@@ -41,10 +40,6 @@ export function buildOutcomeRules({ t }: PromptContext): string {
       "- Each check has an outcome for every result. SKILL: success and failure. SCALE: ranges that cover every face of the die with no overlaps or gaps.",
     ),
     t(
-      `- Где группа принимает решение - группа исходов \`${DECISION_GROUP}\` с вариантами решения, \`match\`: null.`,
-      `- Where the group makes a decision, add a \`${DECISION_GROUP}\` outcome group with the options, \`match\`: null.`,
-    ),
-    t(
       "- У исхода: `key` (латиница, уникален в сцене), короткая подпись кнопки, эффекты. Эффект `add` - только для COUNTER (ненулевое целое), `set` - для любого вида.",
       "- An outcome has a `key` (latin, unique within the scene), a short button label and effects. `add` works only on COUNTER (non-zero integer), `set` on any kind.",
     ),
@@ -57,8 +52,8 @@ export function buildOutcomeRules({ t }: PromptContext): string {
       "- In every group outside the final scene at least one outcome changes a variable.",
     ),
     t(
-      "- В каждой из двух последних сцен хотя бы одна не ролевая группа (проверка с `role`: null или группа решения) меняет переменную, от которой зависят концовки.",
-      "- In each of the last two scenes at least one non-role group (a check with `role`: null or a decision group) changes a variable the endings depend on.",
+      "- В каждой из двух последних сцен хотя бы одна группа исходов меняет переменную, от которой зависят концовки.",
+      "- In each of the last two scenes at least one outcome group changes a variable the endings depend on.",
     ),
   ]);
 }

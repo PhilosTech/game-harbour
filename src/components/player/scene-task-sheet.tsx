@@ -68,6 +68,16 @@ export function SceneTaskSheet({ tasks, ownHeroSlotId }: SceneTaskSheetProps) {
             <p className="whitespace-pre-wrap text-base leading-relaxed">
               {task.text}
             </p>
+            {task.options?.length ? (
+              <div className="mt-2 text-sm">
+                <p className="text-muted">{t("taskOptions")}</p>
+                <ul className="list-disc space-y-0.5 pl-5">
+                  {task.options.map((option, index) => (
+                    <li key={index}>{option}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
           </li>
         ))}
       </ol>

@@ -1,11 +1,12 @@
 "use client";
 
-import { newClientId, removeAt, replaceAt, type Languages, type SceneTaskRow } from "@/ecosystems/living-chronicles/lib/editor-rows";
+import { newClientId, removeAt, replaceAt, uniqueKey, type Languages, type SceneTaskRow } from "@/ecosystems/living-chronicles/lib/editor-rows";
 import type { EditorRef } from "@/ecosystems/living-chronicles/types/game-state-dto";
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
 import { useLocale, useTranslations } from "next-intl";
 import { BilingualTextFields } from "./bilingual-text-fields";
 import { cardClass, inputClass, smallButtonClass } from "./editor-styles";
+import { KeyInput } from "./key-input";
 import { RowHeader } from "./row-header";
 
 type SceneTasksEditorProps = {
@@ -13,9 +14,10 @@ type SceneTasksEditorProps = {
   heroSlots: EditorRef[];
   languages: Languages;
   onChange: (tasks: SceneTaskRow[]) => void;
+  onRename: (index: number, key: string) => void;
 };
 
-export function SceneTasksEditor({ tasks, heroSlots, languages, onChange }: SceneTasksEditorProps) {
+export function SceneTasksEditor({ tasks, heroSlots, languages, onChange, onRename }: SceneTasksEditorProps) {
   const t = useTranslations("bridge");
   const te = useTranslations("gameEditor");
   const locale = useLocale();
@@ -41,6 +43,7 @@ export function SceneTasksEditor({ tasks, heroSlots, languages, onChange }: Scen
                 onChange(replaceAt(tasks, index, { ...task, textRu: ru ?? task.textRu, textEn: en ?? task.textEn }))
               }
             />
+            <KeyInput value={task.key} onChange={(key) => onRename(index, key)} />
             {heroSlots.length > 0 ? (
               <label className="block space-y-1">
                 <span className="text-xs text-muted">{te("taskHero")}</span>
@@ -65,7 +68,7 @@ export function SceneTasksEditor({ tasks, heroSlots, languages, onChange }: Scen
       </ul>
       <button
         type="button"
-        onClick={() => onChange([...tasks, { clientId: newClientId(), textRu: "", textEn: "", heroSlotId: null }])}
+        onClick={() => onChange([...tasks, { clientId: newClientId(), key: uniqueKey("task", tasks.map((task) => task.key)), textRu: "", textEn: "", heroSlotId: null }])}
         disabled={tasks.length >= 20}
         className={smallButtonClass}
       >

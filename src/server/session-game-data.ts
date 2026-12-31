@@ -136,6 +136,9 @@ export function toRoomGameData(game: GameWithSessionData): RoomGameData {
         heroSlotId: check.heroSlotId,
         requiredTag: check.requiredTag,
         favoredSlotId: check.favoredSlotId,
+        taskKey: check.taskKey,
+        labelRu: check.labelRu,
+        labelEn: check.labelEn,
       })),
       outcomes: scene.outcomes.map((outcome) => ({
         id: outcome.id,

@@ -302,28 +302,26 @@ export async function getSessionScenesForHost(
         select: {
           id: true,
           order: true,
+          key: true,
           textRu: true,
           textEn: true,
           heroSlotId: true,
         },
       },
       illustrations: {
-        // Empty picture slots cannot be shown to players.
-        where: { imageUrl: { not: null } },
         orderBy: { order: "asc" },
         select: {
           id: true,
           order: true,
           imageUrl: true,
+          labelRu: true,
+          labelEn: true,
         },
       },
     },
   });
 
-  return scenes.map((scene) => ({
-    ...scene,
-    illustrations: scene.illustrations.flatMap(({ imageUrl, ...rest }) => (imageUrl ? [{ ...rest, imageUrl }] : [])),
-  }));
+  return scenes;
 }
 
 export async function verifyPlayerInSession(

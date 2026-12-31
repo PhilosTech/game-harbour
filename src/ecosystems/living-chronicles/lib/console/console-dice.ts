@@ -1,6 +1,15 @@
-import { relationBetween, type RelationKind } from "@/ecosystems/living-chronicles/game-state";
+import {
+  NATURAL_FAILURE,
+  NATURAL_SUCCESS,
+  relationBetween,
+  resolveTraitValue,
+  SKILL_DIE_SIDES,
+  type ModifierPlan,
+  type RelationKind,
+} from "@/ecosystems/living-chronicles/game-state";
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
 import type { PlayerSnapshot, RoomState } from "@/session-engine/room-events";
+import { buildHeroTraits } from "@/session-engine/room-checks";
 import type { RoomGameData } from "@/session-engine/room-game";
 
 export function hasSkill(player: PlayerSnapshot, game: RoomGameData, tag: string): boolean {
@@ -8,10 +17,37 @@ export function hasSkill(player: PlayerSnapshot, game: RoomGameData, tag: string
   return slot?.tags?.includes(tag) ?? false;
 }
 
-/** Heroes with the required skill first, otherwise the join order. */
-export function sortRollers(players: PlayerSnapshot[], game: RoomGameData, requiredTag: string | null): PlayerSnapshot[] {
-  if (!requiredTag) return players;
-  return [...players].sort((a, b) => Number(hasSkill(b, game, requiredTag)) - Number(hasSkill(a, game, requiredTag)));
+/** Best suited first: the required skill, then the trait of the check, then the join order. */
+export function sortRollers(
+  players: PlayerSnapshot[],
+  game: RoomGameData,
+  requiredTag: string | null,
+  traitKey: string | null = null,
+): PlayerSnapshot[] {
+  const skill = (player: PlayerSnapshot) => (requiredTag ? Number(hasSkill(player, game, requiredTag)) : 0);
+  const trait = (player: PlayerSnapshot) => resolveTraitValue(traitKey, buildHeroTraits(player, game));
+  return [...players].sort((a, b) => skill(b) - skill(a) || trait(b) - trait(a));
+}
+
+/** Share of d20 rolls that succeed with these modifiers, 0-100. */
+export function successChance(
+  dc: number,
+  modifier: number,
+  plan: Pick<ModifierPlan, "bonus" | "hindrance"> | null,
+): number {
+  const faces = (sides: number | undefined) => (sides ? Array.from({ length: sides }, (_, index) => index + 1) : [0]);
+  const bonuses = faces(plan?.bonus?.sides);
+  const hindrances = faces(plan?.hindrance?.sides);
+  let wins = 0;
+  for (const natural of faces(SKILL_DIE_SIDES)) {
+    for (const bonus of bonuses) {
+      for (const hindrance of hindrances) {
+        const isHit = natural + bonus - hindrance + modifier >= dc;
+        if (natural === NATURAL_SUCCESS || (natural !== NATURAL_FAILURE && isHit)) wins += 1;
+      }
+    }
+  }
+  return Math.round((wins / (SKILL_DIE_SIDES * bonuses.length * hindrances.length)) * 100);
 }
 
 export function relationKindBetween(room: RoomState, rollerId: string | null, helperId: string): RelationKind | null {

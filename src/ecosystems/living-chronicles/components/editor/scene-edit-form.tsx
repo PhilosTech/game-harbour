@@ -24,7 +24,9 @@ type SceneEditFormProps = {
 export function SceneEditForm({ gameId, scene, context, onSaved }: SceneEditFormProps) {
   const t = useTranslations("bridge");
   const form = useSceneEditForm(gameId, scene, onSaved);
-  const focusSlotIds = form.tasks.map((task) => task.heroSlotId).filter((id): id is string => id !== null);
+  const decisionKeys = form.tasks
+    .map((task) => task.key)
+    .filter((key) => form.outcomes.some((outcome) => outcome.group === key));
 
   return (
     <form
@@ -71,6 +73,7 @@ export function SceneEditForm({ gameId, scene, context, onSaved }: SceneEditForm
         heroSlots={context.heroSlots}
         languages={form.languages}
         onChange={form.setTasks}
+        onRename={form.renameTask}
       />
       <SceneDiceFields
         isHazardous={form.isHazardous}
@@ -80,10 +83,18 @@ export function SceneEditForm({ gameId, scene, context, onSaved }: SceneEditForm
         onHazardChange={form.setIsHazardous}
         onTableChange={form.setHiddenTable}
       />
-      <SceneChecksEditor checks={form.checks} context={context} focusSlotIds={focusSlotIds} onChange={form.setChecks} />
+      <SceneChecksEditor
+        checks={form.checks}
+        context={context}
+        tasks={form.tasks}
+        languages={form.languages}
+        decisionKeys={decisionKeys}
+        onChange={form.setChecks}
+      />
       <SceneOutcomesEditor
         outcomes={form.outcomes}
         checks={form.checks}
+        tasks={form.tasks}
         variables={context.variables}
         languages={form.languages}
         onChange={form.setOutcomes}

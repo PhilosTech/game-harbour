@@ -1,44 +1,35 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { STRENGTH_TRAIT_PREFIX } from "@/ecosystems/living-chronicles/game-state";
 import type { RollHelperState } from "@/ecosystems/living-chronicles/hooks/use-roll-helper";
-import { heroSlotLabel } from "@/ecosystems/living-chronicles/lib/console/console-labels";
+import { hasSkill, skillLabel } from "@/ecosystems/living-chronicles/lib/console/console-dice";
+import { heroSlotLabel, playerLabel } from "@/ecosystems/living-chronicles/lib/console/console-labels";
 import { useHostConsole } from "./console-context";
-import { buttonClass } from "./console-styles";
 
-/** A role check whose hero nobody took: hand it to another hero (the roller list) or skip its group. */
+/** The hero of the task is not at the table: who is suggested instead and what is harder for them. */
 export function RollRoleNotice({ helper }: { helper: RollHelperState }) {
-  const t = useTranslations("hostConsole.roll");
-  const { room, locale, skippedGroups, toggleSkippedGroup } = useHostConsole();
-  const check = helper.check;
-  if (!check || !helper.isUnclaimedRole) return null;
+  const t = useTranslations("hostConsole.tasks");
+  const { room, locale } = useHostConsole();
+  const { check } = helper;
+  const player = room.players.find((item) => item.id === helper.playerId);
+  if (!check || !player || !helper.isUnclaimedRole) return null;
 
-  const isSkipped = skippedGroups.has(check.group);
-  const role = heroSlotLabel(check.heroSlotId, room.lobby, locale) ?? check.heroSlotId ?? "";
+  const harder: string[] = [];
+  if (check.traitKey?.startsWith(STRENGTH_TRAIT_PREFIX)) harder.push(t("harderStrength"));
+  if (check.requiredTag && !hasSkill(player, room.game, check.requiredTag)) {
+    harder.push(t("harderSkill", { skill: skillLabel(room.game, check.requiredTag, locale) }));
+  }
 
   return (
-    <div className="space-y-2 rounded-xl border border-amber-500/50 p-3 text-sm" role="note">
-      <p>{isSkipped ? t("skipped") : t("unclaimedRole", { role })}</p>
-      <div className="flex flex-wrap gap-2">
-        {isSkipped ? (
-          <button type="button" className={buttonClass} onClick={() => toggleSkippedGroup(check.group)}>
-            {t("unskip")}
-          </button>
-        ) : (
-          <>
-            <button
-              type="button"
-              className={buttonClass}
-              onClick={() => document.getElementById("console-roll-roller")?.focus()}
-            >
-              {t("handOver")}
-            </button>
-            <button type="button" className={buttonClass} onClick={() => toggleSkippedGroup(check.group)}>
-              {t("skip")}
-            </button>
-          </>
-        )}
-      </div>
+    <div className="rounded-xl border border-amber-500/50 p-3 text-sm" role="note">
+      <p>
+        {t("unclaimedRole", {
+          role: heroSlotLabel(check.heroSlotId, room.lobby, locale) ?? "",
+          player: playerLabel(player, locale),
+        })}
+      </p>
+      <p className="text-amber-200">{harder.length > 0 ? harder.join(" ") : t("harderNothing")}</p>
     </div>
   );
 }
