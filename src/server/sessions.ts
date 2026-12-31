@@ -285,7 +285,7 @@ export async function getSessionScenesForHost(
 ) {
   const session = await getLiveSessionForHost(sessionId, hostId);
 
-  return db.gameScene.findMany({
+  const scenes = await db.gameScene.findMany({
     where: { gameId: session.gameId },
     orderBy: { order: "asc" },
     select: {
@@ -308,6 +308,8 @@ export async function getSessionScenesForHost(
         },
       },
       illustrations: {
+        // Empty picture slots cannot be shown to players.
+        where: { imageUrl: { not: null } },
         orderBy: { order: "asc" },
         select: {
           id: true,
@@ -317,6 +319,11 @@ export async function getSessionScenesForHost(
       },
     },
   });
+
+  return scenes.map((scene) => ({
+    ...scene,
+    illustrations: scene.illustrations.flatMap(({ imageUrl, ...rest }) => (imageUrl ? [{ ...rest, imageUrl }] : [])),
+  }));
 }
 
 export async function verifyPlayerInSession(

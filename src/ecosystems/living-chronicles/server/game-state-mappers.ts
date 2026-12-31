@@ -108,7 +108,13 @@ export function toEditorSceneDto(
     hostOnlyNotes: scene.hostOnlyNotes,
     imageUrl: scene.imageUrl,
     tasks: scene.tasks.map(({ id, order, textRu, textEn, heroSlotId }) => ({ id, order, textRu, textEn, heroSlotId })),
-    illustrations: scene.illustrations.map(({ id, order, imageUrl }) => ({ id, order, imageUrl })),
+    illustrations: scene.illustrations.map(({ id, order, imageUrl, labelRu, labelEn }) => ({
+      id,
+      order,
+      imageUrl,
+      labelRu,
+      labelEn,
+    })),
     checks: scene.checks.map(toCheckDto),
     outcomes: scene.outcomes.map(toOutcomeDto),
   };

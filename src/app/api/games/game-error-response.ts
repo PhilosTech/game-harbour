@@ -2,6 +2,7 @@ import { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { GameStateInvalidError } from "@/ecosystems/living-chronicles/server/game-state-service";
+import { GenerationInvalidError } from "@/ecosystems/living-chronicles/server/generation-rows";
 import { GameError } from "@/server/games";
 
 /** Maps errors thrown by game services to the JSON shape the bridge editor reads. */
@@ -9,6 +10,12 @@ export function gameErrorResponse(error: unknown) {
   if (error instanceof GameStateInvalidError) {
     return NextResponse.json(
       { error: error.message, code: "STATE_INVALID", issues: error.issues },
+      { status: 422 },
+    );
+  }
+  if (error instanceof GenerationInvalidError) {
+    return NextResponse.json(
+      { error: error.message, code: "GENERATION_INVALID", problems: error.problems },
       { status: 422 },
     );
   }
