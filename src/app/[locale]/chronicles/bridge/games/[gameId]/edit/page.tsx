@@ -74,6 +74,7 @@ export default async function EditGamePage({ params }: Props) {
         masterNotes={game.masterNotes ?? ""}
         scenes={game.scenes}
         gameState={game.gameState}
+        dice={game.dice}
         generationSettings={game.generationSettings}
       />
     </main>

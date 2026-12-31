@@ -1,17 +1,21 @@
 import {
   Prisma,
   type GameEnding,
+  type GameHeroRelation,
   type GameSceneCheck,
   type GameSceneOutcome,
+  type GameSkillTag,
   type GameVariable,
 } from "@prisma/client";
+
+import { remapRelations } from "./dice-rows";
 
 type Tx = Prisma.TransactionClient;
 
 const asJson = (value: Prisma.JsonValue) => value as Prisma.InputJsonValue;
 
 /** Prisma reads a null Json column as null but needs DbNull to write one. */
-const asNullableJson = (value: Prisma.JsonValue) => (value === null ? Prisma.DbNull : asJson(value));
+export const asNullableJson = (value: Prisma.JsonValue) => (value === null ? Prisma.DbNull : asJson(value));
 
 /** Copies variables and endings when a game is duplicated. */
 export async function copyGameStateRows(
@@ -55,6 +59,33 @@ export async function copyGameStateRows(
   }
 }
 
+/** Copies skills and relations; hero tags travel with the copied slots. */
+export async function copyDiceRows(
+  tx: Tx,
+  source: { skillTags: GameSkillTag[]; heroRelations: GameHeroRelation[] },
+  gameId: string,
+  remapSlot: (heroSlotId: string | null) => string | null,
+): Promise<void> {
+  if (source.skillTags.length > 0) {
+    await tx.gameSkillTag.createMany({
+      data: source.skillTags.map(({ order, key, labelRu, labelEn }) => ({ gameId, order, key, labelRu, labelEn })),
+    });
+  }
+  const relations = remapRelations(source.heroRelations, remapSlot);
+  if (relations.length > 0) {
+    await tx.gameHeroRelation.createMany({
+      data: relations.map(({ slotAId, slotBId, kind, noteRu, noteEn }) => ({
+        gameId,
+        slotAId,
+        slotBId,
+        kind,
+        noteRu,
+        noteEn,
+      })),
+    });
+  }
+}
+
 /** Copies a scene's checks and outcomes, pointing role checks at the copied hero slots. */
 export async function copySceneStateRows(
   tx: Tx,
@@ -73,6 +104,8 @@ export async function copySceneStateRows(
         traitKey: check.traitKey,
         dc: check.dc,
         heroSlotId: remapSlot(check.heroSlotId),
+        requiredTag: check.requiredTag,
+        favoredSlotId: remapSlot(check.favoredSlotId),
       })),
     });
   }

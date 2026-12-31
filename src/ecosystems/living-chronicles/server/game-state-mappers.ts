@@ -25,6 +25,7 @@ import {
   choiceOptionSchema,
   conditionSchema,
   effectSchema,
+  hiddenTableSchema,
   outcomeMatchSchema,
   variableValueSchema,
 } from "./game-state-schemas";
@@ -74,6 +75,8 @@ export function toCheckDto(row: GameSceneCheck): SceneCheckDto {
     traitKey: row.traitKey,
     dc: row.dc,
     heroSlotId: row.heroSlotId,
+    requiredTag: row.requiredTag,
+    favoredSlotId: row.favoredSlotId,
   };
 }
 
@@ -117,12 +120,15 @@ export function toEditorSceneDto(
     })),
     checks: scene.checks.map(toCheckDto),
     outcomes: scene.outcomes.map(toOutcomeDto),
+    isHazardous: scene.isHazardous,
+    hiddenTable: readJson(hiddenTableSchema.nullable(), scene.hiddenTable, null),
   };
 }
 
 type VariableLike = Omit<GameVariableDto, "id">;
 type EndingLike = Pick<GameEndingDto, "key" | "conditions" | "isFallback">;
-type CheckLike = Omit<SceneCheckDto, "id"> & { id?: string };
+type CheckLike = Omit<SceneCheckDto, "id" | "requiredTag" | "favoredSlotId"> &
+  Partial<Pick<SceneCheckDto, "id" | "requiredTag" | "favoredSlotId">>;
 type OutcomeLike = Pick<SceneOutcomeDto, "group" | "match" | "effects"> & { id?: string };
 
 export function toVariableDefinition(variable: VariableLike): VariableDefinition {

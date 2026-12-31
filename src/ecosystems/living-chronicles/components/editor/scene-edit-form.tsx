@@ -9,6 +9,7 @@ import { inputClass, textareaClass } from "./editor-styles";
 import { SaveFeedback } from "./save-feedback";
 import { SceneChecksEditor } from "./scene-checks-editor";
 import { SceneContentFields } from "./scene-content-fields";
+import { SceneDiceFields } from "./scene-dice-fields";
 import { SceneIllustrationsEditor } from "./scene-illustrations-editor";
 import { SceneOutcomesEditor } from "./scene-outcomes-editor";
 import { SceneTasksEditor } from "./scene-tasks-editor";
@@ -29,7 +30,7 @@ export function SceneEditForm({ gameId, scene, context, onSaved }: SceneEditForm
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        void form.save(event.currentTarget);
+        void form.save(event.currentTarget, context.level === "EXTENDED");
       }}
       className="mt-4 space-y-4 border-t border-border pt-4"
     >
@@ -70,6 +71,14 @@ export function SceneEditForm({ gameId, scene, context, onSaved }: SceneEditForm
         heroSlots={context.heroSlots}
         languages={form.languages}
         onChange={form.setTasks}
+      />
+      <SceneDiceFields
+        isHazardous={form.isHazardous}
+        hiddenTable={form.hiddenTable}
+        context={context}
+        languages={form.languages}
+        onHazardChange={form.setIsHazardous}
+        onTableChange={form.setHiddenTable}
       />
       <SceneChecksEditor checks={form.checks} context={context} focusSlotIds={focusSlotIds} onChange={form.setChecks} />
       <SceneOutcomesEditor

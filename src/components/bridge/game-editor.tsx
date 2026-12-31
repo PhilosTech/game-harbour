@@ -6,10 +6,12 @@ import {
 } from "@/components/bridge/game-setup-editor";
 import { GenerationPanel } from "@/ecosystems/living-chronicles/components/generation/generation-panel";
 import { toGenerationGameData } from "@/ecosystems/living-chronicles/generation/draft/game-data";
+import { DiceEditor } from "@/ecosystems/living-chronicles/components/editor/dice-editor";
 import { GameStateEditor } from "@/ecosystems/living-chronicles/components/editor/game-state-editor";
 import { SceneCard } from "@/ecosystems/living-chronicles/components/editor/scene-card";
 import type {
   EditorSceneDto,
+  GameDiceDto,
   GameStateDto,
   GenerationSettings,
 } from "@/ecosystems/living-chronicles/types/game-state-dto";
@@ -32,6 +34,7 @@ type GameEditorProps = {
   defaultWeaknessValue?: number;
   scenes: EditorSceneDto[];
   gameState: GameStateDto;
+  dice: GameDiceDto;
   generationSettings: GenerationSettings;
 };
 
@@ -57,6 +60,7 @@ export function GameEditor({
   defaultWeaknessValue,
   scenes: initialScenes,
   gameState,
+  dice,
   generationSettings,
 }: GameEditorProps) {
   const t = useTranslations("bridge");
@@ -82,19 +86,22 @@ export function GameEditor({
     return ru || en ? { ru, en } : { ru: true, en: true };
   }, [titleRu, titleEn, descriptionRu, descriptionEn]);
 
-  // Only saved hero slots and traits can be linked to tasks and checks.
+  // Only saved hero slots and traits can be linked to tasks, checks and relations.
+  const savedHeroes = useMemo(
+    () => heroSlots.flatMap((slot) => (slot.id && slot.key ? [{ ...slot, id: slot.id, key: slot.key }] : [])),
+    [heroSlots],
+  );
   const sceneContext = useMemo(
     () => ({
       variables: gameState.variables,
-      heroSlots: heroSlots.flatMap((slot) =>
-        slot.id && slot.key ? [{ ...slot, id: slot.id, key: slot.key }] : [],
-      ),
+      heroSlots: savedHeroes,
+      skills: dice.skills,
       traits: traits.flatMap((trait) =>
         trait.id && trait.key ? [{ ...trait, id: trait.id, key: trait.key }] : [],
       ),
       level: generationSettings.level,
     }),
-    [gameState.variables, heroSlots, traits, generationSettings.level],
+    [gameState.variables, savedHeroes, traits, dice.skills, generationSettings.level],
   );
 
   const generationData = useMemo(
@@ -299,6 +306,13 @@ export function GameEditor({
       <GameStateEditor
         gameId={gameId}
         initialState={gameState}
+        languages={stateLanguages}
+      />
+
+      <DiceEditor
+        gameId={gameId}
+        initialDice={dice}
+        heroes={savedHeroes}
         languages={stateLanguages}
       />
 

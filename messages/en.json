@@ -840,5 +840,84 @@
       "ending_key_taken": "The game already has an ending with this key.",
       "save_limits": "Editor limits exceeded: {path}."
     }
+  },
+  "diceEditor": {
+    "title": "Dice, skills and relations",
+    "diceTitle": "Dice",
+    "diceHint": "The d20 decides success. The other dice add to it or take away from it.",
+    "diceOff": "This game uses flat bonuses without extra dice.",
+    "diceEnable": "Turn dice roles on",
+    "diceReset": "Use level defaults",
+    "roles": {
+      "help": {
+        "title": "d4 - bonus die",
+        "hint": "Help from another hero, or a check that suits the favoured role."
+      },
+      "hindrance": {
+        "title": "d6 - hindrance die",
+        "hint": "Taken away in a hazardous scene or when the hero lacks the required skill."
+      },
+      "strongBonus": {
+        "title": "d8 - strong bonus die",
+        "hint": "A hero's strength (instead of the flat bonus) and help from a bonded partner."
+      },
+      "hiddenEvent": {
+        "title": "d12 - hidden event",
+        "hint": "The host rolls it secretly to decide how the world reacts."
+      }
+    },
+    "skillsTitle": "Skills",
+    "skillsHint": "A skill says whether a hero can do something. Without the required skill the hero gets the hindrance die.",
+    "skillNumber": "Skill {number}",
+    "skillLabel": "Skill name",
+    "addSkill": "Add skill",
+    "skillUnnamed": "Unnamed skill",
+    "heroSkillsTitle": "Who has which skills",
+    "heroesNeeded": "Save heroes in the game setup to give them skills.",
+    "relationsTitle": "Hero relations",
+    "relationsHint": "Heroes in conflict cannot help each other. Bonded partners give each other a stronger die.",
+    "relationNumber": "Relation {number}",
+    "firstHero": "First hero",
+    "secondHero": "Second hero",
+    "relationKind": "Relation",
+    "relationKinds": {
+      "CONFLICT": "Conflict",
+      "BOND": "Bond"
+    },
+    "relationNote": "Why",
+    "addRelation": "Add relation",
+    "save": "Save dice and skills",
+    "requiredSkill": "Required skill",
+    "skillNotNeeded": "No skill needed",
+    "skillMissing": "Missing skill: {key}",
+    "favoredRole": "Favoured role",
+    "favoredNone": "No favoured role",
+    "sceneDiceTitle": "Dice in this scene",
+    "hazardous": "Hazardous scene",
+    "hazardousHint": "Every skill check here gets the hindrance die.",
+    "hiddenTitle": "Hidden event",
+    "hiddenHint": "Rows must cover faces 1 to 12 without gaps or overlaps. Players never see this.",
+    "hiddenRowNumber": "Row {number}",
+    "min": "From",
+    "max": "To",
+    "hiddenText": "What happens",
+    "effect": "Effect",
+    "effectNone": "No effect",
+    "effectMissing": "Missing counter: {key}",
+    "addHiddenRow": "Add row",
+    "addHiddenTable": "Add hidden event",
+    "removeHiddenTable": "Remove hidden event",
+    "location": {
+      "skillTags": "Skill {number}",
+      "heroSlots": "Hero {number}",
+      "relations": "Relation {number}",
+      "hiddenTable": "Hidden event row {number}"
+    },
+    "locationAll": {
+      "skillTags": "Skills",
+      "heroSlots": "Heroes",
+      "relations": "Relations",
+      "hiddenTable": "Hidden event"
+    }
   }
 }

@@ -27,6 +27,8 @@ export function useSceneEditForm(gameId: string, scene: EditorSceneDto, onSaved:
   );
   const [checks, setChecks] = useState(() => toEditorRows(scene.checks));
   const [outcomes, setOutcomes] = useState(() => toEditorRows(scene.outcomes));
+  const [isHazardous, setIsHazardous] = useState(scene.isHazardous);
+  const [hiddenTable, setHiddenTable] = useState(scene.hiddenTable);
   const request = useEditorSave();
 
   /** One language must stay on. */
@@ -36,7 +38,8 @@ export function useSceneEditForm(gameId: string, scene: EditorSceneDto, onSaved:
       return next.ru || next.en ? next : current;
     });
 
-  const save = async (form: HTMLFormElement) => {
+  /** `editsHiddenTable` is false on the standard level, where the stored table is left alone. */
+  const save = async (form: HTMLFormElement, editsHiddenTable: boolean) => {
     if (!languages.ru && !languages.en) return request.setError(t("sceneLanguageRequired"));
     const formData = new FormData(form);
     const text = (name: string) => String(formData.get(name) ?? "").trim();
@@ -63,6 +66,8 @@ export function useSceneEditForm(gameId: string, scene: EditorSceneDto, onSaved:
         .map((item) => ({ imageUrl: item.imageUrl.trim(), labelRu: item.labelRu, labelEn: item.labelEn })),
       checks,
       outcomes,
+      isHazardous,
+      hiddenTable: editsHiddenTable ? hiddenTable : undefined,
     });
     if (!saved) return;
     // Saved ids replace client ones, so the next save updates these rows.
@@ -84,6 +89,10 @@ export function useSceneEditForm(gameId: string, scene: EditorSceneDto, onSaved:
     setChecks,
     outcomes,
     setOutcomes,
+    isHazardous,
+    setIsHazardous,
+    hiddenTable,
+    setHiddenTable,
     save,
     ...request,
   };
