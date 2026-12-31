@@ -584,6 +584,13 @@
       "scale_ranges_overlap": "outcome ranges overlap",
       "ending_key_duplicate": "this ending key is already used",
       "fallback_count_invalid": "exactly one fallback ending is required",
+      "tag_key_invalid": "skill key: lowercase latin letters, digits and _",
+      "tag_key_duplicate": "this skill key is already used",
+      "unknown_tag": "this skill no longer exists",
+      "relation_invalid": "a relation needs two different roles of this game",
+      "relation_duplicate": "this pair already has a relation",
+      "hidden_rows_invalid": "hidden event rows must cover 1-12 with no gaps or overlaps",
+      "hidden_effect_invalid": "a hidden event changes at most one counter by 1",
       "fallback_has_conditions": "the fallback ending must have no conditions",
       "variable_never_changed": "no outcome changes this variable",
       "ending_uses_unchanged_variable": "the ending depends on a variable that no outcome changes"

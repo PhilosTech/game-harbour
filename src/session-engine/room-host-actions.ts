@@ -2,7 +2,7 @@ import { isValueValidFor } from "@/ecosystems/living-chronicles/game-state";
 import {
   planCheckRoll,
   planError,
-  rollNatural,
+  rollCheckDice,
   validateCheckRequest,
   type PlanResult,
 } from "./room-checks";
@@ -46,7 +46,7 @@ function planCheckRequested(
 
   if (!request.rolledByHost) return planned(...events);
 
-  const roll = planCheckRoll(state, request, rollNatural(request, context.rng));
+  const roll = planCheckRoll(state, request, rollCheckDice(request, context.rng));
   return roll.ok ? planned(...events, ...roll.events) : roll;
 }
 

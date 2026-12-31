@@ -1,9 +1,11 @@
 import type {
   GameEnding,
+  GameHeroRelation,
   GameHeroSlot,
   GameScene,
   GameSceneCheck,
   GameSceneOutcome,
+  GameSkillTag,
   GameTrait,
   GameVariable,
   Prisma,
@@ -16,6 +18,7 @@ import type {
   OutcomeMatch,
   VariableValue,
 } from "@/ecosystems/living-chronicles/game-state";
+import { diceConfigSchema, hiddenTableSchema } from "@/ecosystems/living-chronicles/server/game-state-schemas";
 import type { RoomGameData } from "@/session-engine/room-game";
 
 const variableValueSchema = z.union([z.number(), z.boolean(), z.string()]);
@@ -56,11 +59,15 @@ export const sessionGameDataInclude = {
   traits: { orderBy: { order: "asc" } },
   variables: { orderBy: { order: "asc" } },
   endings: { orderBy: { order: "asc" } },
+  skillTags: { orderBy: { order: "asc" } },
+  heroRelations: true,
   scenes: {
     orderBy: { order: "asc" },
     select: {
       sceneKey: true,
       order: true,
+      isHazardous: true,
+      hiddenTable: true,
       checks: { orderBy: { order: "asc" } },
       outcomes: { orderBy: { order: "asc" } },
     },
@@ -73,7 +80,10 @@ type GameWithSessionData = {
   traits: GameTrait[];
   variables: GameVariable[];
   endings: GameEnding[];
-  scenes: (Pick<GameScene, "sceneKey" | "order"> & {
+  diceConfig: Prisma.JsonValue | null;
+  skillTags: GameSkillTag[];
+  heroRelations: GameHeroRelation[];
+  scenes: (Pick<GameScene, "sceneKey" | "order" | "isHazardous" | "hiddenTable"> & {
     checks: GameSceneCheck[];
     outcomes: GameSceneOutcome[];
   })[];
@@ -113,6 +123,8 @@ export function toRoomGameData(game: GameWithSessionData): RoomGameData {
     scenes: game.scenes.map((scene) => ({
       sceneKey: scene.sceneKey,
       order: scene.order,
+      isHazardous: scene.isHazardous,
+      hiddenTable: parseOr(hiddenTableSchema.nullable(), scene.hiddenTable, null),
       checks: scene.checks.map((check) => ({
         id: check.id,
         order: check.order,
@@ -122,6 +134,8 @@ export function toRoomGameData(game: GameWithSessionData): RoomGameData {
         traitKey: check.traitKey,
         dc: check.dc,
         heroSlotId: check.heroSlotId,
+        requiredTag: check.requiredTag,
+        favoredSlotId: check.favoredSlotId,
       })),
       outcomes: scene.outcomes.map((outcome) => ({
         id: outcome.id,
@@ -141,6 +155,15 @@ export function toRoomGameData(game: GameWithSessionData): RoomGameData {
       labelRu: trait.labelRu,
       labelEn: trait.labelEn,
     })),
-    heroSlots: game.heroSlots.map((slot) => ({ id: slot.id, key: slot.key })),
+    heroSlots: game.heroSlots.map((slot) => ({ id: slot.id, key: slot.key, tags: slot.tags })),
+    diceConfig: parseOr(diceConfigSchema.nullable(), game.diceConfig, null),
+    skillTags: game.skillTags.map(({ key, labelRu, labelEn }) => ({ key, labelRu, labelEn })),
+    relations: game.heroRelations.map(({ slotAId, slotBId, kind, noteRu, noteEn }) => ({
+      slotAId,
+      slotBId,
+      kind,
+      noteRu,
+      noteEn,
+    })),
   };
 }

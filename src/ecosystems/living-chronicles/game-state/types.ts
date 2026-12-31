@@ -66,6 +66,35 @@ export type CheckDefinition = {
   dc: number | null;
   /** null = host chooses the roller. */
   heroSlotId: string | null;
+  /** GameSkillTag.key; a roller without it gets the hindrance die. */
+  requiredTag?: string | null;
+  /** This hero gets the bonus die unless the check already uses their strength. */
+  favoredSlotId?: string | null;
+};
+
+/** Which modifier dice the game uses; `strongBonus` and `hiddenEvent` work on the extended level only. */
+export type DiceConfig = {
+  help: boolean;
+  hindrance: boolean;
+  strongBonus: boolean;
+  hiddenEvent: boolean;
+};
+
+export type RelationKind = "CONFLICT" | "BOND";
+
+export type HeroRelation = {
+  slotAId: string;
+  slotBId: string;
+  kind: RelationKind;
+};
+
+/** Row of the hidden event table: rows cover 1..12, at most one counter effect of +1 or -1. */
+export type HiddenRow = {
+  min: number;
+  max: number;
+  textRu: string;
+  textEn: string;
+  effects: Effect[];
 };
 
 export type OutcomeDefinition = {
@@ -80,11 +109,17 @@ export type SceneDefinition = {
   key: string;
   checks: CheckDefinition[];
   outcomes: OutcomeDefinition[];
+  /** Every skill check in the scene gets the hindrance die. */
+  isHazardous?: boolean;
+  /** null or absent = the scene has no hidden event. */
+  hiddenTable?: HiddenRow[] | null;
 };
 
 export type HeroSlotRef = {
   id: string;
   key: string;
+  /** GameSkillTag keys. */
+  tags?: string[];
 };
 
 /** Everything validateGameState needs; also the shape AI import is checked against (stage 2). */
@@ -94,14 +129,41 @@ export type GameStateTemplate = {
   endings: EndingDefinition[];
   traitKeys: string[];
   heroSlots: HeroSlotRef[];
+  skillTags?: string[];
+  relations?: HeroRelation[];
   scenes: SceneDefinition[];
 };
 
-/**
- * Stage 1 only uses "main" (SKILL d20) and "scale" (SCALE d6/d10).
- * Stage 3 extends this union with modifier dice ("bonus", "hindrance", "hidden").
- */
-export type DieRole = "main" | "scale";
+/** "main" = SKILL d20, "scale" = SCALE d6/d10, the others modify a SKILL roll. */
+export type DieRole = "main" | "scale" | "bonus" | "hindrance";
+
+/** Why a die is in the roll; "host" = added by hand. */
+export type DiceReason = "strength" | "bond" | "favored" | "help" | "missing_tag" | "hazard" | "host";
+
+export type BonusDie = { sides: 4 | 8; reasons: DiceReason[] };
+
+export type HindranceDie = { sides: 6; reasons: DiceReason[] };
+
+export type ModifierPlan = {
+  bonus: BonusDie | null;
+  hindrance: HindranceDie | null;
+  /** Flat part of the help that the bonus die does not cover. */
+  helpBonus: number;
+  /** The d8 replaces the flat strength value. */
+  strengthAsDie: boolean;
+};
+
+/** Host's manual change of the plan; an absent field keeps the automatic die. */
+export type DiceOverride = {
+  bonus?: 4 | 8 | null;
+  hindrance?: boolean;
+};
+
+export type RolledModifier = {
+  sides: number;
+  value: number;
+  reasons: DiceReason[];
+};
 
 export type PlannedDie = {
   role: DieRole;
@@ -130,6 +192,8 @@ export type CheckRequest = {
   weaknessActive: boolean;
   /** Phone unavailable. */
   rolledByHost: boolean;
+  /** Absent in SCALE rolls, in games without dice roles and in events stored before them: flat bonuses. */
+  modifiers?: ModifierPlan;
 };
 
 export type CheckRoll = {
@@ -142,8 +206,10 @@ export type CheckRoll = {
   traitValue: number;
   helpBonus: number;
   weaknessPenalty: number;
-  /** trait + help - weakness. */
+  /** Everything added to the main die: trait + help + bonus die - weakness - hindrance die. */
   modifier: number;
+  bonus?: RolledModifier | null;
+  hindrance?: RolledModifier | null;
   sides: number;
   natural: number;
   total: number;
@@ -156,7 +222,8 @@ export type CheckRoll = {
 export type CheckVerdict = {
   requestId: string;
   playerId: string;
-  dice: { sides: number; value: number }[];
+  /** Modifier dice first, the main die last and without a role. */
+  dice: { sides: number; value: number; role?: "bonus" | "hindrance" }[];
   /** null for SCALE: players see only the dice. */
   success: boolean | null;
 };
@@ -166,6 +233,7 @@ export type PlayerCheckPrompt = {
   requestId: string;
   playerId: string;
   traitLabel: string | null;
-  /** ["d20"]; stage 3 adds modifier dice. */
+  /** ["d20", "+d4", "-d6"] */
   dice: string[];
+  modifiers?: { role: "bonus" | "hindrance"; sides: number; reasons: DiceReason[] }[];
 };

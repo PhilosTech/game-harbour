@@ -113,6 +113,8 @@ model GameTemplate {
   masterNotes            String?   @db.Text
   // { level: "STANDARD" | "EXTENDED", endingCount, focusHeroes, variableCount, languages }
   generationSettings     Json?
+  // DiceConfig; null = defaults from the level
+  diceConfig           Json?
   createdAt              DateTime @default(now())
   updatedAt          DateTime       @updatedAt
 
@@ -123,6 +125,8 @@ model GameTemplate {
   liveSessions LiveSession[]
   variables    GameVariable[]
   endings      GameEnding[]
+  skillTags     GameSkillTag[]
+  heroRelations GameHeroRelation[]
 }
 
 model GameHeroSlot {
@@ -139,6 +143,8 @@ model GameHeroSlot {
   weaknessTraitRu  String
   weaknessTraitEn  String
   weaknessValue    Int      @default(3)
+  // GameSkillTag.key values
+  tags            String[] @default([])
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 
@@ -146,6 +152,9 @@ model GameHeroSlot {
   sessionPlayers SessionPlayer[]
   tasks          GameSceneTask[]
   checks         GameSceneCheck[] @relation("CheckHeroSlot")
+  favoredChecks  GameSceneCheck[]   @relation("CheckFavoredSlot")
+  relationsAsA   GameHeroRelation[] @relation("RelationSlotA")
+  relationsAsB   GameHeroRelation[] @relation("RelationSlotB")
 
   @@unique([gameId, key])
   @@index([gameId, order])
@@ -189,6 +198,43 @@ model GameVariable {
   @@index([gameId, order])
 }
 
+model GameSkillTag {
+  id      String @id @default(cuid())
+  gameId  String
+  order   Int
+  // latin snake_case, unique within game: medicine, tech
+  key     String
+  labelRu String
+  labelEn String
+
+  game GameTemplate @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([gameId, key])
+  @@index([gameId, order])
+}
+
+enum RelationKind {
+  CONFLICT
+  BOND
+}
+
+model GameHeroRelation {
+  id      String       @id @default(cuid())
+  gameId  String
+  // slotAId < slotBId, so a pair is stored once
+  slotAId String
+  slotBId String
+  kind    RelationKind
+  noteRu  String       @db.Text
+  noteEn  String       @db.Text
+
+  game  GameTemplate @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  slotA GameHeroSlot @relation("RelationSlotA", fields: [slotAId], references: [id], onDelete: Cascade)
+  slotB GameHeroSlot @relation("RelationSlotB", fields: [slotBId], references: [id], onDelete: Cascade)
+
+  @@unique([gameId, slotAId, slotBId])
+}
+
 model GameEnding {
   id         String  @id @default(cuid())
   gameId     String
@@ -225,6 +271,10 @@ model GameScene {
   playerTaskRu   String?   @db.Text
   playerTaskEn   String?   @db.Text
   imageUrl       String?
+  // hindrance die for every skill check in the scene
+  isHazardous   Boolean   @default(false)
+  // HiddenRow[] for the host's hidden d12, extended level only
+  hiddenTable   Json?
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
@@ -270,9 +320,14 @@ model GameSceneCheck {
   dc         Int?
   // null = host chooses roller; set = this hero rolls
   heroSlotId String?
+  // GameSkillTag.key; a roller without it gets the hindrance die
+  requiredTag   String?
+  // this hero gets the bonus die
+  favoredSlotId String?
 
   scene    GameScene     @relation(fields: [sceneId], references: [id], onDelete: Cascade)
   heroSlot GameHeroSlot? @relation("CheckHeroSlot", fields: [heroSlotId], references: [id], onDelete: SetNull)
+  favoredSlot GameHeroSlot? @relation("CheckFavoredSlot", fields: [favoredSlotId], references: [id], onDelete: SetNull)
 
   @@unique([sceneId, group])
   @@index([sceneId, order])

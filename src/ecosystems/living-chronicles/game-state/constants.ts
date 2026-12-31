@@ -12,8 +12,13 @@ export const SCALE_DIE_SIDES_BY_LEVEL: Record<DifficultyLevel, number> = {
 /** A game without a level is treated as standard. */
 export const DEFAULT_LEVEL: DifficultyLevel = "STANDARD";
 
-/** Applied once, however many players help. */
+export const HIDDEN_DIE_SIDES = 12;
+
+/** Flat help when it brings no die; applied once, however many players help. */
 export const HELP_BONUS = 2;
+
+/** Flat help when the bonus die already comes from another source. */
+export const HELP_ON_TOP_BONUS = 1;
 
 export const NATURAL_SUCCESS = 20;
 

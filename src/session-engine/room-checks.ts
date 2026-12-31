@@ -2,6 +2,9 @@ import {
   buildCheckRoll,
   DEFAULT_LEVEL,
   planCheckDice,
+  planModifiers,
+  relationBetween,
+  resolveDiceConfig,
   rollPlannedDice,
   SCALE_DIE_SIDES_BY_LEVEL,
   SKILL_DIE_SIDES,
@@ -9,6 +12,8 @@ import {
   toCheckVerdict,
   type CheckRequest,
   type HeroTraits,
+  type ModifierPlan,
+  type RolledDie,
 } from "@/ecosystems/living-chronicles/game-state";
 import type { CheckRequestDraft } from "./room-host-action-schema";
 import type { PlayerSnapshot, RoomEventPayload, RoomState } from "./room-events";
@@ -41,6 +46,39 @@ export function buildHeroTraits(
     strengthValue: character?.strengthValue ?? 0,
     traits,
   };
+}
+
+function slotIdOf(state: RoomState, playerId: string): string | null {
+  return state.players.find((player) => player.id === playerId)?.character?.heroSlotId ?? null;
+}
+
+/** Heroes in conflict cannot help each other. */
+export function canHelp(state: RoomState, rollerId: string, helperId: string): boolean {
+  const { relations = [], level } = state.game;
+  return relationBetween(relations, level, slotIdOf(state, rollerId), slotIdOf(state, helperId))?.kind !== "CONFLICT";
+}
+
+/** Modifier dice for a skill check; the console preview and the server use the same plan. */
+export function planDraftModifiers(
+  draft: Pick<CheckRequestDraft, "sceneKey" | "checkId" | "playerId" | "helperPlayerIds" | "traitKey" | "diceOverride">,
+  state: RoomState,
+): ModifierPlan | null {
+  const { game } = state;
+  const scene = findSceneGameData(game, draft.sceneKey);
+  const check = scene?.checks.find((item) => item.id === draft.checkId);
+  const rollerSlotId = slotIdOf(state, draft.playerId);
+  return planModifiers({
+    config: resolveDiceConfig(game.diceConfig ?? null, game.level),
+    level: game.level,
+    check: { traitKey: draft.traitKey, requiredTag: check?.requiredTag, favoredSlotId: check?.favoredSlotId },
+    roller: game.heroSlots.find((slot) => slot.id === rollerSlotId) ?? null,
+    helperSlotIds: [...new Set(draft.helperPlayerIds)]
+      .filter((helperId) => helperId !== draft.playerId)
+      .map((helperId) => slotIdOf(state, helperId)),
+    relations: game.relations ?? [],
+    isHazardous: scene?.isHazardous ?? false,
+    override: draft.diceOverride,
+  });
 }
 
 function isKnownTraitKey(traitKey: string, game: RoomGameData): boolean {
@@ -97,9 +135,15 @@ export function validateCheckRequest(
     return { ok: false, error: "Unknown trait" };
   }
 
-  const helperPlayerIds = isSkill
+  const helpers = isSkill
     ? [...new Set(draft.helperPlayerIds)].filter((helperId) => helperId !== draft.playerId)
     : [];
+  const helperPlayerIds = helpers.filter((helperId) => canHelp(state, draft.playerId, helperId));
+  // In a group roll everyone takes part, so a hero in conflict just gives no help.
+  if (!draft.isGroupRoll && helperPlayerIds.length < helpers.length) {
+    return { ok: false, error: "Heroes in conflict cannot help each other" };
+  }
+  const modifiers = isSkill ? planDraftModifiers({ ...draft, helperPlayerIds }, state) : null;
 
   return {
     ok: true,
@@ -117,27 +161,30 @@ export function validateCheckRequest(
       dc: isSkill ? draft.dc : null,
       weaknessActive: isSkill && draft.weaknessActive,
       rolledByHost: draft.rolledByHost,
+      ...(modifiers ? { modifiers } : {}),
     },
   };
 }
 
 /** `rng` returns a float in [0, 1), like Math.random. */
-export function rollNatural(request: CheckRequest, rng: () => number): number {
-  return rollPlannedDice(planCheckDice(request), rng)[0].value;
+export function rollCheckDice(request: CheckRequest, rng: () => number): RolledDie[] {
+  return rollPlannedDice(planCheckDice(request), rng);
 }
 
 /** Server-side roll: one `check_rolled` (host-only numbers) and one public `check_verdict`. */
 export function planCheckRoll(
   state: RoomState,
   request: CheckRequest,
-  natural: number,
+  dice: RolledDie[],
 ): PlanResult {
   const player = state.players.find((entry) => entry.id === request.playerId);
   if (!player) return planError("Player not found");
 
+  const [main, ...modifierDice] = dice;
   const check = buildCheckRoll({
     request,
-    natural,
+    natural: main.value,
+    modifierDice,
     hero: buildHeroTraits(player, state.game),
     weaknessValue: player.character?.weaknessValue ?? 0,
     outcomes: findSceneGameData(state.game, request.sceneKey)?.outcomes ?? [],
@@ -169,5 +216,5 @@ export function planPlayerCheckRoll(
   ) {
     return planError("No check requested");
   }
-  return planCheckRoll(state, pending, rollNatural(pending, rng));
+  return planCheckRoll(state, pending, rollCheckDice(pending, rng));
 }

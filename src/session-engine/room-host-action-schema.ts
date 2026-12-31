@@ -28,6 +28,12 @@ export const checkRequestDraftSchema = z.object({
   sides: z.number().int(),
   dc: z.number().int().min(1).max(40).nullable(),
   weaknessActive: z.boolean(),
+  diceOverride: z
+    .object({
+      bonus: z.union([z.literal(4), z.literal(8), z.null()]).optional(),
+      hindrance: z.boolean().optional(),
+    })
+    .optional(),
   rolledByHost: z.boolean(),
 });
 

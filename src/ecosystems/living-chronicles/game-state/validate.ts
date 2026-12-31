@@ -11,10 +11,12 @@ import type {
   Condition,
   Effect,
   GameStateTemplate,
+  HiddenRow,
   OutcomeDefinition,
   VariableDefinition,
   VariableValue,
 } from "./types";
+import { coversHiddenDie } from "./hidden-event";
 import { isValueValidFor } from "./variables";
 
 export type ValidationCode =
@@ -40,6 +42,13 @@ export type ValidationCode =
   | "ending_key_duplicate"
   | "fallback_count_invalid"
   | "fallback_has_conditions"
+  | "tag_key_invalid"
+  | "tag_key_duplicate"
+  | "unknown_tag"
+  | "relation_invalid"
+  | "relation_duplicate"
+  | "hidden_rows_invalid"
+  | "hidden_effect_invalid"
   | "variable_never_changed"
   | "ending_uses_unchanged_variable";
 
@@ -144,6 +153,7 @@ export function validateGameState(template: GameStateTemplate): ValidationResult
   const traitKeys = new Set(template.traitKeys);
   const slotIds = new Set(template.heroSlots.map((slot) => slot.id));
   const slotKeys = new Set(template.heroSlots.map((slot) => slot.key));
+  const skillTags = new Set(template.skillTags);
   const scaleDie = SCALE_DIE_SIDES_BY_LEVEL[template.level ?? DEFAULT_LEVEL];
 
   const isKnownTrait = (traitKey: string) =>
@@ -169,7 +179,46 @@ export function validateGameState(template: GameStateTemplate): ValidationResult
     if (check.heroSlotId !== null && !slotIds.has(check.heroSlotId)) {
       error("unknown_hero_slot", path, `Unknown hero slot "${check.heroSlotId}"`);
     }
+    if (check.favoredSlotId && !slotIds.has(check.favoredSlotId)) {
+      error("unknown_hero_slot", path, `Unknown hero slot "${check.favoredSlotId}"`);
+    }
+    if (check.requiredTag && !skillTags.has(check.requiredTag)) {
+      error("unknown_tag", path, `Unknown skill tag "${check.requiredTag}"`);
+    }
   };
+
+  const checkHiddenTable = (rows: HiddenRow[], path: string) => {
+    if (!coversHiddenDie(rows)) error("hidden_rows_invalid", path, "Hidden event rows must cover 1..12 exactly once");
+    rows.forEach((row, index) => {
+      const rowPath = `${path}[${index}]`;
+      const isSmall = row.effects.every((effect) => effect.op === "add" && Math.abs(effect.value) === 1);
+      if (row.effects.length > 1 || !isSmall) {
+        error("hidden_effect_invalid", rowPath, "A hidden event changes at most one counter by 1");
+      }
+      row.effects.forEach((effect, effectIndex) => checkEffect(effect, `${rowPath}.effects[${effectIndex}]`));
+    });
+  };
+
+  (template.skillTags ?? []).forEach((key, index, all) => {
+    const path = `skillTags[${index}]`;
+    if (!VARIABLE_KEY_PATTERN.test(key)) error("tag_key_invalid", path, `Skill key "${key}" must be lowercase latin snake_case`);
+    if (all.indexOf(key) !== index) error("tag_key_duplicate", path, `Skill key "${key}" is used twice`);
+  });
+  template.heroSlots.forEach((slot, index) => {
+    for (const tag of slot.tags ?? []) {
+      if (!skillTags.has(tag)) error("unknown_tag", `heroSlots[${index}]`, `Hero "${slot.key}" has unknown skill "${tag}"`);
+    }
+  });
+  const pairs = new Set<string>();
+  (template.relations ?? []).forEach(({ slotAId, slotBId }, index) => {
+    const path = `relations[${index}]`;
+    if (slotAId === slotBId || !slotIds.has(slotAId) || !slotIds.has(slotBId)) {
+      error("relation_invalid", path, "A relation needs two different heroes of this game");
+    }
+    const pair = [slotAId, slotBId].sort().join("|");
+    if (pairs.has(pair)) error("relation_duplicate", path, "This pair of heroes already has a relation");
+    pairs.add(pair);
+  });
 
   const checkOutcomeMatches = (outcomes: OutcomeDefinition[], checks: CheckDefinition[], scenePath: string) => {
     const checkByGroup = new Map(checks.map((check) => [check.group, check]));
@@ -223,6 +272,7 @@ export function validateGameState(template: GameStateTemplate): ValidationResult
       );
     });
     checkOutcomeMatches(scene.outcomes, scene.checks, scenePath);
+    if (scene.hiddenTable) checkHiddenTable(scene.hiddenTable, `${scenePath}.hiddenTable`);
   });
 
   const endingKeys = new Set<string>();

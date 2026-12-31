@@ -9,6 +9,7 @@ import type {
   PlayerCheckPrompt,
   RollMode,
   RolledDie,
+  RolledModifier,
 } from "./types";
 
 export type ComputeCheckInput = {
@@ -24,6 +25,11 @@ export type ComputeCheckInput = {
   weaknessValue: number;
   /** SKILL only; a free roll without DC gets no verdict. */
   dc: number | null;
+  /** Flat help planned with the dice; absent = the flat stage 1 bonus. */
+  plannedHelpBonus?: number;
+  /** Rolled modifier dice, 0 when absent. */
+  bonusRoll?: number;
+  hindranceRoll?: number;
 };
 
 export type CheckComputation = {
@@ -37,7 +43,7 @@ export type CheckComputation = {
 };
 
 /**
- * SKILL: total = die + trait + help - weakness, success when total >= DC;
+ * SKILL: total = die + trait + help + bonus die - weakness - hindrance die, success when total >= DC;
  * natural 20 always succeeds, natural 1 always fails.
  * SCALE: the bare die, no bonuses, no verdict (the outcome is picked by range).
  */
@@ -51,9 +57,10 @@ export function computeCheck(input: ComputeCheckInput): CheckComputation {
     return { traitValue: 0, helpBonus: 0, weaknessPenalty: 0, modifier: 0, natural, total: natural, success: null };
   }
 
-  const helpBonus = input.helperCount > 0 ? HELP_BONUS : 0;
+  const helpBonus = input.plannedHelpBonus ?? (input.helperCount > 0 ? HELP_BONUS : 0);
   const weaknessPenalty = input.weaknessActive ? Math.abs(input.weaknessValue) : 0;
-  const modifier = input.traitValue + helpBonus - weaknessPenalty;
+  const modifier =
+    input.traitValue + helpBonus + (input.bonusRoll ?? 0) - weaknessPenalty - (input.hindranceRoll ?? 0);
   const total = natural + modifier;
 
   let success: boolean | null = null;
@@ -105,23 +112,45 @@ export function modeOfRequest(request: Pick<CheckRequest, "sides">): RollMode {
 export type BuildCheckRollInput = {
   request: CheckRequest;
   natural: number;
+  /** Rolled bonus and hindrance dice of `request.modifiers`. */
+  modifierDice?: RolledDie[];
   hero: HeroTraits;
   weaknessValue: number;
   /** Scene outcomes, used for the suggestion. */
   outcomes: OutcomeDefinition[];
 };
 
-export function buildCheckRoll({ request, natural, hero, weaknessValue, outcomes }: BuildCheckRollInput): CheckRoll {
+export function buildCheckRoll({
+  request,
+  natural,
+  modifierDice = [],
+  hero,
+  weaknessValue,
+  outcomes,
+}: BuildCheckRollInput): CheckRoll {
   const mode = modeOfRequest(request);
+  const plan = mode === "SKILL" ? request.modifiers : undefined;
+  const rolled = (role: "bonus" | "hindrance"): RolledModifier | null => {
+    const planned = plan?.[role];
+    if (!planned) return null;
+    const die = modifierDice.find((item) => item.role === role);
+    if (!die) throw new RangeError(`The planned ${role} die was not rolled`);
+    return { sides: planned.sides, value: die.value, reasons: planned.reasons };
+  };
+  const bonus = rolled("bonus");
+  const hindrance = rolled("hindrance");
   const computed = computeCheck({
     mode,
     sides: request.sides,
     natural,
-    traitValue: resolveTraitValue(request.traitKey, hero),
+    traitValue: plan?.strengthAsDie ? 0 : resolveTraitValue(request.traitKey, hero),
     helperCount: countHelpers(request),
     weaknessActive: request.weaknessActive,
     weaknessValue,
     dc: request.dc,
+    plannedHelpBonus: plan?.helpBonus,
+    bonusRoll: bonus?.value,
+    hindranceRoll: hindrance?.value,
   });
   const suggested = matchOutcome(outcomes, { group: request.group, success: computed.success, natural });
 
@@ -132,6 +161,8 @@ export function buildCheckRoll({ request, natural, hero, weaknessValue, outcomes
     playerId: request.playerId,
     traitLabel: mode === "SCALE" ? null : request.traitLabel,
     ...computed,
+    ...(bonus ? { bonus } : {}),
+    ...(hindrance ? { hindrance } : {}),
     sides: request.sides,
     dc: request.dc,
     suggestedOutcomeId: suggested?.id ?? null,
@@ -143,21 +174,42 @@ export function toCheckVerdict(roll: CheckRoll): CheckVerdict {
   return {
     requestId: roll.requestId,
     playerId: roll.playerId,
-    dice: [{ sides: roll.sides, value: roll.natural }],
+    dice: [
+      ...(roll.bonus ? [{ role: "bonus" as const, sides: roll.bonus.sides, value: roll.bonus.value }] : []),
+      ...(roll.hindrance
+        ? [{ role: "hindrance" as const, sides: roll.hindrance.sides, value: roll.hindrance.value }]
+        : []),
+      { sides: roll.sides, value: roll.natural },
+    ],
     success: roll.success,
   };
 }
 
-export function planCheckDice(request: Pick<CheckRequest, "sides">): PlannedDie[] {
-  return [{ role: modeOfRequest(request) === "SCALE" ? "scale" : "main", sides: request.sides }];
+/** The main or scale die first, then the modifiers. */
+export function planCheckDice(request: Pick<CheckRequest, "sides" | "modifiers">): PlannedDie[] {
+  if (modeOfRequest(request) === "SCALE") return [{ role: "scale", sides: request.sides }];
+  const { bonus, hindrance } = request.modifiers ?? {};
+  return [
+    { role: "main", sides: request.sides },
+    ...(bonus ? [{ role: "bonus" as const, sides: bonus.sides }] : []),
+    ...(hindrance ? [{ role: "hindrance" as const, sides: hindrance.sides }] : []),
+  ];
 }
 
+const DIE_SIGN: Partial<Record<PlannedDie["role"], string>> = { bonus: "+", hindrance: "-" };
+
 export function toPlayerCheckPrompt(request: CheckRequest): PlayerCheckPrompt {
+  const { bonus, hindrance } = request.modifiers ?? {};
+  const modifiers = [
+    ...(bonus ? [{ role: "bonus" as const, ...bonus }] : []),
+    ...(hindrance ? [{ role: "hindrance" as const, ...hindrance }] : []),
+  ];
   return {
     requestId: request.requestId,
     playerId: request.playerId,
     traitLabel: request.traitLabel,
-    dice: planCheckDice(request).map((die) => `d${die.sides}`),
+    dice: planCheckDice(request).map((die) => `${DIE_SIGN[die.role] ?? ""}d${die.sides}`),
+    ...(modifiers.length > 0 ? { modifiers } : {}),
   };
 }
 

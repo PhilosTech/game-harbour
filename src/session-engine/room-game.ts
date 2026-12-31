@@ -1,7 +1,11 @@
 import type {
   CheckDefinition,
+  DiceConfig,
   DifficultyLevel,
   EndingDefinition,
+  HeroRelation,
+  HeroSlotRef,
+  HiddenRow,
   OutcomeDefinition,
   VariableDefinition,
 } from "@/ecosystems/living-chronicles/game-state";
@@ -34,6 +38,8 @@ export type RoomSceneGameData = {
   order: number;
   checks: CheckDefinition[];
   outcomes: RoomOutcomeDefinition[];
+  isHazardous?: boolean;
+  hiddenTable?: HiddenRow[] | null;
 };
 
 export type RoomTraitRef = {
@@ -43,9 +49,15 @@ export type RoomTraitRef = {
   labelEn: string;
 };
 
-export type RoomHeroSlotRef = {
-  id: string;
+export type RoomSkillTag = {
   key: string;
+  labelRu: string;
+  labelEn: string;
+};
+
+export type RoomHeroRelation = HeroRelation & {
+  noteRu: string;
+  noteEn: string;
 };
 
 /** Template data the session needs to compute checks, outcomes and the forecast. */
@@ -55,7 +67,11 @@ export type RoomGameData = {
   endings: RoomEndingDefinition[];
   scenes: RoomSceneGameData[];
   traits: RoomTraitRef[];
-  heroSlots: RoomHeroSlotRef[];
+  heroSlots: HeroSlotRef[];
+  /** As stored; read it through `resolveDiceConfig`. */
+  diceConfig?: DiceConfig | null;
+  skillTags?: RoomSkillTag[];
+  relations?: RoomHeroRelation[];
 };
 
 export function createEmptyRoomGameData(): RoomGameData {

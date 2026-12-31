@@ -32,6 +32,25 @@ export const outcomeMatchSchema = z.union([
   z.object({ min: z.number().int(), max: z.number().int() }),
 ]);
 
+export const diceConfigSchema = z.object({
+  help: z.boolean(),
+  hindrance: z.boolean(),
+  strongBonus: z.boolean(),
+  hiddenEvent: z.boolean(),
+});
+
+export const hiddenTableSchema = z
+  .array(
+    z.object({
+      min: z.number().int(),
+      max: z.number().int(),
+      textRu: shortText(2000),
+      textEn: shortText(2000),
+      effects: z.array(effectSchema).max(1),
+    }),
+  )
+  .max(12);
+
 const hasLabel = (item: { labelRu: string; labelEn: string }) => Boolean(item.labelRu || item.labelEn);
 const rowId = z.string().max(64).optional();
 
