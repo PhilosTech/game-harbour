@@ -1,32 +1,22 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
-import { HostError, resetHostPassword } from "@/server/hosts";
+import { newPasswordSchema, setPasswordByToken } from "@/server/password-reset";
+
+const fail = (code: string, status: number) =>
+  NextResponse.json({ error: code, code }, { status });
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
-    const result = await resetHostPassword(body);
-    return NextResponse.json(result);
+    const parsed = newPasswordSchema.safeParse(await request.json());
+    if (!parsed.success) {
+      const isMismatch = parsed.error.issues.some(({ path }) =>
+        path.includes("confirmPassword"),
+      );
+      return fail(isMismatch ? "PASSWORD_MISMATCH" : "INVALID", 400);
+    }
+    if (!(await setPasswordByToken(parsed.data))) return fail("LINK_INVALID", 410);
+    return NextResponse.json({ data: null });
   } catch (error) {
-    if (error instanceof HostError) {
-      const status = error.code === "NOT_FOUND" ? 404 : 400;
-      return NextResponse.json(
-        { error: error.message, code: error.code },
-        { status },
-      );
-    }
-    if (error instanceof z.ZodError) {
-      const mismatch = error.issues.some((issue) =>
-        issue.path.includes("confirmPassword"),
-      );
-      return NextResponse.json(
-        {
-          error: mismatch ? "Passwords do not match" : "Invalid payload",
-          code: mismatch ? "PASSWORD_MISMATCH" : "INVALID",
-        },
-        { status: 400 },
-      );
-    }
-    return NextResponse.json({ error: "Internal error" }, { status: 500 });
+    console.error("Password reset failed", error);
+    return fail("INTERNAL", 500);
   }
 }

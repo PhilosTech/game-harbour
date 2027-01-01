@@ -64,7 +64,8 @@ How realtime and API are split between ecosystems: [adding-ecosystem.md](./addin
 - Middleware is next-intl only; each host page checks authorisation itself via `auth()`.
 - Every in-app URL is built through the route helper `src/lib/routes.ts`; never hardcode paths.
 - `/[locale]` is the portal home (ecosystem cards from the registry, components in `src/components/portal/`).
-- `/[locale]/account/login`, `/register`, `/reset-password` - the shared host account.
+- `/[locale]/account/login`, `/register`, `/reset-password` - the shared host account. Without email, a forgotten password goes through a request: the host writes what they remember (username, secret word, last game), the superadmin compares it with the facts and approves. `/reset-password/<token>` is the secret page of that request; the new password form opens there for 24 hours and works once.
+- `/[locale]/admin` - the superadmin area: overview, hosts, public games (view, return to the author, delete) and reset requests. Sign-in is the `superadmin` login with `ADMIN_PASSWORD`, separate from Auth.js and not stored in the database. Every admin page calls `requireAdminPage`, every admin API route runs through `runAdminAction` (`src/server/admin/access.ts`). Private games are shown only as a count; the title of a host's last game appears in a reset request.
 - `/[locale]/chronicles` - Living Chronicles landing (player join form, host entry); `/[locale]/chronicles/play/...` - player area; `/[locale]/chronicles/bridge/...` - Master Bridge.
 - Legacy paths (`/[locale]/play`, `/[locale]/bridge`, ...) redirect to the new ones in `next.config.ts`.
 - API (`/api/*`) and realtime have no locale prefix and, for now, no ecosystem prefix.
@@ -79,7 +80,10 @@ Platform models:
 
 | Model | Purpose |
 | --- | --- |
-| `User` | Host: `username`, `passwordHash`, role `HOST`/`ADMIN` |
+| `User` | Host: `username`, `passwordHash`, encrypted `recoveryWord`, role `HOST`/`ADMIN` |
+| `PasswordResetRequest` | Reset requests and links; only the hash of a link is stored |
+| `AdminAction` | Log of superadmin actions |
+| `RateLimitHit` | Attempts per client (hashed IP) for admin sign-in and reset requests, kept for a day |
 | `Account`, `Session`, `VerificationToken` | Auth.js tables |
 | `MediaAsset` | Files uploaded by hosts |
 
@@ -105,6 +109,8 @@ npm run dev           # Next.js :3000 + Socket.io :3001 + prisma generate --watc
 
 - App: http://localhost:3000/ru (or `/en`)
 - Hosts register themselves at `/ru/account/register` (no email). Disable registration with `ALLOW_HOST_REGISTRATION=false`.
+- Superadmin: set `ADMIN_PASSWORD` (16+ characters), then open `/ru/admin`. A new value signs every admin session out. Without it the area is off.
+- `AUTH_SECRET` also encrypts the secret words: after changing it, hosts must enter theirs again.
 - MinIO console: http://localhost:19001 (credentials in `docker-compose.yml`).
 - UI only, without live rooms: `npm run dev:next`.
 - Reset the local database and re-apply migrations: `npm run db:reset`.
@@ -129,7 +135,7 @@ Change the database schema only through migrations (`npm run db:migrate`). `db:p
 | Files | Cloudflare R2 |
 | Realtime (Socket.io) | Render (`render.yaml`) - Vercel is not suited to long-lived WebSockets |
 
-Vercel variables: `DATABASE_URL` (Neon, pooled address, `?sslmode=require`; `scripts/migrate-on-production.mjs` switches to the direct address for migrations), `AUTH_SECRET`, `AUTH_URL`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_REALTIME_URL` (Render service URL), `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET`, `S3_PUBLIC_URL`, `CRON_SECRET` (weekly image clean-up). For R2 the region is forced to `auto` in code. Full annotated list: `.env.example`.
+Vercel variables: `DATABASE_URL` (Neon, pooled address, `?sslmode=require`; `scripts/migrate-on-production.mjs` switches to the direct address for migrations), `AUTH_SECRET`, `ADMIN_PASSWORD`, `AUTH_URL`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_REALTIME_URL` (Render service URL), `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET`, `S3_PUBLIC_URL`, `CRON_SECRET` (weekly image clean-up). For R2 the region is forced to `auto` in code. Full annotated list: `.env.example`.
 
 Render: `DATABASE_URL` (same Neon database), `NEXT_PUBLIC_APP_URL` (Vercel domain); `REALTIME_PORT` is set in `render.yaml`.
 

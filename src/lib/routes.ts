@@ -14,6 +14,19 @@ export const routes = {
       `/${locale}/account/login${opts?.isAfterPasswordReset ? "?reset=1" : ""}`,
     register: (locale: string) => `/${locale}/account/register`,
     resetPassword: (locale: string) => `/${locale}/account/reset-password`,
+    /** Secret link of one reset request. */
+    resetRequest: (locale: string, token: string) =>
+      `/${locale}/account/reset-password/${token}`,
+  },
+
+  admin: {
+    overview: (locale: string) => `/${locale}/admin`,
+    login: (locale: string) => `/${locale}/admin/login`,
+    hosts: (locale: string) => `/${locale}/admin/hosts`,
+    requests: (locale: string) => `/${locale}/admin/requests`,
+    games: (locale: string, query?: string) =>
+      `/${locale}/admin/games${query ? `?q=${encodeURIComponent(query)}` : ""}`,
+    game: (locale: string, gameId: string) => `/${locale}/admin/games/${gameId}`,
   },
 
   chronicles: {

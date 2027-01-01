@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { AdminEntryLink } from "@/components/admin/admin-entry-link";
 import { EcosystemCrumb } from "@/components/shared/ecosystem-crumb";
 import { HarbourMark } from "@/components/shared/harbour-mark";
 import { LocaleSwitcher } from "@/components/shared/locale-switcher";
@@ -26,13 +27,16 @@ export async function AppLocaleBar({ locale }: AppLocaleBarProps) {
         >
           <HarbourMark className="h-8 w-8 shrink-0 sm:h-9 sm:w-9" />
           {/* On phones the crumb needs the room, so only the mark stays. */}
-          <span className="font-display text-lg leading-none group-has-data-crumb:max-sm:hidden sm:text-xl">
+          <span className="font-display text-lg leading-none group-has-data-crumb:max-sm:hidden max-[359px]:hidden sm:text-xl">
             {t("appName")}
           </span>
         </Link>
         <EcosystemCrumb />
       </nav>
-      <LocaleSwitcher />
+      <div className="flex shrink-0 items-center gap-2">
+        <AdminEntryLink locale={locale} />
+        <LocaleSwitcher />
+      </div>
     </StickyHeader>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { FieldStatus } from "@/components/shared/field-status";
+import { TextField } from "@/components/shared/text-field";
 import { signIn } from "next-auth/react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
@@ -63,6 +64,7 @@ export function RegisterForm() {
     const username = String(formData.get("username") ?? "");
     const password = String(formData.get("password") ?? "");
     const displayName = String(formData.get("displayName") ?? "");
+    const recoveryWord = String(formData.get("recoveryWord") ?? "");
 
     const registerResponse = await fetch("/api/auth/register", {
       method: "POST",
@@ -71,6 +73,7 @@ export function RegisterForm() {
         username,
         password,
         displayName: displayName || undefined,
+        recoveryWord,
       }),
     });
 
@@ -153,6 +156,15 @@ export function RegisterForm() {
           className="min-h-11 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-accent"
         />
       </label>
+      <TextField
+        label={t("recoveryWord")}
+        hint={t("recoveryWordHint")}
+        name="recoveryWord"
+        required
+        minLength={3}
+        maxLength={64}
+        autoComplete="off"
+      />
       {error ? (
         <p className="text-sm text-red-400" role="alert">
           {error}

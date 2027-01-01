@@ -1,6 +1,9 @@
 import bcrypt from "bcryptjs";
 import { z } from "zod";
+import { ADMIN_USERNAME } from "@/lib/admin-session";
 import { db } from "@/lib/db";
+import { sealText } from "@/lib/secret-box";
+import { recoveryWordSchema } from "@/server/host-recovery";
 
 export const usernameSchema = z
   .string()
@@ -12,23 +15,13 @@ export const registerHostSchema = z.object({
   username: usernameSchema,
   password: z.string().min(8).max(128),
   displayName: z.string().min(1).max(64).optional(),
+  recoveryWord: recoveryWordSchema,
 });
-
-export const resetPasswordSchema = z
-  .object({
-    username: usernameSchema,
-    password: z.string().min(8).max(128),
-    confirmPassword: z.string().min(8).max(128),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: "Passwords do not match",
-    path: ["confirmPassword"],
-  });
 
 export class HostError extends Error {
   constructor(
     message: string,
-    public code: "TAKEN" | "DISABLED" | "INVALID" | "NOT_FOUND",
+    public code: "TAKEN" | "DISABLED",
   ) {
     super(message);
     this.name = "HostError";
@@ -47,12 +40,7 @@ export async function registerHost(input: z.infer<typeof registerHostSchema>) {
   const data = registerHostSchema.parse(input);
   const username = normalizeUsername(data.username);
 
-  const existing = await db.user.findUnique({
-    where: { username },
-    select: { id: true },
-  });
-
-  if (existing) {
+  if (!(await isUsernameAvailable(username))) {
     throw new HostError("Username is already taken", "TAKEN");
   }
 
@@ -63,6 +51,7 @@ export async function registerHost(input: z.infer<typeof registerHostSchema>) {
       username,
       displayName: data.displayName?.trim() || username,
       passwordHash,
+      recoveryWord: sealText(data.recoveryWord),
       role: "HOST",
     },
     select: {
@@ -85,35 +74,15 @@ export async function isUsernameAvailable(username: string): Promise<boolean> {
     return false;
   }
 
+  const normalized = normalizeUsername(parsed.data);
+  if (normalized === ADMIN_USERNAME) {
+    return false;
+  }
+
   const existing = await db.user.findUnique({
-    where: { username: normalizeUsername(parsed.data) },
+    where: { username: normalized },
     select: { id: true },
   });
 
   return !existing;
-}
-
-export async function resetHostPassword(
-  input: z.infer<typeof resetPasswordSchema>,
-) {
-  const data = resetPasswordSchema.parse(input);
-  const username = normalizeUsername(data.username);
-
-  const user = await db.user.findUnique({
-    where: { username },
-    select: { id: true, username: true },
-  });
-
-  if (!user) {
-    throw new HostError("Username not found", "NOT_FOUND");
-  }
-
-  const passwordHash = await bcrypt.hash(data.password, 12);
-
-  await db.user.update({
-    where: { id: user.id },
-    data: { passwordHash },
-  });
-
-  return { username: user.username };
 }

@@ -9,9 +9,11 @@ import { GameCard } from "@/components/bridge/game-card";
 import { GameSection } from "@/components/bridge/game-section";
 import { OwnGameActions } from "@/components/bridge/own-game-actions";
 import { SignOutButton } from "@/components/bridge/sign-out-button";
+import { FieldStatus } from "@/components/shared/field-status";
 import { PageBackdrop } from "@/components/shared/page-backdrop";
 import { auth } from "@/lib/auth";
 import { routes } from "@/lib/routes";
+import { getHostRecovery } from "@/server/host-recovery";
 import { getHostArchivedGames } from "@/server/game-lifecycle";
 import { getCommunityGames, getHostOwnGames } from "@/server/games";
 import { getHostActiveLiveSessions } from "@/server/sessions";
@@ -30,12 +32,13 @@ export default async function BridgePage({ params }: Props) {
   }
 
   const hostId = session.user.id;
-  const [myGames, archivedGames, communityGames, activeSessions] =
+  const [myGames, archivedGames, communityGames, activeSessions, recovery] =
     await Promise.all([
       getHostOwnGames(hostId),
       getHostArchivedGames(hostId),
       getCommunityGames(hostId),
       getHostActiveLiveSessions(hostId),
+      getHostRecovery(hostId),
     ]);
 
   const activeSessionIds = new Map(
@@ -69,6 +72,11 @@ export default async function BridgePage({ params }: Props) {
           <AccountButton username={session.user.username ?? hostLabel} />
           <SignOutButton />
         </div>
+        {recovery.recoveryWord ? null : (
+          <div className="max-w-lg">
+            <FieldStatus tone="warning">{t("recoveryWordMissing")}</FieldStatus>
+          </div>
+        )}
       </header>
 
       <ActiveSessions sessions={activeSessions} />
