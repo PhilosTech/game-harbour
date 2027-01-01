@@ -41,7 +41,7 @@ export default async function EditGamePage({ params }: Props) {
           label={t("backToDashboard")}
         />
         <p className="text-sm text-muted">{t("editGame")}</p>
-        <h1 className="break-words text-3xl font-bold text-accent">{title}</h1>
+        <h1 className="font-display break-words text-3xl leading-tight text-accent">{title}</h1>
       </header>
 
       <GameEditor

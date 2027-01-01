@@ -24,7 +24,7 @@ export default async function NewGamePage({ params }: Props) {
           href={routes.chronicles.bridge(locale)}
           label={t("backToDashboard")}
         />
-        <h1 className="text-2xl font-bold">{t("createGame")}</h1>
+        <h1 className="font-display text-3xl leading-tight">{t("createGame")}</h1>
       </header>
       <CreateGameForm />
     </main>

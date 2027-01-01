@@ -12,7 +12,7 @@ export function SignOutButton() {
     <button
       type="button"
       onClick={() => signOut({ callbackUrl: routes.account.login(locale) })}
-      className="min-h-11 rounded-xl border border-border px-4 text-sm hover:border-accent"
+      className="min-h-12 rounded-xl border border-border bg-background/80 px-4 text-sm hover:border-accent"
     >
       {t("signOut")}
     </button>

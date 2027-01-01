@@ -43,6 +43,7 @@ import {
   generationSettingsSchema,
   readGenerationSettings,
 } from "@/ecosystems/living-chronicles/lib/generation-settings";
+import { coverSceneSelect } from "@/ecosystems/living-chronicles/lib/game-cover";
 import { syncById } from "@/ecosystems/living-chronicles/server/sync-by-id";
 import {
   asNullableJson,
@@ -119,6 +120,7 @@ export async function getHostOwnGames(hostId: string) {
     orderBy: { updatedAt: "desc" },
     include: {
       heroSlots: { orderBy: { order: "asc" }, select: { id: true, labelRu: true, labelEn: true } },
+      scenes: coverSceneSelect,
       _count: { select: { scenes: true, endings: true, liveSessions: true } },
     },
   });
@@ -134,6 +136,7 @@ export async function getCommunityGames(excludeHostId: string) {
     orderBy: { updatedAt: "desc" },
     include: {
       heroSlots: { orderBy: { order: "asc" }, select: { id: true, labelRu: true, labelEn: true } },
+      scenes: coverSceneSelect,
       _count: { select: { scenes: true, endings: true } },
       host: {
         select: {

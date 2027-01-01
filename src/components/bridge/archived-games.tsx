@@ -14,8 +14,8 @@ export async function ArchivedGames({ games }: ArchivedGamesProps) {
   if (games.length === 0) return null;
 
   return (
-    <details className="rounded-2xl border border-border p-5">
-      <summary className="min-h-11 cursor-pointer text-lg font-semibold">
+    <details className="rounded-2xl border border-border bg-card/50 p-5">
+      <summary className="min-h-11 cursor-pointer font-display text-xl">
         {t("archive")} ({games.length})
       </summary>
       <p className="mb-4 text-sm text-muted">{t("archiveHint")}</p>

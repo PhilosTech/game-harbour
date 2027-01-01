@@ -17,7 +17,7 @@ export function AccountButton({ username }: AccountButtonProps) {
         type="button"
         onClick={() => setIsOpen(true)}
         aria-label={t("account")}
-        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-border hover:border-accent"
+        className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-xl border border-border bg-background/80 hover:border-accent"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -48,7 +48,7 @@ export function AccountButton({ username }: AccountButtonProps) {
             className="w-full max-w-md space-y-4 rounded-2xl border border-border bg-card p-5 shadow-xl"
             onClick={(event) => event.stopPropagation()}
           >
-            <h2 id="account-modal-title" className="text-lg font-semibold">
+            <h2 id="account-modal-title" className="font-display text-2xl leading-tight">
               {t("accountModalTitle")}
             </h2>
             <div className="space-y-1">

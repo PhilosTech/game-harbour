@@ -2,7 +2,7 @@ import Image from "next/image";
 
 type PageBackdropProps = {
   src: string;
-  /** Mobile height; desktop height is the same for every picture. */
+  /** Height per breakpoint; ends above the first block of plain text. */
   heightClassName?: string;
   positionClassName?: string;
   /** Cap on desktop: keeps the main objects beside the text and above the cards. */
@@ -15,14 +15,14 @@ const HARBOUR_POSITION =
 /** Decorative page picture. Positioned against the page, so it also sits behind the shared header. */
 export function PageBackdrop({
   src,
-  heightClassName = "h-[29rem]",
+  heightClassName = "h-[29rem] md:h-[38rem] lg:h-[31rem]",
   positionClassName = HARBOUR_POSITION,
   widthClassName = "lg:max-w-[66rem]",
 }: PageBackdropProps) {
   return (
     <div
       aria-hidden="true"
-      className={`absolute inset-x-0 top-[calc(env(safe-area-inset-top)+1.5rem)] -z-10 overflow-hidden mask-[linear-gradient(to_bottom,transparent,black_14%,black_62%,transparent)] md:top-0 md:h-[38rem] md:mask-[linear-gradient(to_bottom,black_70%,transparent)] lg:h-[31rem] ${heightClassName}`}
+      className={`absolute inset-x-0 top-[calc(env(safe-area-inset-top)+1.5rem)] -z-10 overflow-hidden mask-[linear-gradient(to_bottom,transparent,black_14%,black_62%,transparent)] md:top-0 md:mask-[linear-gradient(to_bottom,black_70%,transparent)] ${heightClassName}`}
     >
       <div className={`absolute inset-y-0 right-0 w-full lg:mask-[linear-gradient(to_right,transparent,black_35%)] ${widthClassName}`}>
         <Image

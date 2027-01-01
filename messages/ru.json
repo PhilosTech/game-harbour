@@ -40,7 +40,7 @@
   },
   "bridge": {
     "title": "Master Bridge",
-    "subtitle": "Ваш дашборд: игры, шаблоны и сессии",
+    "subtitle": "Ваши игры, комнаты и игры других ведущих",
     "dashboardTitle": "Дашборд {name}",
     "defaultHostName": "ведущего",
     "myGames": "Мои игры",

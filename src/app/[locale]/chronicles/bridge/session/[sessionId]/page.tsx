@@ -40,10 +40,10 @@ export default async function BridgeSessionPage({ params }: Props) {
             label={tBridge("backToDashboard")}
           />
           <div className="space-y-1">
-            <p className="text-sm font-medium uppercase tracking-[0.2em] text-accent">
+            <p className="text-sm font-medium text-accent">
               Master Bridge
             </p>
-            <h1 className="text-2xl font-bold">{t("consoleTitle")}</h1>
+            <h1 className="font-display text-3xl leading-tight">{t("consoleTitle")}</h1>
           </div>
         </header>
         <SessionConsole

@@ -40,7 +40,7 @@
   },
   "bridge": {
     "title": "Master Bridge",
-    "subtitle": "Your dashboard: games, templates, and sessions",
+    "subtitle": "Your games, your rooms and games by other hosts",
     "dashboardTitle": "{name}'s dashboard",
     "defaultHostName": "Host",
     "myGames": "My games",

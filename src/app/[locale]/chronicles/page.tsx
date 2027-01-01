@@ -15,7 +15,7 @@ export default async function ChroniclesLandingPage({ params }: Props) {
     <main className="mx-auto max-w-5xl space-y-6 px-4 pb-[calc(env(safe-area-inset-bottom)+2rem)] md:space-y-14">
       <PageBackdrop
         src="/images/portal/living-chronicles.webp"
-        heightClassName="h-[19rem]"
+        heightClassName="h-[19rem] md:h-[38rem] lg:h-[31rem]"
         positionClassName="object-center lg:object-bottom"
         widthClassName="lg:max-w-[50rem]"
       />
