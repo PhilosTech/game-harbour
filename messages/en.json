@@ -838,7 +838,12 @@
     "title": "Game from AI",
     "hint": "1) Fill in the settings and copy the skeleton prompt into an AI. 2) Paste the answer and fix the errors. 3) Request the texts in batches. 4) Review and save. The draft survives a page reload.",
     "copySkeleton": "Copy the skeleton prompt",
+    "copyBlocked": "Fix the errors above first: with these settings the AI cannot meet every requirement.",
     "copyFix": "Copy the fix request",
+    "fixHint": {
+      "skeleton": "The AI will send the whole skeleton again. Paste the answer into the field above; it replaces the previous one.",
+      "texts": "The AI will send only the corrected scenes and epilogues. Paste the answer into the field above; the other texts are kept."
+    },
     "copied": "Copied. Paste it into the AI chat.",
     "reset": "Reset the draft",
     "resetConfirm": "Delete the draft? Pasted answers will be lost.",
@@ -998,7 +1003,17 @@
       "item_duplicate": "The item key is used twice.",
       "item_task_invalid": "The item must belong to a task with a skill check in its scene.",
       "item_too_late": "An item from the last scene cannot be used.",
-      "add_ons_empty": "The answer has no add-ons."
+      "add_ons_empty": "The answer has no add-ons.",
+      "preflight_too_many_skills": "The game has {actual} skills, but its roles can hold at most {max} together. Remove extra skills or add roles.",
+      "preflight_roles_without_scene": "There are {heroes} roles, but only {places} named tasks fit into the whole game. Add scenes or give tasks to more heroes per scene.",
+      "preflight_scene_overloaded": "There are {heroes} roles, but a scene can have at most {max} checks. Do not give every hero a task in every scene.",
+      "preflight_pair_needs_roles": "Paired tasks need at least two roles. Add a role or switch this add-on off.",
+      "preflight_pair_needs_focus": "Paired tasks need two heroes in one scene, but one is selected. Change the number of heroes per scene or switch this add-on off.",
+      "preflight_branch_needs_scenes": "A branch needs at least {min} scenes. Add scenes or switch this add-on off.",
+      "preflight_goals_need_roles": "Personal goals need roles. Add roles or switch this add-on off.",
+      "preflight_one_role": "The game has one role: the other players will have no hero of their own. If that is not intended, add roles in the game setup and save them.",
+      "preflight_no_traits": "The game has no shared traits. Fill in and save the game setup.",
+      "preflight_scenes_too_short": "Each scene gets about {minutes} min. That is too short: reduce the number of scenes or make the game longer."
     }
   },
   "diceEditor": {

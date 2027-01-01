@@ -15,25 +15,20 @@ const EMPTY_GAME = {
   skills: [],
 };
 
-const LIST_PARTS = ["variables", "endings", "skillTags", "heroTags", "relations"];
-
-/** Top-level parts the problems point at; anything else is a scene key. */
+/** Scene keys, or "endings.<key>", the problems point at. */
 function partsToResend(problems: ImportProblem[]): string[] {
   const parts = problems.flatMap(({ path }) => {
     const [head, next] = path.split(".");
     if (!head) return [];
-    return [next && LIST_PARTS.includes(head) ? `${head}.${next}` : head];
+    return [next && head === "endings" ? `${head}.${next}` : head];
   });
   return [...new Set(parts)];
 }
 
-/** A merged fix cannot delete items, so these need a full replacement. */
-function needsWholeSkeleton({ code, path }: ImportProblem): boolean {
-  const isBrokenEntry = /^(heroTags|relations)\./.test(path) && ["unknown_hero_slot", "relation_invalid"].includes(code);
-  return code.endsWith("_count_mismatch") || isBrokenEntry;
-}
-
-/** Sent into the same AI chat, so the game data and the format are already known there. */
+/**
+ * Sent into the same AI chat, so the game data and the format are already known there.
+ * A skeleton comes back whole, because a partial fix cannot delete items; texts are too long for that.
+ */
 export function buildFixPrompt(
   pass: GenerationPass,
   problems: ImportProblem[],
@@ -42,12 +37,13 @@ export function buildFixPrompt(
 ): string {
   const context = createPromptContext(EMPTY_GAME, params, locale);
   const { t } = context;
-  const isExtended = params.level === "EXTENDED";
-  const diceLists = ["skillTags", "heroTags", ...(isExtended ? ["relations"] : [])];
-  const lists = pass === "skeleton" ? ["variables", "endings", "scenes", ...diceLists] : ["scenes", "endings"];
-  const isWhole = pass === "skeleton" && problems.some(needsWholeSkeleton);
+  const isSkeleton = pass === "skeleton";
+  const diceLists = ["skillTags", "heroTags", ...(params.level === "EXTENDED" ? ["relations"] : [])];
+  const lists = isSkeleton ? ["variables", "endings", ...diceLists, "scenes"] : ["scenes", "endings"];
   const resend = partsToResend(problems).join(", ");
-  const part = [t("<исправленный элемент целиком>", "<whole corrected element>")];
+  const part = isSkeleton
+    ? t("<все элементы: исправленные и прежние>", "<every element: corrected and unchanged>")
+    : t("<исправленный элемент целиком>", "<whole corrected element>");
 
   return joinSections([
     section(t("Исправь свой ответ", "Fix your answer"), [
@@ -55,33 +51,28 @@ export function buildFixPrompt(
       ...problems.map((problem) => `- [${problem.severity}] \`${problem.path}\`: ${problem.detail}`),
     ]),
     section(t("Что вернуть", "What to return"), [
-      isWhole
-        ? t(
-            `- Каркас целиком: \`masterNotes\`, все переменные, все концовки, все сцены и списки ${diceLists.map((list) => `\`${list}\``).join(", ")}, а не только исправленные.`,
-            `- The complete skeleton: \`masterNotes\`, all variables, all endings, all scenes and the lists ${diceLists.map((list) => `\`${list}\``).join(", ")}, not only the corrected ones.`,
-          )
-        : pass === "skeleton"
-        ? t(
-            "- Только исправленные элементы: переменные и концовки по `key`, сцены по `sceneKey`, каждый элемент целиком. `masterNotes` - только если менялись.",
-            "- Only corrected elements: variables and endings by `key`, scenes by `sceneKey`, each element in full. `masterNotes` only if changed.",
-          )
-        : t(
-            "- Только исправленные элементы: сцены по `sceneKey`, концовки по `key`, каждый элемент целиком.",
-            "- Only corrected elements: scenes by `sceneKey`, endings by `key`, each element in full.",
-          ),
-      isWhole
-        ? t("- Ключи не переименовывай.", "- Do not rename keys.")
-        : t("- Ключи не переименовывай; остальное не повторяй. Списки без исправлений не включай.", "- Do not rename keys; do not repeat the rest. Omit lists with no corrections."),
-      !isWhole && resend ? t(`- Пришли заново: ${resend}.`, `- Resend: ${resend}.`) : null,
-      !isWhole && pass === "skeleton"
-        ? t(
-            "- Умения - по `key`, умения героев (`heroTags`) - по `role`, каждый элемент целиком.",
-            "- Skills by `key`, hero skills (`heroTags`) by `role`, each element in full.",
-          )
-        : null,
-      !isWhole && pass === "skeleton" && isExtended
-        ? t("- Отношения - по паре ролей.", "- Relations by their pair of roles.")
-        : null,
+      ...(isSkeleton
+        ? [
+            t(
+              "- Каркас целиком, новым полным JSON: `masterNotes`, все переменные, концовки, сцены и остальные списки, вместе с тем, что не менялось.",
+              "- The complete skeleton as a new full JSON: `masterNotes`, all variables, endings, scenes and the other lists, including everything that did not change.",
+            ),
+            t(
+              "- Этот ответ заменит прежний. Лишнее просто не включай; остальное не сокращай и не заменяй многоточием. Ключи не переименовывай.",
+              "- This answer replaces the previous one. Simply leave out what must go; do not shorten the rest or replace it with an ellipsis. Do not rename keys.",
+            ),
+          ]
+        : [
+            t(
+              "- Только исправленные элементы: сцены по `sceneKey`, концовки по `key`, каждый элемент целиком. Приложение само вставит их на место прежних.",
+              "- Only corrected elements: scenes by `sceneKey`, endings by `key`, each element in full. The app puts them in place of the old ones.",
+            ),
+            t(
+              "- Ключи не переименовывай; остальное не повторяй. Списки без исправлений не включай.",
+              "- Do not rename keys; do not repeat the rest. Omit lists with no corrections.",
+            ),
+            resend ? t(`- Пришли заново: ${resend}.`, `- Resend: ${resend}.`) : null,
+          ]),
       t(
         `- Формат и языки те же: ${params.languages.join(", ")}.`,
         `- Same format and languages: ${params.languages.join(", ")}.`,
@@ -91,7 +82,8 @@ export function buildFixPrompt(
     sampleBlock(context, {
       version: GENERATION_FORMAT_VERSION,
       pass,
-      ...Object.fromEntries(lists.map((list) => [list, part])),
+      ...(isSkeleton ? { masterNotes: t("<заметки ведущему об игре>", "<host notes about the game>") } : {}),
+      ...Object.fromEntries(lists.map((list) => [list, [part]])),
     }),
   ]);
 }

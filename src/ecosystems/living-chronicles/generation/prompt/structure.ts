@@ -14,6 +14,7 @@ function focusLabel({ t, gameData }: PromptContext, focus: FocusHeroes): string 
     case "ONE":
       return t("одна роль", "one role");
     case "FEW":
+      if (gameData.heroes.length < 3) return t(`не больше ${gameData.heroes.length}`, `at most ${gameData.heroes.length}`);
       return t("2-3 роли", "2-3 roles");
     case "MOST":
       return t("большинство ролей", "most roles");

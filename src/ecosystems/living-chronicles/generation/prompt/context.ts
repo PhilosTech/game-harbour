@@ -4,6 +4,8 @@ export type PromptContext = {
   gameData: GenerationGameData;
   params: GenerationParams;
   hasHeroes: boolean;
+  /** Relations need the extended level and a pair of roles. */
+  hasRelations: boolean;
   /** Picks the text in the language the prompt itself is written in. */
   t: (ru: string, en: string) => string;
   /** Field names for the requested languages only, e.g. "content" -> ["contentRu"]. */
@@ -21,6 +23,7 @@ export function createPromptContext(
     gameData,
     params,
     hasHeroes: gameData.heroes.length > 0,
+    hasRelations: params.level === "EXTENDED" && gameData.heroes.length > 1,
     t: (ru, en) => (locale === "ru" ? ru : en),
     fields: (base) => params.languages.map((language) => base + LANGUAGE_SUFFIX[language]),
   };

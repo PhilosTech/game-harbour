@@ -10,10 +10,20 @@ type CopyPromptButtonProps = {
   build: () => string;
   onCopy?: () => void;
   isPrimary?: boolean;
+  isDisabled?: boolean;
+  /** Shown while the button is disabled. */
+  disabledHint?: string;
 };
 
 /** Copies the prompt; if the clipboard is unavailable the text is shown for manual copying. */
-export function CopyPromptButton({ label, build, onCopy, isPrimary = false }: CopyPromptButtonProps) {
+export function CopyPromptButton({
+  label,
+  build,
+  onCopy,
+  isPrimary = false,
+  isDisabled = false,
+  disabledHint = "",
+}: CopyPromptButtonProps) {
   const t = useTranslations("generation");
   const [isCopied, setIsCopied] = useState(false);
   const [fallback, setFallback] = useState("");
@@ -33,12 +43,13 @@ export function CopyPromptButton({ label, build, onCopy, isPrimary = false }: Co
 
   return (
     <div className="space-y-2">
-      <button type="button" onClick={copy} className={isPrimary ? primaryButtonClass : buttonClass}>
+      <button type="button" onClick={copy} disabled={isDisabled} className={isPrimary ? primaryButtonClass : buttonClass}>
         {label}
       </button>
       <p className="text-xs text-emerald-300" role="status">
-        {isCopied ? t("copied") : ""}
+        {isCopied && !isDisabled ? t("copied") : ""}
       </p>
+      {isDisabled && disabledHint ? <p className="text-sm text-muted">{disabledHint}</p> : null}
       {fallback ? (
         <textarea readOnly value={fallback} rows={10} aria-label={label} className={`${textareaClass} font-mono`} />
       ) : null}

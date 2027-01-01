@@ -97,15 +97,31 @@ describe("languages", () => {
 });
 
 describe("fix prompt", () => {
-  it("asks for the complete skeleton when the ending count is wrong", () => {
-    const problem = { severity: "error" as const, code: "ending_count_mismatch", path: "endings", detail: "Too many" };
-    expect(buildFixPrompt("skeleton", [problem], params(), "en")).toContain("The complete skeleton");
-    expect(buildFixPrompt("skeleton", [], params(), "en")).not.toContain("The complete skeleton");
+  it("asks for the whole skeleton but only the corrected texts", () => {
+    expect(buildFixPrompt("skeleton", [], params(), "en")).toContain("The complete skeleton");
+    expect(buildFixPrompt("texts", [], params(), "en")).toContain("Only corrected elements");
   });
 
   it("lists problems by key", () => {
     const problem = { severity: "error" as const, code: "c", path: "scene_04.outcomes.failure", detail: "Broken" };
     expect(buildFixPrompt("skeleton", [problem], params())).toContain("`scene_04.outcomes.failure`: Broken");
+  });
+});
+
+describe("few roles", () => {
+  const withHeroes = (count: number) => ({ ...heroGame, heroes: heroGame.heroes.slice(0, count) });
+  const extended = params({ level: "EXTENDED" });
+
+  it("asks one role for no more skills than it can hold and for no relations", () => {
+    const prompt = buildSkeletonPrompt(withHeroes(1), extended, "en");
+    expect(prompt).toContain("`skillTags`: 1-3 skills");
+    expect(prompt).not.toMatch(/relations|2-3 roles/);
+  });
+
+  it("asks two roles for a single relation", () => {
+    const prompt = buildSkeletonPrompt(withHeroes(2), extended, "en");
+    expect(prompt).toContain("`skillTags`: 4-6 skills");
+    expect(prompt).toContain("one entry for the only pair of roles");
   });
 });
 

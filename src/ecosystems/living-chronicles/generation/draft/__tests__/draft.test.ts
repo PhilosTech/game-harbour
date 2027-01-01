@@ -81,9 +81,22 @@ describe("generation draft, dice parts", () => {
   });
 
   it("merges when a sent list would lose entries", () => {
-    const { skeleton, isReplaced } = applySkeletonPatch(draft(), { ...full, skillTags: [skill("z")] }, expected);
+    const twoHeroes = { ...expected, heroKeys: ["engineer", "pilot"] };
+    const { skeleton, isReplaced } = applySkeletonPatch(draft(), { ...full, skillTags: [skill("z")] }, twoHeroes);
     expect(isReplaced).toBe(false);
     expect(skeleton.skillTags).toHaveLength(6);
+  });
+
+  it("drops extra skills in a game with one role", () => {
+    const skillTags = ["a", "b", "c"].map(skill);
+    const { skeleton } = applySkeletonPatch(draft(), { ...full, skillTags }, expected);
+    expect(skeleton.skillTags).toEqual(skillTags);
+  });
+
+  it("drops an extra scene sent out of a full skeleton", () => {
+    const wrong = { ...draft(), scenes: [...draft().scenes, { ...draft().scenes[0], sceneKey: "extra" }] };
+    const { skeleton } = applySkeletonPatch(wrong, full, { ...expected, sceneCount: 2 });
+    expect(skeleton.scenes.map((scene) => scene.sceneKey)).toEqual(["scene_01", "scene_02"]);
   });
 
   it("removes a broken relation with a full skeleton", () => {

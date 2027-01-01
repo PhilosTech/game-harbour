@@ -6,6 +6,7 @@ import ru from "../../../../../../messages/ru.json";
 
 const ROOT = join(__dirname, "../..");
 const FILES = [
+  "preflight.ts",
   "import/parse.ts",
   "import/check-skeleton.ts",
   "import/check-texts.ts",

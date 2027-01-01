@@ -3,6 +3,7 @@
 import type { GenerationDraft } from "@/ecosystems/living-chronicles/generation/draft/state";
 import { evaluateDraft, pasteAnswer } from "@/ecosystems/living-chronicles/generation/draft/state";
 import type { ImportContext } from "@/ecosystems/living-chronicles/generation/import";
+import { checkBeforePrompt } from "@/ecosystems/living-chronicles/generation/preflight";
 import {
   buildFixPrompt,
   buildSkeletonPrompt,
@@ -33,6 +34,8 @@ export function useGenerationFlow(gameId: string, data: GenerationGameData, init
   );
   const state = useMemo(() => evaluateDraft(draft, context), [draft, context]);
 
+  const settingsProblems = useMemo(() => checkBeforePrompt(data, settings), [data, settings]);
+
   const update = (patch: Partial<GenerationDraft>) => setDraft((current) => ({ ...current, ...patch }));
 
   // Stored with the game: the level picks the scale die in the scene editor.
@@ -58,6 +61,7 @@ export function useGenerationFlow(gameId: string, data: GenerationGameData, init
     batches,
     isLoaded,
     settingsIssues,
+    settingsProblems,
     reset,
     forget,
     update,

@@ -3,7 +3,7 @@ import { EPILOGUE_LENGTH, SCENE_TEXT_LENGTH } from "./limits";
 
 const TITLE = ["Самопроверка перед ответом", "Self-check before answering"] as const;
 
-export function buildSkeletonSelfCheck({ t, params, hasHeroes }: PromptContext): string {
+export function buildSkeletonSelfCheck({ t, params, hasHeroes, hasRelations }: PromptContext): string {
   const isExtended = params.level === "EXTENDED";
   return section(t(...TITLE), [
     t(
@@ -35,7 +35,7 @@ export function buildSkeletonSelfCheck({ t, params, hasHeroes }: PromptContext):
           "- The rows of every hidden event table cover 1-12 exactly once.",
         )
       : null,
-    isExtended && hasHeroes ? t("- У пары ролей не больше одного отношения.", "- A pair of roles has at most one relation.") : null,
+    hasRelations ? t("- У пары ролей не больше одного отношения.", "- A pair of roles has at most one relation.") : null,
     hasHeroes ? t("- Слабость каждой роли сработала хотя бы раз.", "- Each role's weakness comes into play at least once.") : null,
     t("- Использованы только ключи ролей и характеристик из «Данных игры».", "- Only role and trait keys from \"Game data\" are used."),
     t("- Логистика героев сходится.", "- The heroes' logistics add up."),

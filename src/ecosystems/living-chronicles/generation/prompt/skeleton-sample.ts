@@ -7,7 +7,7 @@ export function localised(context: PromptContext, base: string, placeholder: str
 }
 
 export function buildSkeletonSample(context: PromptContext): object {
-  const { t, params, hasHeroes, gameData } = context;
+  const { t, params, hasHeroes, hasRelations, gameData } = context;
   const label = (placeholder: string) => localised(context, "label", placeholder);
   const num = t("<число>", "<number>");
   const roleKey = t("<ключ роли>", "<role key>");
@@ -97,7 +97,7 @@ export function buildSkeletonSample(context: PromptContext): object {
     ...(hasHeroes
       ? { skillTags: [{ key: skill, ...label(name) }], heroTags: [{ role: roleKey, tags: [skill] }] }
       : {}),
-    ...(hasHeroes && isExtended
+    ...(hasRelations
       ? {
           relations: [
             { roleA: t("<ключ роли 1>", "<role key 1>"), roleB: t("<ключ роли 2>", "<role key 2>"), kind: "CONFLICT", ...note },

@@ -46,10 +46,23 @@ export function GenerationPanel({
         <AddOnToggles gameId={gameId} saved={gameData.addOns ?? []} />
       </SettingsStep>
       <ValidationIssueList issues={flow.settingsIssues} tone="error" />
-      <CopyPromptButton label={t("copySkeleton")} build={flow.skeletonPrompt} onCopy={flow.saveSettings} isPrimary />
+      <ProblemList problems={flow.settingsProblems} sceneKeys={[]} />
+      <CopyPromptButton
+        label={t("copySkeleton")}
+        build={flow.skeletonPrompt}
+        onCopy={flow.saveSettings}
+        isPrimary
+        isDisabled={flow.settingsProblems.some((item) => item.severity === "error")}
+        disabledHint={t("copyBlocked")}
+      />
       <AnswerStep answer={draft.answer} onPaste={flow.paste} />
       <ProblemList problems={state.problems} sceneKeys={draft.skeleton?.scenes.map((scene) => scene.sceneKey) ?? []} />
-      {state.fixProblems.length > 0 ? <CopyPromptButton label={t("copyFix")} build={flow.fixPrompt} /> : null}
+      {state.fixProblems.length > 0 ? (
+        <div className="space-y-2">
+          <p className="text-sm text-muted">{t(`fixHint.${state.fixPass}`)}</p>
+          <CopyPromptButton label={t("copyFix")} build={flow.fixPrompt} />
+        </div>
+      ) : null}
       {state.canWriteTexts && !draft.legacy ? (
         <TextsStep batches={flow.batches} buildPrompt={flow.textsPrompt} />
       ) : null}

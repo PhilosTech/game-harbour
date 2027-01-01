@@ -1,6 +1,6 @@
 import { HELP_ON_TOP_BONUS, SKILL_DCS } from "@/ecosystems/living-chronicles/game-state";
 import { section, type PromptContext } from "./context";
-import { DEFAULT_WEAKNESS_PENALTY, SKILL_COUNT } from "./limits";
+import { DEFAULT_WEAKNESS_PENALTY, MAX_SKILLS_PER_HERO, skillRange } from "./limits";
 
 /** d20 alone against each DC, with the natural 1 / 20 rule. */
 const BASE_CHANCES = [65, 45, 30, 15];
@@ -60,7 +60,9 @@ export function buildDiceRules({ t, params, hasHeroes }: PromptContext): string 
 
 export function buildSkillRules({ t, hasHeroes, gameData }: PromptContext): string | null {
   if (!hasHeroes) return null;
-  const { min, max } = SKILL_COUNT;
+  const range = skillRange(gameData.heroes.length);
+  const min = range.min;
+  const max = Math.max(range.max, gameData.skills.length);
   return section(t("Умения героев", "Hero skills"), [
     t(
       `- \`skillTags\`: ${min}-${max} умений под эту игру. Умение говорит, может ли герой это делать.`,
@@ -73,8 +75,8 @@ export function buildSkillRules({ t, hasHeroes, gameData }: PromptContext): stri
         )
       : null,
     t(
-      "- `heroTags`: у каждой роли 1-3 умения, у каждого умения хотя бы одна роль. Роли и умения - по точным ключам.",
-      "- `heroTags`: each role has 1-3 skills, each skill has at least one role. Refer to roles and skills by their exact keys.",
+      `- \`heroTags\`: у каждой роли 1-${MAX_SKILLS_PER_HERO} умения, у каждого умения хотя бы одна роль. Роли и умения - по точным ключам.`,
+      `- \`heroTags\`: each role has 1-${MAX_SKILLS_PER_HERO} skills, each skill has at least one role. Refer to roles and skills by their exact keys.`,
     ),
     t(
       "- `requiredTag`: ключ умения у проверок SKILL, где профессия очевидно важна, иначе null.",
@@ -106,13 +108,18 @@ export function buildHiddenEventRules({ t, params }: PromptContext): string | nu
   ]);
 }
 
-export function buildRelationRules({ t, params, hasHeroes }: PromptContext): string | null {
-  if (params.level !== "EXTENDED" || !hasHeroes) return null;
+export function buildRelationRules({ t, gameData, hasRelations }: PromptContext): string | null {
+  if (!hasRelations) return null;
   return section(t("Отношения героев", "Hero relations"), [
-    t(
-      "- `relations`: 1-2 пары CONFLICT (не могут помогать друг другу) и 0-1 пара BOND (помощь даёт d8).",
-      "- `relations`: 1-2 CONFLICT pairs (they cannot help each other) and 0-1 BOND pair (their help gives a d8).",
-    ),
+    gameData.heroes.length === 2
+      ? t(
+          "- `relations`: одна запись для единственной пары ролей: CONFLICT (не могут помогать друг другу) или BOND (помощь даёт d8).",
+          "- `relations`: one entry for the only pair of roles: CONFLICT (they cannot help each other) or BOND (their help gives a d8).",
+        )
+      : t(
+          "- `relations`: 1-2 пары CONFLICT (не могут помогать друг другу) и 0-1 пара BOND (помощь даёт d8).",
+          "- `relations`: 1-2 CONFLICT pairs (they cannot help each other) and 0-1 BOND pair (their help gives a d8).",
+        ),
     t(
       "- `roleA` и `roleB` - разные роли, на пару одно отношение.",
       "- `roleA` and `roleB` are different roles, one relation per pair.",

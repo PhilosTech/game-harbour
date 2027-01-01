@@ -1,9 +1,9 @@
 import { mergeSkeleton, type SkeletonPatch } from "../import";
 import { normalizeKey } from "../import/keys";
-import { SKILL_COUNT } from "../prompt/limits";
+import { skillRange } from "../prompt/limits";
 import type { GameSkeleton } from "../types";
 
-type ExpectedCounts = { endingCount: number; variableCount: number; heroKeys?: string[] };
+type ExpectedCounts = { sceneCount: number; endingCount: number; variableCount: number; heroKeys?: string[] };
 
 /** A list may shrink only down to the requested count. */
 const covers = (sent: number, had: number, wanted: number) => sent >= Math.min(had, wanted);
@@ -17,7 +17,7 @@ function coversDiceParts(current: GameSkeleton, patch: SkeletonPatch, heroKeys: 
     ({ roleA, roleB }) => roleA !== roleB && isHero(roleA) && isHero(roleB),
   ).length;
   return (
-    (!patch.skillTags || covers(patch.skillTags.length, current.skillTags.length, SKILL_COUNT.min)) &&
+    (!patch.skillTags || covers(patch.skillTags.length, current.skillTags.length, skillRange(heroes?.size ?? 0).min)) &&
     (!patch.heroTags || covers(patch.heroTags.length, heroTags, heroes?.size ?? heroTags)) &&
     (!patch.relations || covers(patch.relations.length, relations, 1))
   );
@@ -32,7 +32,7 @@ export function isReplacement(current: GameSkeleton, patch: SkeletonPatch, expec
   return (
     full(patch.variables?.length ?? 0, current.variables.length, expected.variableCount) &&
     full(patch.endings?.length ?? 0, current.endings.length, expected.endingCount) &&
-    (patch.scenes?.length ?? 0) >= current.scenes.length &&
+    full(patch.scenes?.length ?? 0, current.scenes.length, expected.sceneCount) &&
     coversDiceParts(current, patch, expected.heroKeys)
   );
 }
