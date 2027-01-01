@@ -838,7 +838,10 @@
     "title": "Game from AI",
     "hint": "1) Fill in the settings and copy the skeleton prompt into an AI. 2) Paste the answer and fix the errors. 3) Request the texts in batches. 4) Review and save. The draft survives a page reload.",
     "copySkeleton": "Copy the skeleton prompt",
-    "copyBlocked": "Fix the errors above first: with these settings the AI cannot meet every requirement.",
+    "copyBlocked": "Fix the errors under the \"Save settings\" button first.",
+    "copyBlockedBySkills": "Fix the error in the \"Dice, skills and relations\" section first: it is shown under its save button.",
+    "blockCheckHint": "The AI prompt cannot be copied until this is fixed.",
+    "saveSettings": "Save settings",
     "copyFix": "Copy the fix request",
     "fixHint": {
       "skeleton": "The AI will send the whole skeleton again. Paste the answer into the field above; it replaces the previous one.",

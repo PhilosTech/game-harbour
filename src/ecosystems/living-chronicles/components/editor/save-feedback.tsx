@@ -14,6 +14,7 @@ type SaveFeedbackProps = {
 /** Blocking issues, warnings and the save result under an editor section. */
 export function SaveFeedback({ error, issues, warnings, isSaved }: SaveFeedbackProps) {
   const t = useTranslations("gameEditor");
+  if (!error && issues.length === 0 && warnings.length === 0 && !isSaved) return null;
   return (
     <div className="space-y-3">
       <ValidationIssueList issues={issues} tone="error" />

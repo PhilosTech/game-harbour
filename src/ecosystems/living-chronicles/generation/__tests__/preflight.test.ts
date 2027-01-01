@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { checkBeforePrompt } from "../preflight";
+import { checkSettingsBlock, checkSetupBlock, checkSkillsBlock } from "../preflight";
 import { heroGame, noHeroGame, params } from "../prompt/__tests__/fixtures";
-import type { GenerationGameData, GenerationParams } from "../types";
+import type { GenerationGameData, GenerationParams, ImportProblem } from "../types";
 
 const withHeroes = (count: number): GenerationGameData => ({
   ...heroGame,
@@ -9,23 +9,28 @@ const withHeroes = (count: number): GenerationGameData => ({
 });
 const skills = (count: number) =>
   Array.from({ length: count }, (_, index) => ({ key: `skill_${index}`, labelRu: "S", labelEn: "S" }));
+const list = (problems: ImportProblem[]) => problems.map(({ severity, code }) => `${severity}:${code}`);
 const codes = (data: GenerationGameData, overrides: Partial<GenerationParams> = {}) =>
-  checkBeforePrompt(data, params(overrides)).map(({ severity, code }) => `${severity}:${code}`);
+  list(checkSettingsBlock(data, params(overrides)));
 
-describe("check before the prompt", () => {
+describe("checks of the editor blocks", () => {
   it("passes ordinary games", () => {
+    expect(list([...checkSetupBlock(heroGame), ...checkSkillsBlock(heroGame)])).toEqual([]);
     expect(codes(heroGame)).toEqual([]);
     expect(codes(noHeroGame)).toEqual([]);
     expect(codes({ ...heroGame, addOns: ["PAIR_TASKS", "BRANCHES", "PERSONAL_GOALS"] })).toEqual([]);
   });
 
-  it("only warns about a single role", () => {
-    expect(codes(withHeroes(1))).toEqual(["warning:preflight_one_role"]);
+  it("warns in the setup block about a single role and missing traits", () => {
+    expect(list(checkSetupBlock(withHeroes(1)))).toEqual(["warning:preflight_one_role"]);
+    expect(list(checkSetupBlock({ ...heroGame, traits: [] }))).toEqual(["warning:preflight_no_traits"]);
   });
 
-  it("stops when the roles cannot hold the skills", () => {
-    expect(codes({ ...withHeroes(2), skills: skills(6) })).toEqual([]);
-    expect(codes({ ...withHeroes(2), skills: skills(7) })).toEqual(["error:preflight_too_many_skills"]);
+  it("stops in the skills block when the roles cannot hold the skills", () => {
+    expect(list(checkSkillsBlock({ ...withHeroes(2), skills: skills(6) }))).toEqual([]);
+    expect(list(checkSkillsBlock({ ...withHeroes(2), skills: skills(7) }))).toEqual([
+      "error:preflight_too_many_skills",
+    ]);
   });
 
   it("stops when some roles would never get a task", () => {
@@ -47,8 +52,7 @@ describe("check before the prompt", () => {
     expect(codes({ ...heroGame, addOns: ["BRANCHES"] }, { sceneCount: 3 })).toEqual(["error:preflight_branch_needs_scenes"]);
   });
 
-  it("warns about missing traits and very short scenes", () => {
-    expect(codes({ ...heroGame, traits: [] })).toEqual(["warning:preflight_no_traits"]);
+  it("warns about very short scenes", () => {
     expect(codes(heroGame, { sceneCount: 12, durationMinutes: 30 })).toEqual(["warning:preflight_scenes_too_short"]);
   });
 });

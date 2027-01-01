@@ -208,11 +208,6 @@ export function CreateGameForm() {
           </span>
         </label>
       </fieldset>
-      {error ? (
-        <p className="text-sm text-red-400" role="alert">
-          {error}
-        </p>
-      ) : null}
       <button
         type="submit"
         disabled={isLoading}
@@ -220,6 +215,11 @@ export function CreateGameForm() {
       >
         {isLoading ? "..." : t("saveGame")}
       </button>
+      {error ? (
+        <p className="text-sm text-red-400" role="alert">
+          {error}
+        </p>
+      ) : null}
     </form>
   );
 }

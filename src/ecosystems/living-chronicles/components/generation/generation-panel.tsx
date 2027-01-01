@@ -6,11 +6,11 @@ import { useGenerationSave } from "@/ecosystems/living-chronicles/hooks/use-gene
 import type { GenerationSettings } from "@/ecosystems/living-chronicles/types/game-state-dto";
 import { useTranslations } from "next-intl";
 import { AddOnToggles } from "../add-ons/add-on-toggles";
-import { ValidationIssueList } from "../editor/validation-issue-list";
 import { AnswerStep } from "./answer-step";
 import { CopyPromptButton } from "./copy-prompt-button";
 import { DraftSection } from "./draft-section";
 import { ProblemList } from "./problem-list";
+import { SettingsSave } from "./settings-save";
 import { SettingsStep } from "./settings-step";
 import { buttonClass } from "./styles";
 import { TextsStep } from "./texts-step";
@@ -35,6 +35,7 @@ export function GenerationPanel({
   const saving = useGenerationSave(flow.forget);
   const { draft, state } = flow;
   if (!flow.isLoaded) return null;
+  const hasSettingsError = flow.settingsProblems.some((item) => item.severity === "error");
 
   return (
     <section className="space-y-4 rounded-2xl border border-border bg-card p-5">
@@ -42,18 +43,17 @@ export function GenerationPanel({
         <h2 className="text-lg font-semibold">{t("title")}</h2>
         <p className="text-sm text-muted">{t("hint")}</p>
       </div>
-      <SettingsStep settings={flow.settings} onChange={(settings) => flow.update({ settings })}>
+      <SettingsStep settings={flow.settings} onChange={flow.changeSettings}>
         <AddOnToggles gameId={gameId} saved={gameData.addOns ?? []} />
       </SettingsStep>
-      <ValidationIssueList issues={flow.settingsIssues} tone="error" />
-      <ProblemList problems={flow.settingsProblems} sceneKeys={[]} />
+      <SettingsSave flow={flow} />
       <CopyPromptButton
         label={t("copySkeleton")}
         build={flow.skeletonPrompt}
-        onCopy={flow.saveSettings}
+        onCopy={flow.settingsSave.save}
         isPrimary
-        isDisabled={flow.settingsProblems.some((item) => item.severity === "error")}
-        disabledHint={t("copyBlocked")}
+        isDisabled={hasSettingsError || flow.hasSkillsError}
+        disabledHint={t(flow.hasSkillsError ? "copyBlockedBySkills" : "copyBlocked")}
       />
       <AnswerStep answer={draft.answer} onPaste={flow.paste} />
       <ProblemList problems={state.problems} sceneKeys={draft.skeleton?.scenes.map((scene) => scene.sceneKey) ?? []} />

@@ -17,6 +17,8 @@ import {
 } from "@/types/hero-slot-setup";
 import { HeroNameFields } from "@/components/bridge/hero-name-fields";
 import { ValidationIssueList } from "@/ecosystems/living-chronicles/components/editor/validation-issue-list";
+import { BlockCheck } from "@/ecosystems/living-chronicles/components/generation/block-check";
+import type { ImportProblem } from "@/ecosystems/living-chronicles/generation/types";
 import type { ValidationIssueDto } from "@/ecosystems/living-chronicles/types/game-state-dto";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -37,6 +39,8 @@ type GameSetupEditorProps = {
   initialTraitPointsPerStat: number;
   initialDefaultStrengthValue?: number;
   initialDefaultWeaknessValue?: number;
+  /** Found in the saved roles and traits. */
+  problems: ImportProblem[];
 };
 
 function newId() {
@@ -97,6 +101,7 @@ export function GameSetupEditor({
   initialTraitPointsPerStat,
   initialDefaultStrengthValue = 5,
   initialDefaultWeaknessValue = 3,
+  problems,
 }: GameSetupEditorProps) {
   const t = useTranslations("bridge");
   const te = useTranslations("gameEditor");
@@ -720,6 +725,15 @@ export function GameSetupEditor({
         )}
       </div>
 
+      <button
+        type="button"
+        onClick={saveSetup}
+        disabled={isSaving}
+        className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border px-5 text-sm font-medium hover:border-accent disabled:opacity-60"
+      >
+        {isSaving ? "..." : t("saveSetup")}
+      </button>
+
       {error ? (
         <p className="text-sm text-red-400" role="alert">
           {error}
@@ -731,15 +745,7 @@ export function GameSetupEditor({
           {t("saveSuccess")}
         </p>
       ) : null}
-
-      <button
-        type="button"
-        onClick={saveSetup}
-        disabled={isSaving}
-        className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border px-5 text-sm font-medium hover:border-accent disabled:opacity-60"
-      >
-        {isSaving ? "..." : t("saveSetup")}
-      </button>
+      <BlockCheck problems={problems} />
     </section>
   );
 }

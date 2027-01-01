@@ -106,7 +106,6 @@ export function SceneEditForm({ gameId, scene, context, onSaved }: SceneEditForm
         languages={form.languages}
         onChange={form.setOutcomes}
       />
-      <SaveFeedback error={form.error} issues={form.issues} warnings={form.warnings} isSaved={form.isSaved} />
       <button
         type="submit"
         disabled={form.isSaving}
@@ -114,6 +113,7 @@ export function SceneEditForm({ gameId, scene, context, onSaved }: SceneEditForm
       >
         {form.isSaving ? "..." : t("saveScene")}
       </button>
+      <SaveFeedback error={form.error} issues={form.issues} warnings={form.warnings} isSaved={form.isSaved} />
     </form>
   );
 }

@@ -33,7 +33,6 @@ export function GameStateEditor({ gameId, initialState, languages }: GameStateEd
         languages={languages}
         onChange={editor.setEndings}
       />
-      <SaveFeedback error={editor.error} issues={editor.issues} warnings={editor.warnings} isSaved={editor.isSaved} />
       <button
         type="button"
         onClick={editor.save}
@@ -42,6 +41,7 @@ export function GameStateEditor({ gameId, initialState, languages }: GameStateEd
       >
         {editor.isSaving ? "..." : t("saveState")}
       </button>
+      <SaveFeedback error={editor.error} issues={editor.issues} warnings={editor.warnings} isSaved={editor.isSaved} />
     </section>
   );
 }

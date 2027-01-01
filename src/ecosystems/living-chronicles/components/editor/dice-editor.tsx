@@ -1,9 +1,11 @@
 "use client";
 
 import { useDiceEditor } from "@/ecosystems/living-chronicles/hooks/use-dice-editor";
+import type { ImportProblem } from "@/ecosystems/living-chronicles/generation/types";
 import type { Languages } from "@/ecosystems/living-chronicles/lib/editor-rows";
 import type { EditorRef, GameDiceDto } from "@/ecosystems/living-chronicles/types/game-state-dto";
 import { useTranslations } from "next-intl";
+import { BlockCheck } from "../generation/block-check";
 import { DiceToggles } from "./dice-toggles";
 import { HeroSkillsEditor } from "./hero-skills-editor";
 import { RelationsEditor } from "./relations-editor";
@@ -16,10 +18,12 @@ type DiceEditorProps = {
   /** Saved hero slots only. */
   heroes: EditorRef[];
   languages: Languages;
+  /** Found in the saved skills. */
+  problems: ImportProblem[];
 };
 
 /** Dice roles, skills and relations, saved and validated together. */
-export function DiceEditor({ gameId, initialDice, heroes, languages }: DiceEditorProps) {
+export function DiceEditor({ gameId, initialDice, heroes, languages, problems }: DiceEditorProps) {
   const t = useTranslations("diceEditor");
   const editor = useDiceEditor(gameId, initialDice, heroes.map((hero) => hero.id));
   const { draft, update } = editor;
@@ -43,7 +47,6 @@ export function DiceEditor({ gameId, initialDice, heroes, languages }: DiceEdito
           onChange={(relations) => update({ relations })}
         />
       ) : null}
-      <SaveFeedback error={editor.error} issues={editor.issues} warnings={editor.warnings} isSaved={editor.isSaved} />
       <button
         type="button"
         onClick={editor.save}
@@ -52,6 +55,8 @@ export function DiceEditor({ gameId, initialDice, heroes, languages }: DiceEdito
       >
         {editor.isSaving ? "..." : t("save")}
       </button>
+      <SaveFeedback error={editor.error} issues={editor.issues} warnings={editor.warnings} isSaved={editor.isSaved} />
+      <BlockCheck problems={problems} />
     </section>
   );
 }

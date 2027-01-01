@@ -9,6 +9,7 @@ import { gameLanguages } from "@/ecosystems/living-chronicles/add-ons/story";
 import type { GameAddOnsDto } from "@/ecosystems/living-chronicles/add-ons/types";
 import { GenerationPanel } from "@/ecosystems/living-chronicles/components/generation/generation-panel";
 import { toGenerationGameData } from "@/ecosystems/living-chronicles/generation/draft/game-data";
+import { checkSetupBlock, checkSkillsBlock } from "@/ecosystems/living-chronicles/generation/preflight";
 import { DiceEditor } from "@/ecosystems/living-chronicles/components/editor/dice-editor";
 import { GameStateEditor } from "@/ecosystems/living-chronicles/components/editor/game-state-editor";
 import { countSceneImages } from "@/ecosystems/living-chronicles/lib/editor-rows";
@@ -289,17 +290,6 @@ export function GameEditor({
             ) : null}
           </section>
 
-          {metaError ? (
-            <p className="text-sm text-red-400" role="alert">
-              {metaError}
-            </p>
-          ) : null}
-          {metaSuccess ? (
-            <p className="text-sm text-emerald-300" role="status">
-              {t("saveSuccess")}
-            </p>
-          ) : null}
-
           <label className="block space-y-2">
             <span className="text-sm font-medium">{t("masterNotes")}</span>
             <p className="text-xs text-muted">{t("masterNotesHint")}</p>
@@ -319,6 +309,17 @@ export function GameEditor({
           >
             {isSavingMeta ? "..." : t("saveChanges")}
           </button>
+
+          {metaError ? (
+            <p className="text-sm text-red-400" role="alert">
+              {metaError}
+            </p>
+          ) : null}
+          {metaSuccess ? (
+            <p className="text-sm text-emerald-300" role="status">
+              {t("saveSuccess")}
+            </p>
+          ) : null}
         </form>
       </section>
 
@@ -329,6 +330,7 @@ export function GameEditor({
         initialTraitPointsPerStat={traitPointsPerStat}
         initialDefaultStrengthValue={defaultStrengthValue}
         initialDefaultWeaknessValue={defaultWeaknessValue}
+        problems={checkSetupBlock(generationData)}
       />
 
       <GameStateEditor
@@ -342,6 +344,7 @@ export function GameEditor({
         initialDice={dice}
         heroes={savedHeroes}
         languages={stateLanguages}
+        problems={checkSkillsBlock(generationData)}
       />
 
       <GenerationPanel

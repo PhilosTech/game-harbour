@@ -3,7 +3,7 @@
 import type { GenerationDraft } from "@/ecosystems/living-chronicles/generation/draft/state";
 import { evaluateDraft, pasteAnswer } from "@/ecosystems/living-chronicles/generation/draft/state";
 import type { ImportContext } from "@/ecosystems/living-chronicles/generation/import";
-import { checkBeforePrompt } from "@/ecosystems/living-chronicles/generation/preflight";
+import { checkSettingsBlock, checkSkillsBlock } from "@/ecosystems/living-chronicles/generation/preflight";
 import {
   buildFixPrompt,
   buildSkeletonPrompt,
@@ -13,20 +13,16 @@ import {
   type TextBatch,
 } from "@/ecosystems/living-chronicles/generation/prompt";
 import type { GenerationGameData, GenerationParams } from "@/ecosystems/living-chronicles/generation/types";
-import type { ValidationIssueDto } from "@/ecosystems/living-chronicles/types/game-state-dto";
 import { useLocale } from "next-intl";
-import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
-import { sendEditorRequest } from "./editor-request";
+import { useMemo } from "react";
 import { useGenerationDraft } from "./use-generation-draft";
+import { useGenerationSettingsSave } from "./use-generation-settings-save";
 
 export type PromptBatch = TextBatch & { isDone: boolean };
 
 export function useGenerationFlow(gameId: string, data: GenerationGameData, initialSettings: GenerationParams) {
   const locale = useLocale() === "en" ? "en" : "ru";
-  const router = useRouter();
   const { draft, setDraft, reset, forget, isLoaded } = useGenerationDraft(gameId);
-  const [settingsIssues, setSettingsIssues] = useState<ValidationIssueDto[]>([]);
   const settings = draft.settings ?? initialSettings;
   const context: ImportContext = useMemo(
     () => ({ params: settings, data, forbiddenWords: getForbiddenWords() }),
@@ -34,15 +30,15 @@ export function useGenerationFlow(gameId: string, data: GenerationGameData, init
   );
   const state = useMemo(() => evaluateDraft(draft, context), [draft, context]);
 
-  const settingsProblems = useMemo(() => checkBeforePrompt(data, settings), [data, settings]);
+  const settingsProblems = useMemo(() => checkSettingsBlock(data, settings), [data, settings]);
+  const hasSkillsError = checkSkillsBlock(data).some((item) => item.severity === "error");
+  const settingsSave = useGenerationSettingsSave(gameId, settings);
 
   const update = (patch: Partial<GenerationDraft>) => setDraft((current) => ({ ...current, ...patch }));
 
-  // Stored with the game: the level picks the scale die in the scene editor.
-  const saveSettings = async () => {
-    const result = await sendEditorRequest(`/api/games/${gameId}/generation-settings`, "PUT", settings);
-    setSettingsIssues(result.ok ? [] : result.issues);
-    if (result.ok) router.refresh();
+  const changeSettings = (next: GenerationParams) => {
+    settingsSave.markChanged();
+    update({ settings: next });
   };
 
   const batches: PromptBatch[] = draft.skeleton
@@ -60,12 +56,13 @@ export function useGenerationFlow(gameId: string, data: GenerationGameData, init
     state,
     batches,
     isLoaded,
-    settingsIssues,
     settingsProblems,
+    hasSkillsError,
+    settingsSave,
     reset,
     forget,
     update,
-    saveSettings,
+    changeSettings,
     paste: (raw: string) => setDraft((current) => pasteAnswer(current, raw, context)),
     skeletonPrompt: () => buildSkeletonPrompt(data, settings, locale),
     textsPrompt: (batch: TextBatch) =>
