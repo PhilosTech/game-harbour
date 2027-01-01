@@ -3,6 +3,7 @@
 import { getStoredPlayerSession } from "@/lib/player-session-storage";
 import { PlayJoinForm } from "@/components/player/play-join-form";
 import { SessionRoom } from "@/components/player/session-room";
+import { EntryShell } from "@/components/shared/entry-shell";
 import { useTranslations } from "next-intl";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -23,7 +24,7 @@ export default function PlayRoomPage() {
 
   if (stored === undefined) {
     return (
-      <main className="mx-auto flex min-h-dvh max-w-md items-center justify-center px-4">
+      <main className="mx-auto flex min-h-page max-w-md items-center justify-center px-4">
         <p className="text-muted">...</p>
       </main>
     );
@@ -31,9 +32,10 @@ export default function PlayRoomPage() {
 
   if (!stored || stored.sessionId !== params.sessionId) {
     return (
-      <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-4 py-8">
-        <p className="text-center text-sm text-muted">{t("rejoinPrompt")}</p>
-        <PlayJoinForm />
+      <EntryShell title={t("title")} subtitle={t("rejoinPrompt")}>
+        <section className="rounded-2xl border border-border bg-card p-5">
+          <PlayJoinForm />
+        </section>
         <button
           type="button"
           onClick={() => router.push(routes.chronicles.landing(params.locale))}
@@ -41,12 +43,12 @@ export default function PlayRoomPage() {
         >
           {t("backToChronicles")}
         </button>
-      </main>
+      </EntryShell>
     );
   }
 
   return (
-    <main className="relative mx-auto min-h-dvh max-w-md">
+    <main className="relative mx-auto min-h-page max-w-md">
       <SessionRoom
         sessionId={stored.sessionId}
         playerId={stored.playerId}

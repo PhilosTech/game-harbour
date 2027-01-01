@@ -8,6 +8,16 @@
   --accent-hover: #e6bc6a;
   --muted: #93a89f;
   --border: #2a4d45;
+  --header-height: calc(env(safe-area-inset-top) + 4.5rem);
+}
+
+html {
+  scroll-padding-top: var(--header-height);
+}
+
+/* Full screen minus the shared header, so short pages do not scroll. */
+@utility min-h-page {
+  min-height: calc(100dvh - var(--header-height));
 }
 
 @theme inline {

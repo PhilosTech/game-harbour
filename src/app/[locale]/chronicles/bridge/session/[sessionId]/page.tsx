@@ -33,7 +33,7 @@ export default async function BridgeSessionPage({ params }: Props) {
     ]);
 
     return (
-      <main className="mx-auto flex min-h-dvh max-w-[1600px] flex-col gap-4 px-3 pb-[calc(2rem+env(safe-area-inset-bottom))] sm:px-4">
+      <main className="mx-auto flex min-h-page max-w-[1600px] flex-col gap-4 px-3 pb-[calc(2rem+env(safe-area-inset-bottom))] sm:px-4">
         <header className="space-y-3">
           <BridgeBackLink
             href={routes.chronicles.bridge(locale)}

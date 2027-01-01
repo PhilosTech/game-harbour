@@ -45,7 +45,7 @@ export function LoginForm() {
   return (
     <form
       onSubmit={onSubmit}
-      className="space-y-4 rounded-2xl border border-border bg-card p-5"
+      className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-xl shadow-black/20"
     >
       <p className="text-sm text-muted">{t("loginRememberHint")}</p>
       {resetSuccess ? (
@@ -63,7 +63,6 @@ export function LoginForm() {
           type="text"
           required
           autoComplete="username"
-          defaultValue="demo"
           className="min-h-11 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-accent"
         />
       </label>

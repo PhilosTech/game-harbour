@@ -52,7 +52,7 @@ export default async function BridgePage({ params }: Props) {
     session.user.name ?? session.user.username ?? t("defaultHostName");
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-8 px-4 pb-8">
+    <main className="mx-auto flex min-h-page max-w-5xl flex-col gap-8 px-4 pb-8">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-2">
           <p className="text-sm font-medium uppercase tracking-[0.2em] text-accent">

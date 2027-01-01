@@ -3,6 +3,7 @@ import Link from "next/link";
 import { EcosystemCrumb } from "@/components/shared/ecosystem-crumb";
 import { HarbourMark } from "@/components/shared/harbour-mark";
 import { LocaleSwitcher } from "@/components/shared/locale-switcher";
+import { StickyHeader } from "@/components/shared/sticky-header";
 import { routes } from "@/lib/routes";
 
 type AppLocaleBarProps = {
@@ -13,7 +14,7 @@ export async function AppLocaleBar({ locale }: AppLocaleBarProps) {
   const t = await getTranslations("common");
 
   return (
-    <div className="flex items-center justify-between gap-2 px-4 pb-4 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
+    <StickyHeader>
       <nav
         aria-label={t("breadcrumbs")}
         className="group flex min-w-0 items-center gap-2"
@@ -32,6 +33,6 @@ export async function AppLocaleBar({ locale }: AppLocaleBarProps) {
         <EcosystemCrumb />
       </nav>
       <LocaleSwitcher />
-    </div>
+    </StickyHeader>
   );
 }

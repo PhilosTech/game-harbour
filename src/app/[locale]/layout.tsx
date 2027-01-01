@@ -1,5 +1,6 @@
 import { AppLocaleBar } from "@/components/shared/app-locale-bar";
 import { LocaleHtmlLang } from "@/components/shared/locale-html-lang";
+import { ScrollToTop } from "@/components/shared/scroll-to-top";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -27,6 +28,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   return (
     <NextIntlClientProvider messages={messages}>
       <LocaleHtmlLang />
+      <ScrollToTop />
       <AppLocaleBar locale={locale} />
       {children}
     </NextIntlClientProvider>

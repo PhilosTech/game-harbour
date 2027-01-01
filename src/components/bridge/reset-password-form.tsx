@@ -49,7 +49,7 @@ export function ResetPasswordForm() {
   return (
     <form
       onSubmit={onSubmit}
-      className="space-y-4 rounded-2xl border border-border bg-card p-5"
+      className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-xl shadow-black/20"
     >
       <p className="rounded-xl border border-amber-900/40 bg-amber-950/30 px-3 py-2 text-sm text-amber-100">
         {t("resetPasswordHint")}
