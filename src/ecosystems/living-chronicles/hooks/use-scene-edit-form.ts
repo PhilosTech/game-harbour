@@ -4,6 +4,7 @@ import { toEditorRows, uniqueKey, type Languages, type IllustrationRow, type Sce
 import type { EditorSceneDto, ValidationIssueDto } from "@/ecosystems/living-chronicles/types/game-state-dto";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { useDirty } from "./use-dirty";
 import { useEditorSave } from "./use-editor-save";
 
 type SaveSceneResponse = { scene: EditorSceneDto; warnings: ValidationIssueDto[] };
@@ -39,6 +40,10 @@ export function useSceneEditForm(gameId: string, scene: EditorSceneDto, onSaved:
   const [hasPersonalEndings, setHasPersonalEndings] = useState(scene.hasPersonalEndings);
   const [hiddenTable, setHiddenTable] = useState(scene.hiddenTable);
   const request = useEditorSave();
+  const draft = { languages, tasks, backgroundUrl, illustrations, checks, outcomes, isHazardous, hasPersonalEndings, hiddenTable };
+  const { isDirty, markSaved } = useDirty(draft);
+  /** The scene text fields are uncontrolled, so typing in them is tracked separately. */
+  const [isTouched, setIsTouched] = useState(false);
 
   /** One language must stay on. */
   const toggleLanguage = (lang: keyof Languages) =>
@@ -59,15 +64,19 @@ export function useSceneEditForm(gameId: string, scene: EditorSceneDto, onSaved:
   };
 
   /** `editsHiddenTable` is false on the standard level, where the stored table is left alone. */
-  const save = async (form: HTMLFormElement, editsHiddenTable: boolean) => {
-    if (!languages.ru && !languages.en) return request.setError(t("sceneLanguageRequired"));
+  const fail = (message: string) => {
+    request.setError(message);
+    return false;
+  };
+  const save = async (form: HTMLFormElement, editsHiddenTable: boolean): Promise<boolean> => {
+    if (!languages.ru && !languages.en) return fail(t("sceneLanguageRequired"));
     const formData = new FormData(form);
     const text = (name: string) => String(formData.get(name) ?? "").trim();
     const contentRu = languages.ru ? text("contentRu") : "";
     const contentEn = languages.en ? text("contentEn") : "";
-    if (languages.en && !contentEn) return request.setError(t("englishSceneIncomplete"));
-    if (languages.ru && !contentRu) return request.setError(t("russianSceneIncomplete"));
-    if (new Set(tasks.map((task) => task.key)).size < tasks.length) return request.setError(t("taskKeyDuplicate"));
+    if (languages.en && !contentEn) return fail(t("englishSceneIncomplete"));
+    if (languages.ru && !contentRu) return fail(t("russianSceneIncomplete"));
+    if (new Set(tasks.map((task) => task.key)).size < tasks.length) return fail(t("taskKeyDuplicate"));
 
     const saved = await request.send<SaveSceneResponse>(`/api/games/${gameId}/scenes/${scene.id}`, "PATCH", {
       type: text("type"),
@@ -92,11 +101,15 @@ export function useSceneEditForm(gameId: string, scene: EditorSceneDto, onSaved:
       hasPersonalEndings,
       hiddenTable: editsHiddenTable ? hiddenTable : undefined,
     });
-    if (!saved) return;
+    if (!saved) return false;
     // Saved ids replace client ones, so the next save updates these rows.
-    setChecks(toEditorRows(saved.scene.checks));
-    setOutcomes(toEditorRows(saved.scene.outcomes));
+    const next = { checks: toEditorRows(saved.scene.checks), outcomes: toEditorRows(saved.scene.outcomes) };
+    setChecks(next.checks);
+    setOutcomes(next.outcomes);
+    markSaved({ ...draft, ...next });
+    setIsTouched(false);
     onSaved(saved.scene);
+    return true;
   };
 
   return {
@@ -120,6 +133,8 @@ export function useSceneEditForm(gameId: string, scene: EditorSceneDto, onSaved:
     hiddenTable,
     setHiddenTable,
     save,
+    isDirty: isDirty || isTouched,
+    markTouched: () => setIsTouched(true),
     ...request,
   };
 }

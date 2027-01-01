@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
-import { GameError } from "@/server/games";
+import { GameBrokenError, GameError } from "@/server/games";
 import { createLiveSession, SessionError } from "@/server/sessions";
 
 const createSchema = z.object({
@@ -23,7 +23,8 @@ export async function POST(request: Request) {
       const status =
         error instanceof GameError && error.code === "FORBIDDEN" ? 403 : 400;
       const code = error instanceof GameError ? error.code : undefined;
-      return NextResponse.json({ error: error.message, code }, { status });
+      const sections = error instanceof GameBrokenError ? error.sections : undefined;
+      return NextResponse.json({ error: error.message, code, sections }, { status });
     }
     if (error instanceof z.ZodError) {
       return NextResponse.json({ error: "Invalid payload" }, { status: 400 });

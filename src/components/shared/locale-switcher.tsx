@@ -29,6 +29,7 @@ export function LocaleSwitcher() {
         <button
           key={item}
           type="button"
+          data-leaves-page={locale === item ? undefined : ""}
           onClick={() => switchLocale(item)}
           aria-pressed={locale === item}
           aria-label={item === "ru" ? t("ru") : t("en")}

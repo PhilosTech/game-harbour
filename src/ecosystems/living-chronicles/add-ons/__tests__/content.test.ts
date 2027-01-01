@@ -57,6 +57,7 @@ const scenes = ["one", "two", "three", "four"].map(
     isHazardous: false,
     hasPersonalEndings: false,
     hiddenTable: null,
+    lostRoles: [],
   }),
 );
 const story: AddOnStory = {

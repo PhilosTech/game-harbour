@@ -1,60 +1,49 @@
 "use client";
 
-import type { GenerationGameData } from "@/ecosystems/living-chronicles/generation/types";
-import { useGenerationFlow } from "@/ecosystems/living-chronicles/hooks/use-generation-flow";
+import type { SectionId } from "@/ecosystems/living-chronicles/game-check/sections";
+import type { GenerationFlow } from "@/ecosystems/living-chronicles/hooks/use-generation-flow";
 import { useGenerationSave } from "@/ecosystems/living-chronicles/hooks/use-generation-save";
-import type { GenerationSettings } from "@/ecosystems/living-chronicles/types/game-state-dto";
+import { countSceneImages } from "@/ecosystems/living-chronicles/lib/editor-rows";
+import type { EditorGame } from "@/ecosystems/living-chronicles/types/editor-game";
 import { useTranslations } from "next-intl";
-import { AddOnToggles } from "../add-ons/add-on-toggles";
+import { SectionLinks } from "../stages/section-links";
 import { AnswerStep } from "./answer-step";
 import { CopyPromptButton } from "./copy-prompt-button";
 import { DraftSection } from "./draft-section";
 import { ProblemList } from "./problem-list";
-import { SettingsSave } from "./settings-save";
-import { SettingsStep } from "./settings-step";
 import { buttonClass } from "./styles";
 import { TextsStep } from "./texts-step";
 
 type GenerationPanelProps = {
-  gameId: string;
-  gameData: GenerationGameData;
-  initialSettings: GenerationSettings;
-  existingSceneCount: number;
-  existingImageCount: number;
+  game: EditorGame;
+  flow: GenerationFlow;
+  /** Blocks with errors that no AI answer could satisfy. */
+  blockers: SectionId[];
+  onOpen: (id: SectionId) => void;
+  /** Offered only while the game has no scenes. */
+  onSkip?: () => void;
 };
 
-export function GenerationPanel({
-  gameId,
-  gameData,
-  initialSettings,
-  existingSceneCount,
-  existingImageCount,
-}: GenerationPanelProps) {
+export function GenerationPanel({ game, flow, blockers, onOpen, onSkip }: GenerationPanelProps) {
   const t = useTranslations("generation");
-  const flow = useGenerationFlow(gameId, gameData, initialSettings);
   const saving = useGenerationSave(flow.forget);
   const { draft, state } = flow;
   if (!flow.isLoaded) return null;
-  const hasSettingsError = flow.settingsProblems.some((item) => item.severity === "error");
 
   return (
-    <section className="space-y-4 rounded-2xl border border-border bg-card p-5">
-      <div className="space-y-1">
-        <h2 className="text-lg font-semibold">{t("title")}</h2>
-        <p className="text-sm text-muted">{t("hint")}</p>
-      </div>
-      <SettingsStep settings={flow.settings} onChange={flow.changeSettings}>
-        <AddOnToggles gameId={gameId} saved={gameData.addOns ?? []} />
-      </SettingsStep>
-      <SettingsSave flow={flow} />
+    <section className="space-y-4">
+      <p className="text-sm text-muted">{t("hint")}</p>
       <CopyPromptButton
         label={t("copySkeleton")}
         build={flow.skeletonPrompt}
-        onCopy={flow.settingsSave.save}
+        onCopy={() => {
+          // A draft kept by the browser may be newer than the saved settings.
+          if (flow.isSettingsDirty) void flow.settingsSave.save();
+        }}
         isPrimary
-        isDisabled={hasSettingsError || flow.hasSkillsError}
-        disabledHint={t(flow.hasSkillsError ? "copyBlockedBySkills" : "copyBlocked")}
+        isDisabled={blockers.length > 0}
       />
+      <SectionLinks text={t("copyBlocked")} sections={blockers} onOpen={onOpen} />
       <AnswerStep answer={draft.answer} onPaste={flow.paste} />
       <ProblemList problems={state.problems} sceneKeys={draft.skeleton?.scenes.map((scene) => scene.sceneKey) ?? []} />
       {state.fixProblems.length > 0 ? (
@@ -67,11 +56,11 @@ export function GenerationPanel({
         <TextsStep batches={flow.batches} buildPrompt={flow.textsPrompt} />
       ) : null}
       <DraftSection
-        gameId={gameId}
+        gameId={game.id}
         flow={flow}
         saving={saving}
-        hasExisting={existingSceneCount > 0}
-        existingImageCount={existingImageCount}
+        hasExisting={game.scenes.length > 0}
+        existingImageCount={game.scenes.reduce((sum, scene) => sum + countSceneImages(scene), 0)}
       />
       {draft.skeleton || draft.legacy || draft.answer || draft.settings ? (
         <button
@@ -81,6 +70,14 @@ export function GenerationPanel({
         >
           {t("reset")}
         </button>
+      ) : null}
+      {onSkip ? (
+        <div className="space-y-2 border-t border-border pt-4">
+          <p className="text-sm text-muted">{t("skipHint")}</p>
+          <button type="button" onClick={onSkip} className={buttonClass}>
+            {t("skip")}
+          </button>
+        </div>
       ) : null}
     </section>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import type { EditorSceneDto, SceneEditorContext } from "@/ecosystems/living-chronicles/types/game-state-dto";
+import { useUnsaved } from "@/ecosystems/living-chronicles/hooks/use-unsaved";
 import { countSceneImages } from "@/ecosystems/living-chronicles/lib/editor-rows";
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
 import { useLocale, useTranslations } from "next-intl";
@@ -17,6 +18,8 @@ type SceneCardProps = {
 
 export function SceneCard({ gameId, scene, context, onUpdated, onDeleted }: SceneCardProps) {
   const t = useTranslations("bridge");
+  const tp = useTranslations("generation.problems");
+  const { guard } = useUnsaved();
   const locale = useLocale();
   const [isOpen, setIsOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -54,7 +57,7 @@ export function SceneCard({ gameId, scene, context, onUpdated, onDeleted }: Scen
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            onClick={() => setIsOpen((value) => !value)}
+            onClick={() => (isOpen ? guard(() => setIsOpen(false), `scenes:${scene.id}`) : setIsOpen(true))}
             className="min-h-11 rounded-xl border border-border px-4 text-sm hover:border-accent"
           >
             {isOpen ? t("collapse") : t("edit")}
@@ -69,6 +72,9 @@ export function SceneCard({ gameId, scene, context, onUpdated, onDeleted }: Scen
           </button>
         </div>
       </div>
+      {scene.lostRoles.length > 0 ? (
+        <p className="mt-3 text-sm text-red-300">{tp("scene_lost_roles", { roles: scene.lostRoles.join(", ") })}</p>
+      ) : null}
       {error ? (
         <p className="mt-3 text-sm text-red-400" role="alert">
           {error}

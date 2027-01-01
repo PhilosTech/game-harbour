@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 import {
+  STRENGTH_TRAIT_PREFIX,
   validateGameState,
   type DifficultyLevel,
   type GameStateTemplate,
@@ -118,6 +119,10 @@ export async function validateStateWith(
   const checksStoredTables = level === "EXTENDED" && overrides.level === undefined;
   // Removing a hero slot nulls its checks (onDelete: SetNull), so mirror that here.
   const keepSlot = (heroSlotId: string | null) => (heroSlotId && slotIds.has(heroSlotId) ? heroSlotId : null);
+  // releaseRemovedHeroes takes the strength of a removed hero off the checks.
+  const removedStrengths = new Set(
+    stored.heroSlots.filter((slot) => !slotIds.has(slot.id)).map((slot) => `${STRENGTH_TRAIT_PREFIX}${slot.key}`),
+  );
 
   const template: GameStateTemplate = {
     level,
@@ -150,6 +155,7 @@ export async function validateStateWith(
           return toCheckDefinition(
             {
               ...check,
+              traitKey: check.traitKey && removedStrengths.has(check.traitKey) ? null : check.traitKey,
               heroSlotId: keepSlot(check.heroSlotId),
               favoredSlotId: keepSlot(check.favoredSlotId ?? null),
               requiredTag:
@@ -174,16 +180,19 @@ export async function validateStateWith(
 export async function getGameState(gameId: string): Promise<GameStateDto> {
   const stored = await loadStoredState(db, gameId);
   let warnings: ValidationIssueDto[] = [];
+  let errors: ValidationIssueDto[] = [];
   try {
     warnings = await validateStateWith(db, gameId, {});
   } catch (error) {
-    // Stored state predating validation still loads; its errors surface on the next save.
+    // Stored state predating validation still loads; the editor lists its errors.
     if (!(error instanceof GameStateInvalidError)) throw error;
+    errors = error.issues;
   }
   return {
     variables: stored.variables.map(toVariableDto),
     endings: stored.endings.map(toEndingDto),
     warnings,
+    errors,
   };
 }
 

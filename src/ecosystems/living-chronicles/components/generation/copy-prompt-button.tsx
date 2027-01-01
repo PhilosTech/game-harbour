@@ -11,8 +11,6 @@ type CopyPromptButtonProps = {
   onCopy?: () => void;
   isPrimary?: boolean;
   isDisabled?: boolean;
-  /** Shown while the button is disabled. */
-  disabledHint?: string;
 };
 
 /** Copies the prompt; if the clipboard is unavailable the text is shown for manual copying. */
@@ -22,7 +20,6 @@ export function CopyPromptButton({
   onCopy,
   isPrimary = false,
   isDisabled = false,
-  disabledHint = "",
 }: CopyPromptButtonProps) {
   const t = useTranslations("generation");
   const [isCopied, setIsCopied] = useState(false);
@@ -49,7 +46,6 @@ export function CopyPromptButton({
       <p className="text-xs text-emerald-300" role="status">
         {isCopied && !isDisabled ? t("copied") : ""}
       </p>
-      {isDisabled && disabledHint ? <p className="text-sm text-muted">{disabledHint}</p> : null}
       {fallback ? (
         <textarea readOnly value={fallback} rows={10} aria-label={label} className={`${textareaClass} font-mono`} />
       ) : null}

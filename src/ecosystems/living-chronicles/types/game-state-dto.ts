@@ -82,6 +82,8 @@ export type GameStateDto = {
   variables: GameVariableDto[];
   endings: GameEndingDto[];
   warnings: ValidationIssueDto[];
+  /** Errors of the stored game; saving normally prevents them. */
+  errors: ValidationIssueDto[];
 };
 
 /** Hero slot / trait reference the scene editor picks from. */
@@ -108,6 +110,8 @@ export type EditorSceneDto = {
   isHazardous: boolean;
   hasPersonalEndings: boolean;
   hiddenTable: HiddenRow[] | null;
+  /** Names of removed heroes whose tasks or rolls were in this scene. */
+  lostRoles: string[];
 };
 
 export type SkillTagDto = {

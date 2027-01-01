@@ -7,7 +7,6 @@ import type { AddOnContent, GameAddOnsDto } from "@/ecosystems/living-chronicles
 import { buildAddOnsFixPrompt, buildAddOnsPrompt } from "@/ecosystems/living-chronicles/generation/prompt";
 import type { GenerationGameData, GenerationParams, ImportProblem } from "@/ecosystems/living-chronicles/generation/types";
 import { useLocale } from "next-intl";
-import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { sendEditorRequest } from "./editor-request";
 
@@ -19,7 +18,6 @@ export function useAddOnsEditor(
   params: GenerationParams,
 ) {
   const locale = useLocale() === "en" ? "en" : "ru";
-  const router = useRouter();
   /** null = nothing changed since the last save. */
   const [draft, setDraft] = useState<AddOnContent | null>(null);
   const [answerProblems, setAnswerProblems] = useState<ImportProblem[]>([]);
@@ -43,19 +41,20 @@ export function useAddOnsEditor(
     change(mergeAddOnContent(content, answer.content, saved.addOns));
   };
 
-  const save = async () => {
+  const save = async (): Promise<boolean> => {
     setStatus("saving");
     const result = await sendEditorRequest(`/api/games/${gameId}/add-ons`, "PUT", { content });
     setStatus(result.ok ? "saved" : "failed");
-    if (!result.ok) return;
+    if (!result.ok) return false;
     setDraft(null);
-    router.refresh();
+    return true;
   };
 
   return {
     content,
     problems: allProblems,
     status,
+    isDirty: draft !== null,
     canSave: draft !== null && problems.length === 0 && status !== "saving",
     change,
     paste,

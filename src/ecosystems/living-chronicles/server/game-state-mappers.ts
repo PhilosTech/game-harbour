@@ -132,6 +132,7 @@ export function toEditorSceneDto(
     outcomes: scene.outcomes.map(toOutcomeDto),
     isHazardous: scene.isHazardous,
     hasPersonalEndings: scene.hasPersonalEndings,
+    lostRoles: scene.lostRoles,
     hiddenTable: readJson(hiddenTableSchema.nullable(), scene.hiddenTable, null),
   };
 }

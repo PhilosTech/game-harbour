@@ -19,28 +19,22 @@ import { HeroNameFields } from "@/components/bridge/hero-name-fields";
 import { ValidationIssueList } from "@/ecosystems/living-chronicles/components/editor/validation-issue-list";
 import { BlockCheck } from "@/ecosystems/living-chronicles/components/generation/block-check";
 import type { ImportProblem } from "@/ecosystems/living-chronicles/generation/types";
+import { MinCounter } from "@/ecosystems/living-chronicles/components/stages/min-counter";
+import { MIN_HEROES, MIN_TRAITS } from "@/ecosystems/living-chronicles/game-check/limits";
+import { heroUsage, traitScenes } from "@/ecosystems/living-chronicles/game-check/usage";
+import { useDirty } from "@/ecosystems/living-chronicles/hooks/use-dirty";
+import { useUnsavedEntry } from "@/ecosystems/living-chronicles/hooks/use-unsaved";
+import type { EditorGame, SetupLabel } from "@/ecosystems/living-chronicles/types/editor-game";
 import type { ValidationIssueDto } from "@/ecosystems/living-chronicles/types/game-state-dto";
 import { useLocale, useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
-export type SetupLabel = {
-  /** Absent until saved; sent back so the trait keeps its id and key. */
-  id?: string;
-  key?: string;
-  labelRu: string;
-  labelEn: string;
-};
-
 type GameSetupEditorProps = {
-  gameId: string;
-  initialHeroSlots: HeroSlotSetup[];
-  initialTraits: SetupLabel[];
-  initialTraitPointsPerStat: number;
-  initialDefaultStrengthValue?: number;
-  initialDefaultWeaknessValue?: number;
+  game: EditorGame;
   /** Found in the saved roles and traits. */
   problems: ImportProblem[];
+  saveLabel: string;
+  onSaved: (isMovingOn: boolean) => void;
 };
 
 function newId() {
@@ -95,33 +89,33 @@ function validateHeroSlots(
 }
 
 export function GameSetupEditor({
-  gameId,
-  initialHeroSlots,
-  initialTraits,
-  initialTraitPointsPerStat,
-  initialDefaultStrengthValue = 5,
-  initialDefaultWeaknessValue = 3,
+  game,
   problems,
+  saveLabel,
+  onSaved,
 }: GameSetupEditorProps) {
   const t = useTranslations("bridge");
   const te = useTranslations("gameEditor");
   const locale = useLocale();
-  const router = useRouter();
+  const ts = useTranslations("stages");
   const [heroSlots, setHeroSlots] = useState<SlotRow[]>(
-    initialHeroSlots.map((slot) => ({ ...slot, clientId: newId() })),
+    game.heroSlots.map((slot) => ({ ...slot, clientId: newId() })),
   );
   const [traits, setTraits] = useState<TraitRow[]>(
-    initialTraits.map((trait) => ({ ...trait, clientId: newId() })),
+    game.traits.map((trait) => ({ ...trait, clientId: newId() })),
   );
   const [traitPointsPerStat, setTraitPointsPerStat] = useState(
-    initialTraitPointsPerStat,
+    game.traitPointsPerStat,
   );
   const [defaultStrengthValue, setDefaultStrengthValue] = useState(
-    initialDefaultStrengthValue,
+    game.defaultStrengthValue,
   );
   const [defaultWeaknessValue, setDefaultWeaknessValue] = useState(
-    initialDefaultWeaknessValue,
+    game.defaultWeaknessValue,
   );
+  const [isRoleless, setIsRoleless] = useState(game.isWithoutRoles);
+  const isWithoutRoles = isRoleless && heroSlots.length === 0;
+  const [traitNotice, setTraitNotice] = useState<string | null>(null);
   const [customHero, setCustomHero] = useState("");
   const [customTrait, setCustomTrait] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -194,31 +188,58 @@ export function GameSetupEditor({
     setCustomTrait("");
   };
 
-  const saveSetup = async () => {
-    setError(null);
-    setIssues([]);
-    setSuccess(false);
+  const removeHero = (slot: SlotRow) => {
+    const usage = heroUsage(game, slot);
+    const isUsed = Object.values(usage).some((count) => count > 0);
+    const name = pickLocalizedGameText(locale, slot.labelRu, slot.labelEn);
+    if (isUsed && !window.confirm(ts("removeHero", { name, ...usage }))) return;
+    setHeroSlots((rows) => rows.filter((row) => row.clientId !== slot.clientId));
+  };
 
-    if (traits.length < 3) {
-      setError(t("traitsMinThree"));
+  const removeTrait = (trait: TraitRow) => {
+    const scenes = traitScenes(game, trait.key);
+    if (scenes.length > 0) {
+      const name = pickLocalizedGameText(locale, trait.labelRu, trait.labelEn);
+      setTraitNotice(ts("traitInUse", { name, scenes: scenes.join(", ") }));
       return;
     }
+    setTraitNotice(null);
+    setTraits((rows) => rows.filter((row) => row.clientId !== trait.clientId));
+  };
 
-    if (heroSlots.length > 0) {
-      const heroError = validateHeroSlots(heroSlots, t);
-      if (heroError) {
-        setError(heroError);
-        return;
-      }
-    }
+  const hasEnoughHeroes = isWithoutRoles || heroSlots.length >= MIN_HEROES;
+  const hasEnoughTraits = traits.length >= MIN_TRAITS;
+  const findError = (): string | null => {
+    if (!hasEnoughHeroes) return ts("heroesMin", { count: heroSlots.length, min: MIN_HEROES });
+    if (!hasEnoughTraits) return t("traitsMinThree");
+    return validateHeroSlots(heroSlots, t);
+  };
+
+  const draft = {
+    heroSlots,
+    traits,
+    traitPointsPerStat,
+    defaultStrengthValue,
+    defaultWeaknessValue,
+    isWithoutRoles,
+  };
+  const { isDirty, markSaved } = useDirty(draft);
+
+  const submit = async (): Promise<boolean> => {
+    setIssues([]);
+    setSuccess(false);
+    const invalid = findError();
+    setError(invalid);
+    if (invalid) return false;
 
     setIsSaving(true);
 
     try {
-      const response = await fetch(`/api/games/${gameId}/setup`, {
+      const response = await fetch(`/api/games/${game.id}/setup`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          isWithoutRoles,
           traitPointsPerStat,
           defaultStrengthValue,
           defaultWeaknessValue,
@@ -262,23 +283,23 @@ export function GameSetupEditor({
         const code = data.code;
         if (code === "DUPLICATE_STRENGTH") {
           setError(t("duplicateStrength"));
-          return;
+          return false;
         }
         if (code === "DUPLICATE_WEAKNESS") {
           setError(t("duplicateWeakness"));
-          return;
+          return false;
         }
         if (code === "STRENGTH_WEAKNESS_SAME") {
           setError(t("strengthWeaknessSame"));
-          return;
+          return false;
         }
         if (code === "STATE_INVALID") {
           setIssues(data.issues ?? []);
           setError(te("errors.SETUP_BREAKS_CHECKS"));
-          return;
+          return false;
         }
         setError(data.error ?? t("saveFailed"));
-        return;
+        return false;
       }
 
       // Rows come back in order; keeping their ids makes the next save an update.
@@ -286,20 +307,29 @@ export function GameSetupEditor({
         heroSlots: { id: string; key: string }[];
         traits: { id: string; key: string }[];
       };
-      setHeroSlots((rows) =>
-        rows.map((row, index) => ({ ...row, ...pickIdentity(saved.heroSlots[index]) })),
-      );
-      setTraits((rows) =>
-        rows.map((row, index) => ({ ...row, ...pickIdentity(saved.traits[index]) })),
-      );
+      const next = {
+        heroSlots: heroSlots.map((row, index) => ({ ...row, ...pickIdentity(saved.heroSlots[index]) })),
+        traits: traits.map((row, index) => ({ ...row, ...pickIdentity(saved.traits[index]) })),
+      };
+      setHeroSlots(next.heroSlots);
+      setTraits(next.traits);
+      markSaved({ ...draft, ...next });
       setSuccess(true);
-      router.refresh();
+      return true;
     } catch {
       setError(t("saveFailed"));
+      return false;
     } finally {
       setIsSaving(false);
     }
   };
+
+  const save = async (isMovingOn: boolean) => {
+    const ok = await submit();
+    if (ok) onSaved(isMovingOn);
+    return ok;
+  };
+  useUnsavedEntry("heroes", { isDirty, canSave: findError() === null, save: () => save(false) });
 
   const reservedTraitKeys = useMemo(
     () => collectReservedTraitKeys(heroSlots),
@@ -319,10 +349,16 @@ export function GameSetupEditor({
   };
 
   return (
-    <section className="space-y-6 rounded-2xl border border-border bg-card p-5">
-      <div className="space-y-1">
-        <h2 className="text-lg font-semibold">{t("gameSetup")}</h2>
-        <p className="text-sm text-muted">{t("gameSetupHint")}</p>
+    <section className="space-y-6">
+      <div className="flex flex-wrap gap-x-6 gap-y-1">
+        <MinCounter
+          isEnough={hasEnoughHeroes}
+          text={isWithoutRoles ? ts("withoutRoles") : ts("heroCount", { count: heroSlots.length, min: MIN_HEROES })}
+        />
+        <MinCounter
+          isEnough={hasEnoughTraits}
+          text={ts("traitCount", { count: traits.length, min: MIN_TRAITS })}
+        />
       </div>
 
       <div className="space-y-3">
@@ -376,7 +412,7 @@ export function GameSetupEditor({
             onChange={(event) => setCustomHero(event.target.value)}
             placeholder={t("customHeroPlaceholder")}
             maxLength={80}
-            className="min-h-11 flex-1 rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-accent"
+            className="min-h-11 min-w-0 flex-1 rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-accent"
           />
           <button
             type="button"
@@ -387,7 +423,17 @@ export function GameSetupEditor({
           </button>
         </div>
         {heroSlots.length === 0 ? (
-          <p className="text-xs text-muted">{t("noHeroSlotsYet")}</p>
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-border p-3">
+            <input
+              type="checkbox"
+              checked={isRoleless}
+              onChange={(event) => setIsRoleless(event.target.checked)}
+            />
+            <span>
+              <span className="block text-sm font-medium">{ts("withoutRoles")}</span>
+              <span className="block text-xs text-muted">{ts("withoutRolesHint")}</span>
+            </span>
+          </label>
         ) : (
           <ul className="space-y-3">
             {heroSlots.map((slot, index) => {
@@ -442,13 +488,7 @@ export function GameSetupEditor({
                       </button>
                       <button
                         type="button"
-                        onClick={() =>
-                          setHeroSlots((rows) =>
-                            rows.filter(
-                              (row) => row.clientId !== slot.clientId,
-                            ),
-                          )
-                        }
+                        onClick={() => removeHero(slot)}
                         className="text-xs text-red-300 hover:text-red-200"
                       >
                         {t("delete")}
@@ -672,7 +712,7 @@ export function GameSetupEditor({
             onChange={(event) => setCustomTrait(event.target.value)}
             placeholder={t("customTraitPlaceholder")}
             maxLength={80}
-            className="min-h-11 flex-1 rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-accent"
+            className="min-h-11 min-w-0 flex-1 rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-accent"
           />
           <button
             type="button"
@@ -695,6 +735,11 @@ export function GameSetupEditor({
             className="min-h-11 w-28 rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-accent"
           />
         </label>
+        {traitNotice ? (
+          <p role="alert" className="text-sm text-amber-300">
+            {traitNotice}
+          </p>
+        ) : null}
         {traits.length === 0 ? (
           <p className="text-xs text-muted">{t("noTraitsYet")}</p>
         ) : (
@@ -710,11 +755,7 @@ export function GameSetupEditor({
                 </span>
                 <button
                   type="button"
-                  onClick={() =>
-                    setTraits((rows) =>
-                      rows.filter((row) => row.clientId !== trait.clientId),
-                    )
-                  }
+                  onClick={() => removeTrait(trait)}
                   className="text-xs text-red-300 hover:text-red-200"
                 >
                   {t("delete")}
@@ -727,11 +768,11 @@ export function GameSetupEditor({
 
       <button
         type="button"
-        onClick={saveSetup}
+        onClick={() => void save(true)}
         disabled={isSaving}
         className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border px-5 text-sm font-medium hover:border-accent disabled:opacity-60"
       >
-        {isSaving ? "..." : t("saveSetup")}
+        {isSaving ? "..." : saveLabel}
       </button>
 
       {error ? (

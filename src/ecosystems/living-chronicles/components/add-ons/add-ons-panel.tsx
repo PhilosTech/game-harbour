@@ -1,10 +1,10 @@
 "use client";
 
 import type { AddOnStory } from "@/ecosystems/living-chronicles/add-ons/check";
-import { enabledContentAddOns } from "@/ecosystems/living-chronicles/add-ons/content";
 import type { GameAddOnsDto } from "@/ecosystems/living-chronicles/add-ons/types";
 import type { GenerationGameData, GenerationParams } from "@/ecosystems/living-chronicles/generation/types";
 import { useAddOnsEditor } from "@/ecosystems/living-chronicles/hooks/use-add-ons-editor";
+import { useUnsavedEntry } from "@/ecosystems/living-chronicles/hooks/use-unsaved";
 import { useTranslations } from "next-intl";
 import { AnswerStep } from "../generation/answer-step";
 import { CopyPromptButton } from "../generation/copy-prompt-button";
@@ -18,20 +18,23 @@ type AddOnsPanelProps = {
   story: AddOnStory;
   gameData: GenerationGameData;
   params: GenerationParams;
+  onSaved: () => void;
 };
 
 /** Content of the switched-on add-ons, written for a game that is already saved. */
-export function AddOnsPanel({ gameId, saved, story, gameData, params }: AddOnsPanelProps) {
+export function AddOnsPanel({ gameId, saved, story, gameData, params, onSaved }: AddOnsPanelProps) {
   const t = useTranslations("addOns");
   const editor = useAddOnsEditor(gameId, saved, story, gameData, params);
-  if (story.scenes.length === 0 || enabledContentAddOns(saved.addOns).length === 0) return null;
+  const save = async () => {
+    const ok = await editor.save();
+    if (ok) onSaved();
+    return ok;
+  };
+  useUnsavedEntry("addOns", { isDirty: editor.isDirty, canSave: editor.canSave, save });
 
   return (
-    <section className="space-y-4 rounded-2xl border border-border bg-card p-5">
-      <div className="space-y-1">
-        <h2 className="text-lg font-semibold">{t("editor.title")}</h2>
-        <p className="text-sm text-muted">{t("editor.hint")}</p>
-      </div>
+    <section className="space-y-4">
+      <p className="text-sm text-muted">{t("editor.hint")}</p>
       <CopyPromptButton label={t("editor.copyPrompt")} build={editor.prompt} isPrimary />
       <AnswerStep answer={null} onPaste={editor.paste} />
       <ProblemList problems={editor.problems} sceneKeys={[]} />
@@ -42,7 +45,7 @@ export function AddOnsPanel({ gameId, saved, story, gameData, params }: AddOnsPa
         languages={{ ru: story.languages.includes("ru"), en: story.languages.includes("en") }}
         onChange={editor.change}
       />
-      <button type="button" className={primaryButtonClass} disabled={!editor.canSave} onClick={() => void editor.save()}>
+      <button type="button" className={primaryButtonClass} disabled={!editor.canSave} onClick={() => void save()}>
         {editor.status === "saving" ? t("editor.saving") : t("editor.save")}
       </button>
       {editor.status === "failed" ? (

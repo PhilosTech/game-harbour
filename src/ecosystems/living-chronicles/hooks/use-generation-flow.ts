@@ -3,7 +3,7 @@
 import type { GenerationDraft } from "@/ecosystems/living-chronicles/generation/draft/state";
 import { evaluateDraft, pasteAnswer } from "@/ecosystems/living-chronicles/generation/draft/state";
 import type { ImportContext } from "@/ecosystems/living-chronicles/generation/import";
-import { checkSettingsBlock, checkSkillsBlock } from "@/ecosystems/living-chronicles/generation/preflight";
+import { checkSettingsBlock } from "@/ecosystems/living-chronicles/generation/preflight";
 import {
   buildFixPrompt,
   buildSkeletonPrompt,
@@ -31,7 +31,9 @@ export function useGenerationFlow(gameId: string, data: GenerationGameData, init
   const state = useMemo(() => evaluateDraft(draft, context), [draft, context]);
 
   const settingsProblems = useMemo(() => checkSettingsBlock(data, settings), [data, settings]);
-  const hasSkillsError = checkSkillsBlock(data).some((item) => item.severity === "error");
+  const isSettingsDirty = (Object.keys(initialSettings) as (keyof GenerationParams)[]).some(
+    (name) => JSON.stringify(settings[name]) !== JSON.stringify(initialSettings[name]),
+  );
   const settingsSave = useGenerationSettingsSave(gameId, settings);
 
   const update = (patch: Partial<GenerationDraft>) => setDraft((current) => ({ ...current, ...patch }));
@@ -57,7 +59,7 @@ export function useGenerationFlow(gameId: string, data: GenerationGameData, init
     batches,
     isLoaded,
     settingsProblems,
-    hasSkillsError,
+    isSettingsDirty,
     settingsSave,
     reset,
     forget,

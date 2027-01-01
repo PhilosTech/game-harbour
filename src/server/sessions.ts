@@ -1,6 +1,6 @@
 import { Prisma, SessionPhase } from "@prisma/client";
 import { db } from "@/lib/db";
-import { assertGameHasScenes, assertHostCanRunGame } from "@/server/games";
+import { assertGameHasScenes, assertGameIsPlayable, assertHostCanRunGame } from "@/server/games";
 import { decideJoin } from "@/session-engine/join-rules";
 import { generateRoomCode } from "@/session-engine/room-code";
 import { buildRoomState } from "@/session-engine/room-state";
@@ -82,6 +82,7 @@ async function createUniqueRoomCode(): Promise<string> {
 export async function createLiveSession(hostId: string, gameId: string) {
   await assertHostCanRunGame(hostId, gameId);
   await assertGameHasScenes(gameId);
+  await assertGameIsPlayable(gameId);
   const roomCode = await createUniqueRoomCode();
 
   return db.liveSession.create({

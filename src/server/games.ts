@@ -15,8 +15,8 @@ import type { saveGenerationSchema } from "@/ecosystems/living-chronicles/server
 import { saveGeneration } from "@/ecosystems/living-chronicles/server/generation-save-service";
 import { MAX_CHECKS_PER_SCENE, MAX_OUTCOMES_PER_SCENE } from "@/ecosystems/living-chronicles/generation/prompt/limits";
 import { updateAddOnsSchema } from "@/ecosystems/living-chronicles/add-ons/schema";
-import { saveGameAddOns, toGameAddOnsDto } from "@/ecosystems/living-chronicles/server/add-ons-service";
-import { getGameDice, saveGameDice } from "@/ecosystems/living-chronicles/server/game-dice-service";
+import { saveGameAddOns } from "@/ecosystems/living-chronicles/server/add-ons-service";
+import { saveGameDice } from "@/ecosystems/living-chronicles/server/game-dice-service";
 import { sceneDiceData } from "@/ecosystems/living-chronicles/server/game-dice-writers";
 import {
   gameDiceInputSchema,
@@ -27,7 +27,6 @@ import {
   sceneOutcomeInputSchema,
 } from "@/ecosystems/living-chronicles/server/game-state-schemas";
 import {
-  getGameState,
   saveGameState,
   saveGenerationSettings,
   syncSceneChecksAndOutcomes,
@@ -39,12 +38,15 @@ import {
   toOutcomeDto,
 } from "@/ecosystems/living-chronicles/server/game-state-mappers";
 import type { ValidationIssueDto } from "@/ecosystems/living-chronicles/types/game-state-dto";
-import {
-  generationSettingsSchema,
-  readGenerationSettings,
-} from "@/ecosystems/living-chronicles/lib/generation-settings";
+import { generationSettingsSchema } from "@/ecosystems/living-chronicles/lib/generation-settings";
 import { coverSceneSelect } from "@/ecosystems/living-chronicles/lib/game-cover";
 import { syncById } from "@/ecosystems/living-chronicles/server/sync-by-id";
+import { checkGame, playBlockers } from "@/ecosystems/living-chronicles/game-check/check-game";
+import { MIN_HEROES, MIN_TRAITS } from "@/ecosystems/living-chronicles/game-check/limits";
+import type { SectionId } from "@/ecosystems/living-chronicles/game-check/sections";
+import { loadEditorGame } from "@/ecosystems/living-chronicles/server/editor-game-service";
+import { releaseRemovedHeroes } from "@/ecosystems/living-chronicles/server/removed-heroes";
+import type { EditorGame } from "@/ecosystems/living-chronicles/types/editor-game";
 import {
   asNullableJson,
   copyDiceRows,
@@ -64,10 +66,18 @@ export class GameError extends Error {
       | "ARCHIVED"
       | "NOT_ARCHIVED"
       | "PUBLIC_GAME"
-      | "HAS_ACTIVE_SESSION",
+      | "HAS_ACTIVE_SESSION"
+      | "GAME_HAS_ERRORS",
   ) {
     super(message);
     this.name = "GameError";
+  }
+}
+
+/** The game has errors that the host must fix in the editor before playing. */
+export class GameBrokenError extends GameError {
+  constructor(public sections: SectionId[]) {
+    super("The game has errors", "GAME_HAS_ERRORS");
   }
 }
 
@@ -293,6 +303,7 @@ async function copyGame(
           isHazardous: scene.isHazardous,
           hasPersonalEndings: scene.hasPersonalEndings,
           hiddenTable: asNullableJson(scene.hiddenTable),
+          lostRoles: scene.lostRoles,
           addOnData: asNullableJson(scene.addOnData),
         },
       });
@@ -339,35 +350,15 @@ export async function assertGameHasScenes(gameId: string) {
   }
 }
 
-export async function getEditableHostGame(hostId: string, gameId: string) {
+/** Call after the access check. */
+export async function assertGameIsPlayable(gameId: string) {
+  const blockers = playBlockers(checkGame(await loadEditorGame(gameId)));
+  if (blockers.length > 0) throw new GameBrokenError([...new Set(blockers.map((item) => item.section))]);
+}
+
+export async function getEditableHostGame(hostId: string, gameId: string): Promise<EditorGame> {
   await assertGameIsEditable(hostId, gameId);
-
-  const game = await db.gameTemplate.findUniqueOrThrow({
-    where: { id: gameId },
-    include: {
-      heroSlots: { orderBy: { order: "asc" } },
-      traits: { orderBy: { order: "asc" } },
-      scenes: {
-        orderBy: { order: "asc" },
-        include: {
-          tasks: { orderBy: { order: "asc" } },
-          illustrations: { orderBy: { order: "asc" } },
-          checks: { orderBy: { order: "asc" } },
-          outcomes: { orderBy: { order: "asc" } },
-        },
-      },
-      _count: { select: { scenes: true } },
-    },
-  });
-
-  return {
-    ...game,
-    scenes: game.scenes.map(toEditorSceneDto),
-    gameState: await getGameState(gameId),
-    dice: await getGameDice(gameId),
-    generationSettings: readGenerationSettings(game.generationSettings),
-    addOns: toGameAddOnsDto(game),
-  };
+  return loadEditorGame(gameId);
 }
 
 export async function updateGameState(
@@ -457,9 +448,14 @@ export const updateGameSetupSchema = z
     defaultStrengthValue: z.number().int().min(1).max(10).default(5),
     defaultWeaknessValue: z.number().int().min(1).max(5).default(3),
     heroSlots: z.array(heroSlotSetupSchema).max(24),
-    traits: z.array(setupLabelSchema).min(3).max(20),
+    traits: z.array(setupLabelSchema).min(MIN_TRAITS).max(20),
+    isWithoutRoles: z.boolean().default(false),
   })
   .superRefine((data, ctx) => {
+    const hasEnoughHeroes = data.isWithoutRoles ? data.heroSlots.length === 0 : data.heroSlots.length >= MIN_HEROES;
+    if (!hasEnoughHeroes) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "HEROES_MIN", path: ["heroSlots"] });
+    }
     const strengthKeys = new Set<string>();
     const weaknessKeys = new Set<string>();
 
@@ -513,7 +509,8 @@ export async function updateGameSetup(
     const existing = await tx.gameTemplate.findUniqueOrThrow({
       where: { id: gameId },
       select: {
-        heroSlots: { select: { id: true, key: true } },
+        generationSettings: true,
+        heroSlots: { select: { id: true, key: true, labelRu: true, labelEn: true } },
         traits: { select: { id: true, key: true } },
       },
     });
@@ -527,6 +524,15 @@ export async function updateGameSetup(
         key: slot.key,
       })),
     });
+
+    const keptIds = new Set(heroSlots.map((slot) => slot.id));
+    await releaseRemovedHeroes(
+      tx,
+      gameId,
+      existing.heroSlots
+        .filter((slot) => !keptIds.has(slot.id))
+        .map(({ id, key, labelRu, labelEn }) => ({ id, key, name: labelRu || labelEn })),
+    );
 
     await syncById(
       existing.heroSlots.map((slot) => slot.id),
@@ -567,6 +573,10 @@ export async function updateGameSetup(
         traitPointsPerStat: data.traitPointsPerStat,
         defaultStrengthValue: data.defaultStrengthValue,
         defaultWeaknessValue: data.defaultWeaknessValue,
+        generationSettings: {
+          ...(existing.generationSettings as Prisma.JsonObject | null),
+          isWithoutRoles: data.isWithoutRoles,
+        },
       },
       include: {
         heroSlots: { orderBy: { order: "asc" } },
@@ -869,6 +879,8 @@ export async function updateGameScene(
         imageUrl: data.imageUrl || null,
         playerTaskRu: data.tasks[0]?.textRu || null,
         playerTaskEn: data.tasks[0]?.textEn || null,
+        // Saving the scene is how the host confirms its tasks after a hero was removed.
+        lostRoles: [],
         ...sceneDiceData(data),
       },
       include: {
@@ -936,6 +948,7 @@ export async function assertGameIsEditable(hostId: string, gameId: string) {
 export async function publishGameCopy(hostId: string, gameId: string) {
   await assertGameIsEditable(hostId, gameId);
   await assertGameHasScenes(gameId);
+  await assertGameIsPlayable(gameId);
   return copyGame(hostId, gameId, GameVisibility.PUBLIC);
 }
 

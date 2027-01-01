@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkSettingsBlock, checkSetupBlock, checkSkillsBlock } from "../preflight";
+import { checkSettingsBlock, checkSkillsBlock } from "../preflight";
 import { heroGame, noHeroGame, params } from "../prompt/__tests__/fixtures";
 import type { GenerationGameData, GenerationParams, ImportProblem } from "../types";
 
@@ -15,15 +15,10 @@ const codes = (data: GenerationGameData, overrides: Partial<GenerationParams> = 
 
 describe("checks of the editor blocks", () => {
   it("passes ordinary games", () => {
-    expect(list([...checkSetupBlock(heroGame), ...checkSkillsBlock(heroGame)])).toEqual([]);
+    expect(list(checkSkillsBlock(heroGame))).toEqual([]);
     expect(codes(heroGame)).toEqual([]);
     expect(codes(noHeroGame)).toEqual([]);
     expect(codes({ ...heroGame, addOns: ["PAIR_TASKS", "BRANCHES", "PERSONAL_GOALS"] })).toEqual([]);
-  });
-
-  it("warns in the setup block about a single role and missing traits", () => {
-    expect(list(checkSetupBlock(withHeroes(1)))).toEqual(["warning:preflight_one_role"]);
-    expect(list(checkSetupBlock({ ...heroGame, traits: [] }))).toEqual(["warning:preflight_no_traits"]);
   });
 
   it("stops in the skills block when the roles cannot hold the skills", () => {

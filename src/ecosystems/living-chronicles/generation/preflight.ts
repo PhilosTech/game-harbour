@@ -7,14 +7,6 @@ const MIN_MINUTES_PER_SCENE = 5;
 /** The opening, two alternative scenes and the finale. */
 const MIN_SCENES_WITH_BRANCH = 4;
 
-/** Problems of the roles and traits block. */
-export function checkSetupBlock({ heroes, traits }: GenerationGameData): ImportProblem[] {
-  const problems: ImportProblem[] = [];
-  if (heroes.length === 1) problems.push(problem("warning", "preflight_one_role", "", "Only one role"));
-  if (traits.length === 0) problems.push(problem("warning", "preflight_no_traits", "", "No shared traits"));
-  return problems;
-}
-
 /** Problems of the dice and skills block; an error means no answer could follow the prompt. */
 export function checkSkillsBlock({ heroes, skills }: GenerationGameData): ImportProblem[] {
   const max = heroes.length * MAX_SKILLS_PER_HERO;

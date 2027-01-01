@@ -331,6 +331,8 @@ model GameScene {
   addOnData          Json?
   // HiddenRow[] for the host's hidden d12, extended level only
   hiddenTable   Json?
+  // names of removed heroes whose tasks or rolls were here; cleared when the host saves the scene
+  lostRoles     String[]  @default([])
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 

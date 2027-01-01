@@ -2,9 +2,11 @@
 
 import { ImageUploadField } from "@/components/bridge/image-upload-field";
 import { useSceneEditForm } from "@/ecosystems/living-chronicles/hooks/use-scene-edit-form";
+import { useUnsavedEntry } from "@/ecosystems/living-chronicles/hooks/use-unsaved";
 import type { EditorSceneDto, SceneEditorContext } from "@/ecosystems/living-chronicles/types/game-state-dto";
 import { SceneType } from "@prisma/client";
 import { useTranslations } from "next-intl";
+import { useRef } from "react";
 import { inputClass, textareaClass } from "./editor-styles";
 import { SaveFeedback } from "./save-feedback";
 import { SceneChecksEditor } from "./scene-checks-editor";
@@ -29,11 +31,17 @@ export function SceneEditForm({ gameId, scene, context, onSaved }: SceneEditForm
     .map((task) => task.key)
     .filter((key) => form.outcomes.some((outcome) => outcome.group === key));
 
+  const element = useRef<HTMLFormElement>(null);
+  const save = async () => (element.current ? form.save(element.current, context.level === "EXTENDED") : false);
+  useUnsavedEntry(`scenes:${scene.id}`, { isDirty: form.isDirty, canSave: true, save });
+
   return (
     <form
+      ref={element}
+      onInput={form.markTouched}
       onSubmit={(event) => {
         event.preventDefault();
-        void form.save(event.currentTarget, context.level === "EXTENDED");
+        void save();
       }}
       className="mt-4 space-y-4 border-t border-border pt-4"
     >

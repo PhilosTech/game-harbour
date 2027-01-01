@@ -132,7 +132,9 @@
       "SCENE_LANGUAGE_REQUIRED": "Scene text in at least one language is required.",
       "RU_CONTENT_REQUIRED": "Russian scene text is required.",
       "EN_CONTENT_REQUIRED": "English scene text is required.",
-      "INVALID_SCENE_KEY": "Scene key: latin letters, numbers, _ and -"
+      "INVALID_SCENE_KEY": "Scene key: latin letters, numbers, _ and -",
+      "GAME_HAS_ERRORS": "This game cannot be started or published yet: it has errors.",
+      "HEROES_MIN": "At least two heroes are needed, or a game without roles."
     },
     "noCommunityGames": "No public games from other hosts yet.",
     "sharedBy": "By {name}",
@@ -140,8 +142,6 @@
     "createFailed": "Could not create game",
     "edit": "Edit",
     "editGame": "Edit game",
-    "editGameDetails": "Game details",
-    "saveChanges": "Save changes",
     "saveSuccess": "Saved",
     "saveFailed": "Could not save",
     "deleteFailed": "Could not delete",
@@ -150,10 +150,6 @@
     "masterNotes": "Host reference",
     "masterNotesHint": "Game-wide context for your eyes only. NPCs and their secrets, group resources, possible endings. Players never see this.",
     "masterNotesPlaceholder": "NPCs and secrets, group resources, possible endings...",
-    "savedScenes": "Saved scenes",
-    "savedScenesHint": "Already in the game. You can edit or delete them.",
-    "gameSetup": "Heroes and traits",
-    "gameSetupHint": "Configure hero slots and traits first, save, then generate scenes.",
     "heroSlots": "Hero slots",
     "heroSlotsHint": "Each slot = one player. Every slot has one fixed strength and one fixed weakness (unique across the game). Other traits are rolled randomly for each player.",
     "heroStrength": "Fixed strength",
@@ -180,12 +176,10 @@
     "traitAlreadyAdded": "Already in the list",
     "traitsMinThree": "At least 3 traits are required.",
     "traitPointsPerStat": "Max points per trait",
-    "saveSetup": "Save heroes and traits",
     "customHeroPlaceholder": "Custom hero",
     "customTraitPlaceholder": "Custom trait",
     "add": "Add",
     "duplicate": "Duplicate",
-    "noHeroSlotsYet": "Add hero slots using the buttons above.",
     "noTraitsYet": "Add at least 3 traits.",
     "noScenesYet": "No scenes yet. Add the first one below.",
     "addScene": "Add scene",
@@ -836,12 +830,10 @@
   },
   "generation": {
     "title": "Game from AI",
-    "hint": "1) Fill in the settings and copy the skeleton prompt into an AI. 2) Paste the answer and fix the errors. 3) Request the texts in batches. 4) Review and save. The draft survives a page reload.",
+    "hint": "1) Copy the skeleton prompt into the AI. 2) Paste the answer and fix any errors. 3) Ask for the texts in batches. 4) Check and save. The draft survives a reload.",
     "copySkeleton": "Copy the skeleton prompt",
-    "copyBlocked": "Fix the errors under the \"Save settings\" button first.",
-    "copyBlockedBySkills": "Fix the error in the \"Dice, skills and relations\" section first: it is shown under its save button.",
+    "copyBlocked": "With these settings the AI cannot meet every requirement. Fix first:",
     "blockCheckHint": "The AI prompt cannot be copied until this is fixed.",
-    "saveSettings": "Save settings",
     "copyFix": "Copy the fix request",
     "fixHint": {
       "skeleton": "The AI will send the whole skeleton again. Paste the answer into the field above; it replaces the previous one.",
@@ -1014,10 +1006,13 @@
       "preflight_pair_needs_focus": "Paired tasks need two heroes in one scene, but one is selected. Change the number of heroes per scene or switch this add-on off.",
       "preflight_branch_needs_scenes": "A branch needs at least {min} scenes. Add scenes or switch this add-on off.",
       "preflight_goals_need_roles": "Personal goals need roles. Add roles or switch this add-on off.",
-      "preflight_one_role": "The game has one role: the other players will have no hero of their own. If that is not intended, add roles in the game setup and save them.",
-      "preflight_no_traits": "The game has no shared traits. Fill in and save the game setup.",
-      "preflight_scenes_too_short": "Each scene gets about {minutes} min. That is too short: reduce the number of scenes or make the game longer."
-    }
+      "preflight_scenes_too_short": "Each scene gets about {minutes} min. That is too short: reduce the number of scenes or make the game longer.",
+      "heroes_min": "Heroes: {actual}, but at least {min} are needed. Add heroes or tick \"Game without roles\".",
+      "traits_min": "Traits: {actual}, but at least {min} are needed.",
+      "scene_lost_roles": "Hero removed: {roles}. Their tasks and rolls here are now shared. Check the scene and save it."
+    },
+    "skip": "Write scenes by hand",
+    "skipHint": "You can do without the AI and add the scenes yourself."
   },
   "diceEditor": {
     "title": "Dice, skills and relations",
@@ -1134,7 +1129,8 @@
       "onlyIf": "The scene opens if: {conditions}",
       "pair": "At the same time: {tasks}",
       "echo": "Appears if: {conditions}",
-      "twist": "Harder: {harder}. Easier: {easier}. Counters: {effects}"
+      "twist": "Harder: {harder}. Easier: {easier}. Counters: {effects}",
+      "remove": "Remove"
     },
     "console": {
       "costlyHint": "A near miss. You can offer “{outcome}” at a cost:",
@@ -1302,6 +1298,55 @@
         "differs": "No match",
         "empty": "Not given"
       }
+    }
+  },
+  "stages": {
+    "titles": {
+      "details": "Description",
+      "heroes": "Heroes and traits",
+      "settings": "Game settings",
+      "generate": "Create with AI",
+      "review": "Review and edit",
+      "scenes": "Scenes",
+      "state": "State and endings",
+      "dice": "Dice, skills and relations",
+      "addOns": "Add-on texts"
+    },
+    "status": {
+      "done": "Done",
+      "fix": "Needs fixing",
+      "open": "Ready to fill in",
+      "locked": "Opens later"
+    },
+    "dirty": "Not saved",
+    "save": "Save",
+    "saveAndContinue": "Save and continue",
+    "summary": {
+      "heroes": "Heroes: {heroes}, traits: {traits}",
+      "withoutRoles": "No roles, traits: {traits}",
+      "settings": "{level}, scenes: {scenes}, {minutes} min",
+      "scenes": "Scenes: {count}",
+      "state": "Variables: {variables}, endings: {endings}",
+      "dice": "Skills: {count}",
+      "addOns": "Add-ons on: {count}"
+    },
+    "goTo": "Stage {number}: {title}",
+    "broken": "Saved. But after this change something else needs fixing:",
+    "fixPlaces": "Open the editor and fix: {places}.",
+    "heroCount": "Heroes: {count}, at least {min}",
+    "traitCount": "Traits: {count}, at least {min}",
+    "heroesMin": "Heroes: {count}, but at least {min} are needed. Add heroes or tick \"Game without roles\".",
+    "withoutRoles": "Game without roles",
+    "withoutRolesHint": "Every task is shared, players do not pick heroes.",
+    "removeHero": "Remove the hero \"{name}\"? The game uses them. Scenes: {scenes}, paired tasks: {pairs}, personal goals: {goals}, relations: {relations}. After saving, their tasks become shared, the relations are deleted, and the scenes need a check.",
+    "traitInUse": "\"{name}\" is rolled in these scenes: {scenes}. Pick another trait there first.",
+    "unsaved": {
+      "title": "You have unsaved changes",
+      "hint": "Save them before you leave?",
+      "hintInvalid": "They cannot be saved: this section has an error. Go back and fix it, or leave without saving.",
+      "save": "Save",
+      "discard": "Do not save",
+      "stay": "Stay"
     }
   }
 }

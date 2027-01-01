@@ -6,6 +6,7 @@ import { HintButton } from "@/components/shared/hint-button";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { isSectionId } from "@/ecosystems/living-chronicles/game-check/sections";
 import { routes } from "@/lib/routes";
 
 type StartSessionButtonProps = {
@@ -18,6 +19,7 @@ export function StartSessionButton({
   sceneCount,
 }: StartSessionButtonProps) {
   const t = useTranslations("bridge");
+  const ts = useTranslations("stages");
   const locale = useLocale();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
@@ -40,10 +42,10 @@ export function StartSessionButton({
       });
 
       if (!response.ok) {
-        const data = (await response.json()) as { code?: string };
-        setError(
-          data.code ? t(`gameErrors.${data.code}`) : t("startSessionFailed"),
-        );
+        const data = (await response.json()) as { code?: string; sections?: string[] };
+        const places = (data.sections ?? []).filter(isSectionId).map((id) => ts(`titles.${id}`));
+        const message = data.code ? t(`gameErrors.${data.code}`) : t("startSessionFailed");
+        setError(places.length > 0 ? `${message} ${ts("fixPlaces", { places: places.join(", ") })}` : message);
         return;
       }
 

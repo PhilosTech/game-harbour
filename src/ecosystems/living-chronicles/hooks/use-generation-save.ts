@@ -22,6 +22,7 @@ export function useGenerationSave(forget: () => void) {
       });
       if (response.ok) {
         forget();
+        window.location.hash = "scenes";
         window.location.reload();
         return;
       }
