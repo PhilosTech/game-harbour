@@ -1,223 +1,92 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { type FormEvent, useId } from "react";
 import { FieldStatus } from "@/components/shared/field-status";
-import { storePlayerSession } from "@/lib/player-session-storage";
+import { useJoinRoom } from "@/hooks/use-join-room";
 import type { JoinErrorCode } from "@/lib/session-errors";
-import type { PlayerNameCheckStatus } from "@/types/player-name-check";
-import { useLocale, useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
-import { FormEvent, useRef, useState } from "react";
-import { routes } from "@/lib/routes";
 
-type JoinSuccess = {
-  sessionId: string;
-  roomCode: string;
-  playerId: string;
-  displayName: string;
-  reconnected: boolean;
-};
+const CODE_ERRORS: JoinErrorCode[] = ["SESSION_NOT_FOUND", "SESSION_ENDED"];
+const NAME_ERRORS: JoinErrorCode[] = ["NAME_TAKEN", "NAME_NOT_IN_SESSION"];
 
-type NameCheckState = "idle" | "checking" | PlayerNameCheckStatus;
+const INPUT_CLASS =
+  "min-h-12 w-full rounded-xl border border-border bg-background px-3 outline-none focus:border-accent aria-invalid:border-red-400";
 
 export function PlayJoinForm() {
   const t = useTranslations("play");
-  const locale = useLocale();
-  const router = useRouter();
-  const formRef = useRef<HTMLFormElement>(null);
-  const [errorCode, setErrorCode] = useState<JoinErrorCode | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [nameCheck, setNameCheck] = useState<NameCheckState>("idle");
+  const errorId = useId();
+  const hintId = useId();
+  const { errorCode, isJoining, joinRoom, clearError } = useJoinRoom();
 
-  const checkPlayerName = async () => {
-    const form = formRef.current;
-    if (!form) {
-      return;
-    }
+  const isCodeError = errorCode !== null && CODE_ERRORS.includes(errorCode);
+  const isNameError = errorCode !== null && NAME_ERRORS.includes(errorCode);
 
-    const roomCode = String(new FormData(form).get("code") ?? "").trim();
-    const displayName = String(new FormData(form).get("name") ?? "").trim();
-
-    if (!roomCode || !displayName) {
-      setNameCheck("idle");
-      return;
-    }
-
-    setNameCheck("checking");
-
-    try {
-      const response = await fetch("/api/sessions/check-player-name", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ roomCode, displayName }),
-      });
-
-      const data = (await response.json()) as { status: PlayerNameCheckStatus };
-      setNameCheck(data.status);
-    } catch {
-      setNameCheck("idle");
-    }
-  };
-
-  const isNameChecking = nameCheck === "checking";
-  const isJoinAllowed = nameCheck === "available" || nameCheck === "reconnect";
-
-  const isJoinBlocked =
-    nameCheck === "blocked" ||
-    nameCheck === "session_not_found" ||
-    nameCheck === "session_ended" ||
-    nameCheck === "invalid_name";
-
-  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-
-    if (!isJoinAllowed) {
-      return;
-    }
-
-    setIsLoading(true);
-    setErrorCode(null);
-
     const formData = new FormData(event.currentTarget);
-    const roomCode = String(formData.get("code") ?? "").trim();
-    const displayName = String(formData.get("name") ?? "").trim();
-
-    try {
-      const response = await fetch("/api/sessions/join", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ roomCode, displayName }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        setErrorCode((data.code as JoinErrorCode) ?? "UNKNOWN");
-        return;
-      }
-
-      const result = data as JoinSuccess;
-
-      storePlayerSession({
-        sessionId: result.sessionId,
-        roomCode: result.roomCode,
-        playerId: result.playerId,
-        displayName: result.displayName,
-      });
-
-      router.push(routes.chronicles.playRoom(locale, result.sessionId));
-    } catch {
-      setErrorCode("UNKNOWN");
-    } finally {
-      setIsLoading(false);
-    }
+    void joinRoom(
+      String(formData.get("code") ?? "").trim(),
+      String(formData.get("name") ?? "").trim(),
+    );
   };
 
-  const errorMessage = errorCode ? t(`errors.${errorCode}`) : null;
-
-  const nameCheckMessage =
-    nameCheck !== "idle" && nameCheck !== "checking"
-      ? t(`nameCheck.${nameCheck}`)
-      : null;
-
-  const nameCheckTone =
-    nameCheck === "available"
-      ? "success"
-      : nameCheck === "reconnect"
-        ? "warning"
-        : nameCheck === "blocked" ||
-            nameCheck === "session_not_found" ||
-            nameCheck === "session_ended" ||
-            nameCheck === "invalid_name"
-          ? "error"
-          : "muted";
+  const error = errorCode ? (
+    <div id={errorId} role="alert">
+      <FieldStatus tone="error">{t(`errors.${errorCode}`)}</FieldStatus>
+    </div>
+  ) : null;
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} className="space-y-4">
-      <label className="block space-y-2">
-        <span className="text-sm text-muted">{t("enterCode")}</span>
-        <input
-          name="code"
-          type="text"
-          inputMode="text"
-          autoComplete="off"
-          required
-          maxLength={8}
-          placeholder="ABC123"
-          onBlur={() => {
-            if (formRef.current?.elements.namedItem("name")) {
-              void checkPlayerName();
-            }
-          }}
-          className="min-h-11 w-full rounded-xl border border-border bg-background px-3 text-center text-lg tracking-widest uppercase outline-none focus:border-accent"
-        />
-      </label>
-      <label className="block space-y-2">
-        <span className="text-sm text-muted">{t("yourName")}</span>
-        <input
-          name="name"
-          type="text"
-          required
-          maxLength={32}
-          autoComplete="nickname"
-          onBlur={checkPlayerName}
-          className="min-h-11 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-accent"
-        />
-        <p className="text-xs text-muted">{t("nameHint")}</p>
-        {nameCheck === "checking" ? (
-          <FieldStatus tone="muted">{t("nameChecking")}</FieldStatus>
-        ) : null}
-        {nameCheckMessage ? (
-          <FieldStatus tone={nameCheckTone}>{nameCheckMessage}</FieldStatus>
-        ) : null}
-      </label>
-      {errorMessage ? (
-        <p
-          className="rounded-xl border border-red-900/50 bg-red-950/40 px-3 py-2 text-sm text-red-300"
-          role="alert"
-        >
-          {errorMessage}
-        </p>
-      ) : null}
+    <form onSubmit={onSubmit} onChange={clearError} className="space-y-4">
       <div className="space-y-2">
-        <button
-          type="submit"
-          disabled={isLoading || !isJoinAllowed}
-          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-accent text-sm font-semibold text-background disabled:opacity-40"
-        >
-          {isLoading || isNameChecking ? (
-            <svg
-              className="h-4 w-4 animate-spin"
-              viewBox="0 0 24 24"
-              fill="none"
-              aria-hidden="true"
-            >
-              <circle
-                className="opacity-25"
-                cx="12"
-                cy="12"
-                r="10"
-                stroke="currentColor"
-                strokeWidth="4"
-              />
-              <path
-                className="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-              />
-            </svg>
-          ) : null}
-          {isNameChecking ? t("nameChecking") : isLoading ? "..." : t("join")}
-        </button>
-        {isNameChecking ? (
-          <p className="text-center text-xs text-muted">
-            {t("nameCheckingHint")}
-          </p>
-        ) : nameCheck === "idle" ? (
-          <p className="text-center text-xs text-muted">
-            {t("nameCheckIdleHint")}
-          </p>
-        ) : null}
+        <label className="block space-y-2">
+          <span className="text-sm text-muted">{t("enterCode")}</span>
+          <input
+            name="code"
+            type="text"
+            autoComplete="off"
+            autoCapitalize="characters"
+            required
+            minLength={4}
+            maxLength={8}
+            placeholder="ABC123"
+            aria-invalid={isCodeError}
+            aria-describedby={isCodeError ? errorId : undefined}
+            className={`${INPUT_CLASS} text-center text-lg tracking-widest uppercase`}
+          />
+        </label>
+        {isCodeError ? error : null}
       </div>
+      <div className="space-y-2">
+        <label className="block space-y-2">
+          <span className="text-sm text-muted">{t("yourName")}</span>
+          <input
+            name="name"
+            type="text"
+            required
+            maxLength={32}
+            autoComplete="nickname"
+            aria-invalid={isNameError}
+            aria-describedby={isNameError ? errorId : hintId}
+            className={INPUT_CLASS}
+          />
+        </label>
+        {isNameError ? (
+          error
+        ) : (
+          <p id={hintId} className="text-xs text-muted">
+            {t("nameHint")}
+          </p>
+        )}
+      </div>
+      {!isCodeError && !isNameError ? error : null}
+      <button
+        type="submit"
+        disabled={isJoining}
+        className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent font-semibold text-background hover:bg-accent-hover disabled:opacity-60"
+      >
+        {isJoining ? t("joining") : t("join")}
+      </button>
     </form>
   );
 }

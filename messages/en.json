@@ -245,23 +245,12 @@
     "taskKeyDuplicate": "Two tasks have the same key."
   },
   "play": {
-    "title": "Join session",
+    "title": "Join a game",
     "enterCode": "Enter room code",
     "yourName": "Your name",
-    "nameHint": "Your name is unique in this room. Remember it - you need the same code and name to return.",
-    "nameChecking": "Checking name...",
-    "nameCheckingHint": "Please wait while we verify your name",
-    "nameCheckIdleHint": "Fill in both fields - the button will activate after the check",
-    "nameCheck": {
-      "available": "This name is free in the room",
-      "reconnect": "This name is already in the room - you can rejoin with it",
-      "blocked": "The game has started. This name is not on the player list",
-      "session_not_found": "No room found with this code",
-      "session_ended": "This session has already ended",
-      "invalid_name": "Enter a name between 1 and 32 characters",
-      "invalid_code": "Enter the room code first"
-    },
+    "nameHint": "This is how others will see you. Use the same name to come back if you close the page.",
     "join": "Join",
+    "joining": "Joining...",
     "needJoin": "Enter your room code and name first",
     "rejoinPrompt": "Enter your code and name again to rejoin the room",
     "lobbyWaiting": "Waiting for everyone to get ready. The host will open the game when it's time.",
@@ -303,7 +292,8 @@
       "SESSION_ENDED": "This game has already ended. You cannot join.",
       "NAME_NOT_IN_SESSION": "The game has started. New players cannot join. Enter the name you used when you first joined.",
       "INVALID_INPUT": "Check the code and your name.",
-      "UNKNOWN": "Could not connect. Please try again."
+      "UNKNOWN": "Could not connect. Please try again.",
+      "NAME_TAKEN": "This name is already taken. Enter another one."
     }
   },
   "session": {

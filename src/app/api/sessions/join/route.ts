@@ -6,12 +6,17 @@ import { joinSession, SessionError } from "@/server/sessions";
 const joinSchema = z.object({
   roomCode: z.string().min(4).max(8),
   displayName: z.string().min(1).max(32),
+  playerId: z.string().min(1).max(64).optional(),
 });
 
 export async function POST(request: Request) {
   try {
     const body = joinSchema.parse(await request.json());
-    const result = await joinSession(body.roomCode, body.displayName);
+    const result = await joinSession(
+      body.roomCode,
+      body.displayName,
+      body.playerId,
+    );
     return NextResponse.json(result);
   } catch (error) {
     if (error instanceof SessionError) {
@@ -20,7 +25,9 @@ export async function POST(request: Request) {
           ? 404
           : error.code === "NAME_NOT_IN_SESSION"
             ? 403
-            : 400;
+            : error.code === "NAME_TAKEN"
+              ? 409
+              : 400;
 
       return NextResponse.json(
         {

@@ -4,6 +4,7 @@ export type JoinErrorCode =
   | "SESSION_NOT_FOUND"
   | "SESSION_ENDED"
   | "NAME_NOT_IN_SESSION"
+  | "NAME_TAKEN"
   | "INVALID_INPUT"
   | "UNKNOWN";
 
@@ -15,6 +16,8 @@ export function mapSessionErrorCode(code: SessionErrorCode): JoinErrorCode {
       return "SESSION_ENDED";
     case "NAME_NOT_IN_SESSION":
       return "NAME_NOT_IN_SESSION";
+    case "NAME_TAKEN":
+      return "NAME_TAKEN";
     case "INVALID":
       return "INVALID_INPUT";
     default:

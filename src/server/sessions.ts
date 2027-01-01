@@ -1,6 +1,7 @@
-import { SessionPhase } from "@prisma/client";
+import { Prisma, SessionPhase } from "@prisma/client";
 import { db } from "@/lib/db";
 import { assertGameHasScenes, assertHostCanRunGame } from "@/server/games";
+import { decideJoin } from "@/session-engine/join-rules";
 import { generateRoomCode } from "@/session-engine/room-code";
 import { buildRoomState } from "@/session-engine/room-state";
 import {
@@ -12,7 +13,6 @@ import {
   isValidDisplayName,
   normalizeDisplayNameKey,
 } from "@/session-engine/player-name";
-import type { PlayerNameCheckResult } from "@/types/player-name-check";
 import {
   buildLobbyHeroSlots,
   buildLobbyTraits,
@@ -39,6 +39,7 @@ export type SessionErrorCode =
   | "ENDED"
   | "INVALID"
   | "NAME_NOT_IN_SESSION"
+  | "NAME_TAKEN"
   | "NOT_LOBBY"
   | "SLOT_TAKEN"
   | "ALREADY_READY"
@@ -63,55 +64,6 @@ export type JoinSessionResult = {
   phase: SessionPhase;
   reconnected: boolean;
 };
-
-export async function checkPlayerNameInSession(
-  roomCode: string,
-  displayName: string,
-): Promise<PlayerNameCheckResult> {
-  const normalizedCode = roomCode.trim().toUpperCase();
-  if (!normalizedCode) {
-    return { status: "invalid_code" };
-  }
-
-  if (!isValidDisplayName(displayName)) {
-    return { status: "invalid_name" };
-  }
-
-  const displayNameKey = normalizeDisplayNameKey(displayName);
-
-  const session = await db.liveSession.findUnique({
-    where: { roomCode: normalizedCode },
-    select: { id: true, phase: true },
-  });
-
-  if (!session) {
-    return { status: "session_not_found" };
-  }
-
-  if (session.phase === SessionPhase.ENDED) {
-    return { status: "session_ended", phase: session.phase };
-  }
-
-  const existingPlayer = await db.sessionPlayer.findUnique({
-    where: {
-      sessionId_displayNameKey: {
-        sessionId: session.id,
-        displayNameKey,
-      },
-    },
-    select: { id: true },
-  });
-
-  if (existingPlayer) {
-    return { status: "reconnect", phase: session.phase };
-  }
-
-  if (session.phase === SessionPhase.ACTIVE) {
-    return { status: "blocked", phase: session.phase };
-  }
-
-  return { status: "available", phase: session.phase };
-}
 
 async function createUniqueRoomCode(): Promise<string> {
   for (let attempt = 0; attempt < 10; attempt += 1) {
@@ -148,9 +100,14 @@ export async function createLiveSession(hostId: string, gameId: string) {
   });
 }
 
+function nameTakenError() {
+  return new SessionError("Name is taken in this room", "NAME_TAKEN");
+}
+
 export async function joinSession(
   roomCode: string,
   displayName: string,
+  devicePlayerId?: string,
 ): Promise<JoinSessionResult> {
   if (!isValidDisplayName(displayName)) {
     throw new SessionError("Invalid display name", "INVALID");
@@ -180,6 +137,23 @@ export async function joinSession(
     },
   });
 
+  const decision = decideJoin({
+    phase: session.phase,
+    nameOwnerId: existingPlayer?.id ?? null,
+    devicePlayerId,
+  });
+
+  if (decision === "name_taken") {
+    throw nameTakenError();
+  }
+
+  if (decision === "not_in_session") {
+    throw new SessionError(
+      "Game already started. Only players who joined before start can reconnect with their name.",
+      "NAME_NOT_IN_SESSION",
+    );
+  }
+
   if (existingPlayer) {
     return {
       sessionId: session.id,
@@ -191,20 +165,24 @@ export async function joinSession(
     };
   }
 
-  if (session.phase === SessionPhase.ACTIVE) {
-    throw new SessionError(
-      "Game already started. Only players who joined before start can reconnect with their name.",
-      "NAME_NOT_IN_SESSION",
-    );
-  }
-
-  const player = await db.sessionPlayer.create({
-    data: {
-      sessionId: session.id,
-      displayName: formattedName,
-      displayNameKey,
-    },
-  });
+  const player = await db.sessionPlayer
+    .create({
+      data: {
+        sessionId: session.id,
+        displayName: formattedName,
+        displayNameKey,
+      },
+    })
+    .catch((error: unknown) => {
+      // Two phones can send the same name at the same moment.
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002"
+      ) {
+        throw nameTakenError();
+      }
+      throw error;
+    });
 
   const payload: RoomEventPayload = {
     type: "player_joined",
