@@ -18,7 +18,7 @@ Read `docs/README.md` before large changes. Platform docs are in `docs/platform/
 
 - Next.js App Router + Route Handlers, TypeScript strict (no `any`), Tailwind.
 - PostgreSQL + Prisma (game templates, sessions, hosts).
-- S3-compatible storage (MinIO in dev, R2 in prod) via `src/lib/storage.ts`; never commit binary assets.
+- S3-compatible storage (MinIO in dev, R2 in prod) via `src/lib/storage.ts`; never commit game content images. Static site pictures (hero, ecosystem covers, icons) live in `public/`.
 - Auth.js for hosts only (username + password, no email).
 - Realtime: Socket.io (`realtime/server.ts`, Render in prod); events typed by `RoomEventPayload`.
 

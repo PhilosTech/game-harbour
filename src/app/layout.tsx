@@ -16,7 +16,7 @@ const yesevaOne = Yeseva_One({
 
 const BASE_URL = "https://game-harbour-virid.vercel.app";
 const DESCRIPTION =
-  "Games you play together in one room: a host leads, players join from their phones";
+  "A harbour of games for your crew: stories, puzzles and adventures to play together";
 
 export const metadata: Metadata = {
   title: "Game Harbour",

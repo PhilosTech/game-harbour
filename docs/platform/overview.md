@@ -6,7 +6,7 @@ What the portal is, which game ecosystems it hosts, and the shared roles. Techni
 
 ## 1. What it is
 
-**Game Harbour** is a PWA portal that brings together several **game ecosystems**. The portal home page briefly explains the site and lists the ecosystems. Choosing one takes a visitor to that ecosystem's landing page, where they join as a player or sign in as a host.
+**Game Harbour** is a PWA portal that brings together **game ecosystems** of different formats and mechanics. A human host is part of Living Chronicles, not a requirement for every game. The portal home page briefly explains the site and lists the ecosystems. Choosing one takes a visitor to that ecosystem's landing page, where they join as a player or sign in as a host.
 
 An ecosystem is a self-contained game with its own rules, screens, content and documentation. Shared by all ecosystems: the host account, the portal header and styling, file storage, the realtime server and infrastructure (see [adding-ecosystem.md](./adding-ecosystem.md)).
 

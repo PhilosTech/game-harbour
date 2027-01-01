@@ -42,7 +42,7 @@ Coding rules are in `CLAUDE.md` at the repo root (SOLID, DRY, YAGNI, KISS, layer
 
 An ecosystem's code lives in `src/ecosystems/<slug>/` with the same layers inside, while portal-wide code stays in `src/`. The ecosystem registry `src/ecosystems/registry.ts` lists every ecosystem (slug, i18n keys, route, status, icon, cover); the portal home cards and the header crumb are built from it. Most Living Chronicles code still sits in the shared folders; its landing components are already in `src/ecosystems/living-chronicles/`.
 
-`components/shared/` holds shared components (header `app-locale-bar.tsx` with the ecosystem crumb, locale switcher, PWA and others).
+`components/shared/` holds shared components (header `app-locale-bar.tsx` with the ecosystem crumb, locale switcher, PWA and others). Static site pictures live in `public/images/`; game pictures go to storage.
 
 Forbidden: Prisma and business rules in components; React, fetch and Prisma in the engine.
 
@@ -63,7 +63,7 @@ How realtime and API are split between ecosystems: [adding-ecosystem.md](./addin
 - All pages live under `src/app/[locale]/`; the locale prefix is mandatory (`/ru/...`, `/en/...`).
 - Middleware is next-intl only; each host page checks authorisation itself via `auth()`.
 - Every in-app URL is built through the route helper `src/lib/routes.ts`; never hardcode paths.
-- `/[locale]` is the portal home (ecosystem cards from the registry).
+- `/[locale]` is the portal home (ecosystem cards from the registry, components in `src/components/portal/`).
 - `/[locale]/account/login`, `/register`, `/reset-password` - the shared host account.
 - `/[locale]/chronicles` - Living Chronicles landing (player join form, host entry); `/[locale]/chronicles/play/...` - player area; `/[locale]/chronicles/bridge/...` - Master Bridge.
 - Legacy paths (`/[locale]/play`, `/[locale]/bridge`, ...) redirect to the new ones in `next.config.ts`.
