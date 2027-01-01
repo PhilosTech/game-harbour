@@ -13,21 +13,22 @@ export async function AdminEntryLink({ locale }: { locale: string }) {
       title={t("signIn")}
       className="inline-flex h-[2.875rem] w-[2.875rem] shrink-0 items-center justify-center rounded-xl border border-border bg-card/95 text-accent shadow-sm backdrop-blur-sm hover:border-accent"
     >
-      {/* "crown" from Lucide (ISC licence). */}
+      {/* "shield-user" from Lucide (ISC licence). */}
       <svg
         viewBox="0 0 24 24"
-        width={24}
-        height={24}
+        width={28}
+        height={28}
         fill="none"
         stroke="currentColor"
-        strokeWidth={2}
+        strokeWidth={1.8}
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden="true"
         className="shrink-0"
       >
-        <path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z" />
-        <path d="M5 21h14" />
+        <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+        <path d="M6.376 18.91a6 6 0 0 1 11.249.003" />
+        <circle cx="12" cy="11" r="4" />
       </svg>
     </Link>
   );
