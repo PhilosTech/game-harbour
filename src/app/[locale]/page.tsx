@@ -1,5 +1,8 @@
 import { getTranslations } from "next-intl/server";
+import { ComingSoonCard } from "@/components/portal/coming-soon-card";
 import { EcosystemCard } from "@/components/portal/ecosystem-card";
+import { PortalFooter } from "@/components/portal/portal-footer";
+import { PortalHero } from "@/components/portal/portal-hero";
 import { ecosystems } from "@/ecosystems/registry";
 
 type Props = {
@@ -11,21 +14,30 @@ export default async function PortalPage({ params }: Props) {
   const t = await getTranslations("portal");
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-8 px-4 pb-[max(2rem,env(safe-area-inset-bottom))]">
-      <header className="max-w-lg space-y-2">
-        <h1 className="text-3xl font-bold leading-tight">{t("heroTitle")}</h1>
-        <p className="text-sm leading-relaxed text-muted">{t("tagline")}</p>
-      </header>
+    <>
+      <main className="mx-auto max-w-5xl space-y-10 px-4 lg:space-y-20 pb-[calc(env(safe-area-inset-bottom)+5rem)]">
+        <PortalHero />
 
-      <section aria-label={t("ecosystemsLabel")}>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {ecosystems.map((ecosystem) => (
-            <li key={ecosystem.slug} className="flex">
-              <EcosystemCard ecosystem={ecosystem} locale={locale} />
+        <section
+          aria-labelledby="games-title"
+          className="space-y-5"
+        >
+          <h2 id="games-title" className="font-display text-3xl">
+            {t("ecosystemsLabel")}
+          </h2>
+          <ul className="grid gap-4 md:grid-cols-[3fr_2fr]">
+            {ecosystems.map((ecosystem) => (
+              <li key={ecosystem.slug} className="flex">
+                <EcosystemCard ecosystem={ecosystem} locale={locale} />
+              </li>
+            ))}
+            <li className="flex">
+              <ComingSoonCard />
             </li>
-          ))}
-        </ul>
-      </section>
-    </main>
+          </ul>
+        </section>
+      </main>
+      <PortalFooter />
+    </>
   );
 }

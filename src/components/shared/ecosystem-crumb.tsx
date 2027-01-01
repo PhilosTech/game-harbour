@@ -28,6 +28,7 @@ export function EcosystemCrumb() {
         /
       </span>
       <Link
+        data-crumb
         href={current.route(locale)}
         className="inline-flex min-h-11 min-w-0 items-center text-xs text-muted sm:text-sm hover:text-foreground"
       >

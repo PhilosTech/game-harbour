@@ -1,11 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Yeseva_One } from "next/font/google";
 import { PwaProvider } from "@/components/shared/pwa-provider";
 import "./globals.css";
 
 const inter = Inter({
   subsets: ["latin", "cyrillic"],
   variable: "--font-inter",
+});
+
+const yesevaOne = Yeseva_One({
+  subsets: ["latin", "cyrillic"],
+  weight: "400",
+  variable: "--font-yeseva",
 });
 
 const BASE_URL = "https://game-harbour-virid.vercel.app";
@@ -34,8 +40,8 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "48x48", type: "image/x-icon" },
-      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+      // The tab keeps the GH mark: the lighthouse is unreadable at 16px.
+      { url: "/icon.png", sizes: "512x512", type: "image/png" },
     ],
     apple: [
       { url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
@@ -52,7 +58,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0b1020",
+  themeColor: "#0b2c28",
 };
 
 export default function RootLayout({
@@ -61,7 +67,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ru" suppressHydrationWarning className={inter.variable}>
+    <html lang="ru" suppressHydrationWarning className={`${inter.variable} ${yesevaOne.variable}`}>
       <body className="antialiased" suppressHydrationWarning>
         <PwaProvider>{children}</PwaProvider>
       </body>

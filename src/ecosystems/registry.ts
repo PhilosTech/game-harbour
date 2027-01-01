@@ -12,6 +12,8 @@ export type Ecosystem = {
   route: (locale: string) => string;
   status: EcosystemStatus;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
+  /** Landscape card picture, path under `public/`. */
+  cover: string;
 };
 
 export const ecosystems: readonly Ecosystem[] = [
@@ -22,5 +24,6 @@ export const ecosystems: readonly Ecosystem[] = [
     route: routes.chronicles.landing,
     status: "active",
     icon: LivingChroniclesIcon,
+    cover: "/images/portal/living-chronicles.webp",
   },
 ];

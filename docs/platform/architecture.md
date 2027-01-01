@@ -40,7 +40,7 @@ Coding rules are in `CLAUDE.md` at the repo root (SOLID, DRY, YAGNI, KISS, layer
 | API | `src/app/api/**` | HTTP boundary: parse input -> service -> JSON |
 | Infra | `src/lib/**` | `db.ts`, `storage.ts`, `auth.ts`, realtime client |
 
-An ecosystem's code lives in `src/ecosystems/<slug>/` with the same layers inside, while portal-wide code stays in `src/`. The ecosystem registry `src/ecosystems/registry.ts` lists every ecosystem (slug, i18n keys, route, status, icon); the portal home cards and the header crumb are built from it. Most Living Chronicles code still sits in the shared folders; its landing components are already in `src/ecosystems/living-chronicles/`.
+An ecosystem's code lives in `src/ecosystems/<slug>/` with the same layers inside, while portal-wide code stays in `src/`. The ecosystem registry `src/ecosystems/registry.ts` lists every ecosystem (slug, i18n keys, route, status, icon, cover); the portal home cards and the header crumb are built from it. Most Living Chronicles code still sits in the shared folders; its landing components are already in `src/ecosystems/living-chronicles/`.
 
 `components/shared/` holds shared components (header `app-locale-bar.tsx` with the ecosystem crumb, locale switcher, PWA and others).
 

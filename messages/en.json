@@ -8,11 +8,14 @@
     "breadcrumbs": "Breadcrumbs"
   },
   "portal": {
-    "heroTitle": "Games you play together",
-    "tagline": "Game Harbour hosts games for one room: a host leads, players join from their phones.",
+    "heroTitle": "A harbour of games for your crew",
+    "tagline": "Stories, puzzles and adventures to play together. Pick a game, call your friends, grab your phones.",
     "ecosystemsLabel": "Games",
     "enter": "Open",
-    "comingSoon": "Coming soon"
+    "comingSoon": "Coming soon",
+    "moreTitle": "More games soon",
+    "moreText": "Other ships are on their way to the harbour, with different rules and a whole new way to play.",
+    "footerTagline": "Games you play together"
   },
   "chronicles": {
     "name": "Living Chronicles",

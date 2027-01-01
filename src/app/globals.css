@@ -19,6 +19,7 @@
   --color-muted: var(--muted);
   --color-border: var(--border);
   --font-sans: var(--font-inter);
+  --font-display: var(--font-yeseva), Georgia, serif;
 }
 
 body {

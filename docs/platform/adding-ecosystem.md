@@ -17,7 +17,7 @@ The example below uses a hypothetical ecosystem with slug `night-market` and rou
 
 ### Code
 
-3. Add an entry to `src/ecosystems/registry.ts`: `slug`, `route`, `nameKey`, `descriptionKey`, `status`, `icon`. While the ecosystem is not ready use `status: "coming-soon"`: the home page shows the card without a link.
+3. Add an entry to `src/ecosystems/registry.ts`: `slug`, `route`, `nameKey`, `descriptionKey`, `status`, `icon`, `cover` (landscape card picture). While the ecosystem is not ready use `status: "coming-soon"`: the home page shows the card without a link.
 4. Create `src/ecosystems/<slug>/` with layers as needed (`components/`, `hooks/`, `server/`, `session-engine/`, `lib/`, `types/`). Do not create empty folders up front.
 5. Create the route segment `src/app/[locale]/<route>/` with a landing `page.tsx` (player and host entry points, as the game requires).
 6. Add a `routes.<name>.*` namespace to `src/lib/routes.ts`. Build paths only through it.

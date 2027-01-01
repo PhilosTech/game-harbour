@@ -4,8 +4,8 @@
   "description": "Games you play together in one room: a host leads, players join from their phones",
   "start_url": "/ru",
   "display": "standalone",
-  "background_color": "#0b1020",
-  "theme_color": "#0b1020",
+  "background_color": "#0b2c28",
+  "theme_color": "#0b2c28",
   "lang": "ru",
   "icons": [
     {
