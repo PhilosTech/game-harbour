@@ -5,6 +5,7 @@ import type { GenerationFlow } from "@/ecosystems/living-chronicles/hooks/use-ge
 import { useGenerationSave } from "@/ecosystems/living-chronicles/hooks/use-generation-save";
 import { countSceneImages } from "@/ecosystems/living-chronicles/lib/editor-rows";
 import type { EditorGame } from "@/ecosystems/living-chronicles/types/editor-game";
+import { useConfirm } from "@/hooks/use-confirm";
 import { useTranslations } from "next-intl";
 import { SectionLinks } from "../stages/section-links";
 import { AnswerStep } from "./answer-step";
@@ -26,9 +27,14 @@ type GenerationPanelProps = {
 
 export function GenerationPanel({ game, flow, blockers, onOpen, onSkip }: GenerationPanelProps) {
   const t = useTranslations("generation");
+  const confirm = useConfirm();
   const saving = useGenerationSave(flow.forget);
   const { draft, state } = flow;
   if (!flow.isLoaded) return null;
+
+  const resetDraft = async () => {
+    if (await confirm({ text: t("resetConfirm"), confirmLabel: t("reset"), isDanger: true })) flow.reset();
+  };
 
   return (
     <section className="space-y-4">
@@ -65,7 +71,7 @@ export function GenerationPanel({ game, flow, blockers, onOpen, onSkip }: Genera
       {draft.skeleton || draft.legacy || draft.answer || draft.settings ? (
         <button
           type="button"
-          onClick={() => window.confirm(t("resetConfirm")) && flow.reset()}
+          onClick={resetDraft}
           className={buttonClass}
         >
           {t("reset")}

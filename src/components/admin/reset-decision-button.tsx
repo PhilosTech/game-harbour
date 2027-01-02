@@ -2,6 +2,7 @@
 
 import { BusyLabel } from "@/components/shared/busy-label";
 import { useTranslations } from "next-intl";
+import { useConfirm } from "@/hooks/use-confirm";
 import { usePendingRouter } from "@/hooks/use-pending-router";
 import { useState } from "react";
 import { FieldStatus } from "@/components/shared/field-status";
@@ -23,12 +24,13 @@ export function ResetDecisionButton({
 }: ResetDecisionButtonProps) {
   const t = useTranslations("admin.requests");
   const router = usePendingRouter();
+  const confirm = useConfirm();
   const [hasError, setHasError] = useState(false);
   const [isSending, setIsBusy] = useState(false);
   const isBusy = isSending || router.isPending;
 
   const decide = async () => {
-    if (!window.confirm(confirmText)) return;
+    if (!(await confirm({ text: confirmText, confirmLabel: label, isDanger: !hostId }))) return;
     setIsBusy(true);
     const { code } = await sendJson(
       `/api/admin/reset-requests/${requestId}`,

@@ -4,6 +4,7 @@ import { BusyLabel } from "@/components/shared/busy-label";
 import type { EditorSceneDto, SceneEditorContext } from "@/ecosystems/living-chronicles/types/game-state-dto";
 import { useUnsaved } from "@/ecosystems/living-chronicles/hooks/use-unsaved";
 import { countSceneImages } from "@/ecosystems/living-chronicles/lib/editor-rows";
+import { useConfirm } from "@/hooks/use-confirm";
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
@@ -22,6 +23,7 @@ export function SceneCard({ gameId, scene, context, onUpdated, onDeleted }: Scen
   const tp = useTranslations("generation.problems");
   const { guard } = useUnsaved();
   const locale = useLocale();
+  const confirm = useConfirm();
   const [isOpen, setIsOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -30,7 +32,10 @@ export function SceneCard({ gameId, scene, context, onUpdated, onDeleted }: Scen
 
   const deleteScene = async () => {
     const imageCount = countSceneImages(scene);
-    if (imageCount > 0 && !window.confirm(t("deleteSceneImagesConfirm", { count: imageCount }))) return;
+    if (imageCount > 0) {
+      const text = t("deleteSceneImagesConfirm", { count: imageCount });
+      if (!(await confirm({ text, confirmLabel: t("delete"), isDanger: true }))) return;
+    }
     setIsDeleting(true);
     setError(null);
     try {

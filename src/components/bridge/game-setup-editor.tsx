@@ -27,6 +27,7 @@ import { useDirty } from "@/ecosystems/living-chronicles/hooks/use-dirty";
 import { useUnsavedEntry } from "@/ecosystems/living-chronicles/hooks/use-unsaved";
 import type { EditorGame, SetupLabel } from "@/ecosystems/living-chronicles/types/editor-game";
 import type { ValidationIssueDto } from "@/ecosystems/living-chronicles/types/game-state-dto";
+import { useConfirm } from "@/hooks/use-confirm";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
@@ -98,6 +99,7 @@ export function GameSetupEditor({
   const t = useTranslations("bridge");
   const te = useTranslations("gameEditor");
   const locale = useLocale();
+  const confirm = useConfirm();
   const ts = useTranslations("stages");
   const [heroSlots, setHeroSlots] = useState<SlotRow[]>(
     game.heroSlots.map((slot) => ({ ...slot, clientId: newId() })),
@@ -189,11 +191,14 @@ export function GameSetupEditor({
     setCustomTrait("");
   };
 
-  const removeHero = (slot: SlotRow) => {
+  const removeHero = async (slot: SlotRow) => {
     const usage = heroUsage(game, slot);
     const isUsed = Object.values(usage).some((count) => count > 0);
     const name = pickLocalizedGameText(locale, slot.labelRu, slot.labelEn);
-    if (isUsed && !window.confirm(ts("removeHero", { name, ...usage }))) return;
+    if (isUsed) {
+      const text = ts("removeHero", { name, ...usage });
+      if (!(await confirm({ text, confirmLabel: t("delete"), isDanger: true }))) return;
+    }
     setHeroSlots((rows) => rows.filter((row) => row.clientId !== slot.clientId));
   };
 

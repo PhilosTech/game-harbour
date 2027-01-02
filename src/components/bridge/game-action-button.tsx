@@ -4,6 +4,7 @@ import { BusyLabel } from "@/components/shared/busy-label";
 import { actionButtonClass, dangerActionButtonClass } from "@/components/bridge/action-button-styles";
 import { ActionIcon, type ActionIconName } from "@/components/bridge/action-icon";
 import { useTranslations } from "next-intl";
+import { useConfirm } from "@/hooks/use-confirm";
 import { usePendingRouter } from "@/hooks/use-pending-router";
 import { useState } from "react";
 
@@ -20,12 +21,13 @@ type GameActionButtonProps = {
 export function GameActionButton({ path, method, label, icon, confirmText, isDanger = false }: GameActionButtonProps) {
   const t = useTranslations("bridge");
   const router = usePendingRouter();
+  const confirm = useConfirm();
   const [isSending, setIsLoading] = useState(false);
   const isLoading = isSending || router.isPending;
   const [error, setError] = useState<string | null>(null);
 
   const run = async () => {
-    if (confirmText && !window.confirm(confirmText)) return;
+    if (confirmText && !(await confirm({ text: confirmText, confirmLabel: label, isDanger }))) return;
     setIsLoading(true);
     setError(null);
     try {

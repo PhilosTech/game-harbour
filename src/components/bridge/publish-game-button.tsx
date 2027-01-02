@@ -5,6 +5,7 @@ import { actionButtonClass } from "@/components/bridge/action-button-styles";
 import { ActionIcon } from "@/components/bridge/action-icon";
 import { HintButton } from "@/components/shared/hint-button";
 import { useTranslations } from "next-intl";
+import { useConfirm } from "@/hooks/use-confirm";
 import { usePendingRouter } from "@/hooks/use-pending-router";
 import { useState } from "react";
 
@@ -19,13 +20,14 @@ export function PublishGameButton({
 }: PublishGameButtonProps) {
   const t = useTranslations("bridge");
   const router = usePendingRouter();
+  const confirm = useConfirm();
   const [isSending, setIsLoading] = useState(false);
   const isLoading = isSending || router.isPending;
   const [error, setError] = useState<string | null>(null);
   const isBlocked = sceneCount === 0;
 
   const onPublish = async () => {
-    if (isBlocked || !window.confirm(t("publishConfirm"))) {
+    if (isBlocked || !(await confirm({ text: t("publishConfirm"), confirmLabel: t("makePublic") }))) {
       return;
     }
     setIsLoading(true);

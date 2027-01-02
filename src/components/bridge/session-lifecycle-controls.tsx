@@ -3,6 +3,7 @@
 import { StartGameConfirm } from "@/components/bridge/start-game-confirm";
 import { HintButton } from "@/components/shared/hint-button";
 import type { RunHostActions } from "@/ecosystems/living-chronicles/hooks/use-host-action-runner";
+import { useConfirm } from "@/hooks/use-confirm";
 import type { PlayerSnapshot, SessionPhase } from "@/session-engine/room-events";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -16,6 +17,7 @@ type SessionLifecycleControlsProps = {
 
 export function SessionLifecycleControls({ phase, players, run, isBusy }: SessionLifecycleControlsProps) {
   const t = useTranslations("session");
+  const confirm = useConfirm();
   const [showStartConfirm, setShowStartConfirm] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
   const playerCount = players.length;
@@ -30,9 +32,11 @@ export function SessionLifecycleControls({ phase, players, run, isBusy }: Sessio
     }
   };
 
-  const onEnd = () => {
-    const question = phase === "LOBBY" ? t("closeRoomConfirm") : t("endSessionConfirm");
-    if (window.confirm(question)) void run({ type: "session_ended" });
+  const endLabel = phase === "LOBBY" ? t("closeRoom") : t("endSession");
+
+  const onEnd = async () => {
+    const text = phase === "LOBBY" ? t("closeRoomConfirm") : t("endSessionConfirm");
+    if (await confirm({ text, confirmLabel: endLabel, isDanger: true })) await run({ type: "session_ended" });
   };
 
   return (
@@ -54,7 +58,7 @@ export function SessionLifecycleControls({ phase, players, run, isBusy }: Sessio
           disabled={isBusy}
           className="min-h-11 rounded-xl border border-border px-4 text-sm hover:border-accent disabled:opacity-60"
         >
-          {phase === "LOBBY" ? t("closeRoom") : t("endSession")}
+          {endLabel}
         </button>
       </div>
       <StartGameConfirm

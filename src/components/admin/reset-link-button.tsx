@@ -1,6 +1,7 @@
 "use client";
 
 import { BusyLabel } from "@/components/shared/busy-label";
+import { useConfirm } from "@/hooks/use-confirm";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { CopyButton } from "@/components/shared/copy-button";
@@ -16,12 +17,13 @@ type ResetLinkButtonProps = {
 export function ResetLinkButton({ hostId, name }: ResetLinkButtonProps) {
   const t = useTranslations("admin.hosts");
   const locale = useLocale();
+  const confirm = useConfirm();
   const [link, setLink] = useState<string | null>(null);
   const [hasError, setHasError] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
 
   const createLink = async () => {
-    if (!window.confirm(t("resetLinkConfirm", { name }))) return;
+    if (!(await confirm({ text: t("resetLinkConfirm", { name }), confirmLabel: t("resetLink") }))) return;
     setIsBusy(true);
     setHasError(false);
     const { data, code } = await sendJson<{ token: string }>(

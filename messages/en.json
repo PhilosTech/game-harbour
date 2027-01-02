@@ -6,6 +6,7 @@
     "ru": "Русский",
     "en": "English (UK)",
     "breadcrumbs": "Breadcrumbs",
+    "cancel": "Cancel",
     "wait": "Please wait"
   },
   "portal": {
@@ -96,12 +97,12 @@
     "archive": "Archive",
     "archiveHint": "Archived games are hidden from everyone and cannot be run, edited or duplicated. Restore a game to use it again.",
     "deletePublicGame": "Delete",
-    "deletePublicGameConfirm": "Delete the public game “{title}”? It disappears for every host, with its pictures and session history ({sessions}). Private copies stay. If you have no private one, duplicate the game first.",
-    "publishConfirm": "Create a public copy? Every host will see it and nobody can edit it. Your private game stays with you.",
+    "deletePublicGameConfirm": "Delete the public game “{title}”?\nIt disappears for every host, with its pictures and session history ({sessions}). Private copies stay. If you have no private one, duplicate the game first.",
+    "publishConfirm": "Create a public copy?\nEvery host will see it and nobody can edit it. Your private game stays with you.",
     "archiveGame": "Archive",
     "restoreGame": "Restore",
     "deleteGame": "Delete for good",
-    "deleteGameConfirm": "Delete “{title}” for good? Scenes: {scenes}, pictures: {images}, sessions in history: {sessions}. All of it will be deleted and cannot be restored.",
+    "deleteGameConfirm": "Delete “{title}” for good?\nScenes: {scenes}, pictures: {images}, sessions in history: {sessions}. All of it will be deleted and cannot be restored.",
     "gameActionFailed": "That did not work. Please try again.",
     "makePublic": "Publish a copy",
     "publishFailed": "Could not publish game",
@@ -211,7 +212,7 @@
     "imageUploadRemove": "Remove",
     "imageUploadInvalidType": "Only JPEG, PNG, or WebP.",
     "imageUploadTooLarge": "File is larger than 4 MB.",
-    "deleteSceneImagesConfirm": "Delete the scene? {count, plural, one {# picture} other {# pictures}} will be deleted with it and cannot be restored.",
+    "deleteSceneImagesConfirm": "Delete the scene?\n{count, plural, one {# picture} other {# pictures}} will be deleted with it and cannot be restored.",
     "imageUploadFailed": "Could not upload file.",
     "imageUploadUnavailable": "Upload is unavailable. Check server storage settings.",
     "imageUploadCredentials": "R2 rejected the credentials. Check S3_ENDPOINT, access key, secret, and token permissions (Object Read & Write).",
@@ -421,9 +422,9 @@
     "success": "success",
     "fail": "fail",
     "illustrationEmpty": "No picture uploaded",
-    "endSessionConfirm": "End the game? The room closes, player data is deleted and you cannot come back.",
+    "endSessionConfirm": "End the game?\nThe room closes, player data is deleted and you cannot come back.",
     "closeRoom": "Close room",
-    "closeRoomConfirm": "Close the room? The game will not start, players leave and the code stops working.",
+    "closeRoomConfirm": "Close the room?\nThe game will not start, players leave and the code stops working.",
     "endedHint": "The room is closed. To play again, open a new one from Master Bridge.",
     "phases": {
       "LOBBY": "Game not started yet",
@@ -957,7 +958,7 @@
     },
     "copied": "Copied. Paste it into the AI chat.",
     "reset": "Reset the draft",
-    "resetConfirm": "Delete the draft? Pasted answers will be lost.",
+    "resetConfirm": "Delete the draft?\nPasted answers will be lost.",
     "settings": {
       "sceneCount": "Scenes",
       "endingCount": "Endings",
@@ -1368,7 +1369,7 @@
       "hasWord": "Has a secret word",
       "noWord": "No secret word",
       "resetLink": "New password link",
-      "resetLinkConfirm": "Create a new password link for \"{name}\"? Send it only if you are sure the host is the one asking.",
+      "resetLinkConfirm": "Create a new password link for \"{name}\"?\nSend it only if you are sure the host is the one asking.",
       "resetLinkReady": "The link lasts 24 hours and works once. It is shown only now.",
       "resetLinkFailed": "Could not create the link."
     },
@@ -1385,9 +1386,9 @@
       "scene": "Scene {number}",
       "back": "Back to public games",
       "returnToAuthor": "Return to author",
-      "returnConfirm": "Remove \"{title}\" from public games? The author keeps it as a private game. Open rooms: {rooms}.",
+      "returnConfirm": "Remove \"{title}\" from public games?\nThe author keeps it as a private game. Open rooms: {rooms}.",
       "delete": "Delete",
-      "deleteConfirm": "Delete \"{title}\" for good, with its pictures and rooms? Open rooms: {rooms}. This cannot be undone."
+      "deleteConfirm": "Delete \"{title}\" for good, with its pictures and rooms?\nOpen rooms: {rooms}. This cannot be undone."
     },
     "requests": {
       "hint": "Other people may know a username or a game title. The secret word is the main proof.",
@@ -1454,7 +1455,7 @@
     "heroesMin": "Heroes: {count}, but at least {min} are needed. Add heroes or tick \"Game without roles\".",
     "withoutRoles": "Game without roles",
     "withoutRolesHint": "Every task is shared, players do not pick heroes.",
-    "removeHero": "Remove the hero \"{name}\"? The game uses them. Scenes: {scenes}, paired tasks: {pairs}, personal goals: {goals}, relations: {relations}. After saving, their tasks become shared, the relations are deleted, and the scenes need a check.",
+    "removeHero": "Remove the hero \"{name}\"?\nThe game uses them. Scenes: {scenes}, paired tasks: {pairs}, personal goals: {goals}, relations: {relations}. After saving, their tasks become shared, the relations are deleted, and the scenes need a check.",
     "traitInUse": "\"{name}\" is rolled in these scenes: {scenes}. Pick another trait there first.",
     "unsaved": {
       "title": "You have unsaved changes",
