@@ -16,6 +16,8 @@ function scene(order: number, overrides: Partial<SessionSceneData> = {}): Sessio
     order,
     sceneKey: `scene_${order}`,
     type: "STORY",
+    titleRu: "",
+    titleEn: "",
     contentRu: "Текст",
     contentEn: "",
     hostOnlyNotes: null,

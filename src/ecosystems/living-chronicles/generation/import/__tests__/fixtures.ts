@@ -48,6 +48,7 @@ export function skeletonAnswer() {
   const scene = (sceneKey: string) => ({
     sceneKey,
     type: "CHECK",
+    ...both("title", "title"),
     ...both("summary", "summary"),
     focusRoles: ["alpha", "beta"],
     tasks: [

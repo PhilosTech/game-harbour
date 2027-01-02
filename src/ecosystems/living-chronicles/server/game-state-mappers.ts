@@ -107,6 +107,8 @@ export function toEditorSceneDto(
   return {
     id: scene.id,
     sceneKey: scene.sceneKey,
+    titleRu: scene.titleRu,
+    titleEn: scene.titleEn,
     order: scene.order,
     type: scene.type,
     contentRu: scene.contentRu,

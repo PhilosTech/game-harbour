@@ -5,12 +5,15 @@ import { gameLanguages } from "@/ecosystems/living-chronicles/add-ons/story";
 import { useUnsavedEntry } from "@/ecosystems/living-chronicles/hooks/use-unsaved";
 import { uniqueKey } from "@/ecosystems/living-chronicles/lib/editor-rows";
 import type { EditorGame } from "@/ecosystems/living-chronicles/types/editor-game";
+import { MAX_SCENE_TITLE_LENGTH } from "@/lib/scene-key";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { inputClass, textareaClass } from "../editor/editor-styles";
 import { buttonClass, summaryClass } from "../generation/styles";
 
 const FIELD = { ru: "contentRu", en: "contentEn" } as const;
+const TITLE_FIELD = { ru: "titleRu", en: "titleEn" } as const;
+const TITLE_LABEL = { ru: "sceneTitleRu", en: "sceneTitleEn" } as const;
 const LABEL = { ru: "sceneContentRu", en: "sceneContentEn" } as const;
 
 /** Creates an empty scene with its text; tasks and rolls are added in the scene card. */
@@ -19,7 +22,7 @@ export function AddSceneForm({ game, onSaved }: { game: EditorGame; onSaved: () 
   const languages = gameLanguages(game);
   const takenKeys = game.scenes.map((scene) => scene.sceneKey);
   const [sceneKey, setSceneKey] = useState(() => uniqueKey(`scene_${takenKeys.length + 1}`, takenKeys));
-  const [texts, setTexts] = useState({ contentRu: "", contentEn: "" });
+  const [texts, setTexts] = useState({ titleRu: "", titleEn: "", contentRu: "", contentEn: "" });
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const isFilled = languages.every((language) => texts[FIELD[language]].trim());
@@ -46,7 +49,7 @@ export function AddSceneForm({ game, onSaved }: { game: EditorGame; onSaved: () 
     }
     return false;
   };
-  useUnsavedEntry("scenes:new", { isDirty: Boolean(texts.contentRu || texts.contentEn), canSave: isFilled, save });
+  useUnsavedEntry("scenes:new", { isDirty: Object.values(texts).some(Boolean), canSave: isFilled, save });
 
   return (
     <details className="rounded-2xl border border-dashed border-border px-4 py-2" open={takenKeys.length === 0}>
@@ -63,15 +66,27 @@ export function AddSceneForm({ game, onSaved }: { game: EditorGame; onSaved: () 
           <span className="block text-xs text-muted">{t("sceneKeyHint")}</span>
         </label>
         {languages.map((language) => (
-          <label key={language} className="block space-y-2">
-            <span className="text-sm">{t(LABEL[language])}</span>
-            <textarea
-              value={texts[FIELD[language]]}
-              onChange={(event) => setTexts((current) => ({ ...current, [FIELD[language]]: event.target.value }))}
-              rows={5}
-              className={textareaClass}
-            />
-          </label>
+          <div key={language} className="space-y-3">
+            <label className="block space-y-2">
+              <span className="text-sm">{t(TITLE_LABEL[language])}</span>
+              <input
+                value={texts[TITLE_FIELD[language]]}
+                onChange={(event) => setTexts((current) => ({ ...current, [TITLE_FIELD[language]]: event.target.value }))}
+                maxLength={MAX_SCENE_TITLE_LENGTH}
+                className={inputClass}
+              />
+              <span className="block text-xs text-muted">{t("sceneTitleHint")}</span>
+            </label>
+            <label className="block space-y-2">
+              <span className="text-sm">{t(LABEL[language])}</span>
+              <textarea
+                value={texts[FIELD[language]]}
+                onChange={(event) => setTexts((current) => ({ ...current, [FIELD[language]]: event.target.value }))}
+                rows={5}
+                className={textareaClass}
+              />
+            </label>
+          </div>
         ))}
         <SaveButton
           isSaving={isSaving}

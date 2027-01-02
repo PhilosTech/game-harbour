@@ -26,6 +26,8 @@ export function SceneCard({ gameId, scene, context, onUpdated, onDeleted }: Scen
   const [error, setError] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
+  const title = pickLocalizedGameText(locale, scene.titleRu, scene.titleEn);
+
   const deleteScene = async () => {
     const imageCount = countSceneImages(scene);
     if (imageCount > 0 && !window.confirm(t("deleteSceneImagesConfirm", { count: imageCount }))) return;
@@ -53,6 +55,7 @@ export function SceneCard({ gameId, scene, context, onUpdated, onDeleted }: Scen
           <p className="text-xs text-muted">
             #{scene.order} · {scene.sceneKey} · {t(`sceneTypes.${scene.type}`)}
           </p>
+          {title ? <p className="font-semibold">{title}</p> : null}
           <p className="line-clamp-2 text-sm">{pickLocalizedGameText(locale, scene.contentRu, scene.contentEn)}</p>
         </div>
         <div className="flex flex-wrap gap-2">

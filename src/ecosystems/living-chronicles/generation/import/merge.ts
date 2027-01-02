@@ -43,6 +43,8 @@ const endingDefaults: Omit<SkeletonEnding, "key" | "priority"> = {
 
 const sceneDefaults: Omit<SkeletonScene, "sceneKey"> = {
   type: "STORY",
+  titleRu: "",
+  titleEn: "",
   summaryRu: "",
   summaryEn: "",
   focusRoles: [],

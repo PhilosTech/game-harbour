@@ -18,10 +18,12 @@ export function ReviewScene({ scene, written }: ReviewSceneProps) {
   const t = useTranslations("generation.review");
   const tb = useTranslations("bridge");
   const locale = useLocale();
+  const title = pickText(scene.titleRu, scene.titleEn, locale);
 
   return (
     <li id={sceneAnchor(scene.sceneKey)} className={`${cardClass} scroll-mt-20 text-sm`}>
       <p className="font-medium">
+        {title ? `${title} · ` : null}
         <code>{scene.sceneKey}</code> · {tb(`sceneTypes.${scene.type}`)}
         {scene.isHazardous ? <span className="text-amber-200"> · {t("hazardous")}</span> : null}
         {scene.hasPersonalEndings ? <span className="text-accent"> · {t("personalEndings")}</span> : null}

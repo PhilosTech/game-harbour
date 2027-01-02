@@ -80,6 +80,8 @@ export function useSceneEditForm(gameId: string, scene: EditorSceneDto, onSaved:
 
     const saved = await request.send<SaveSceneResponse>(`/api/games/${gameId}/scenes/${scene.id}`, "PATCH", {
       type: text("type"),
+      titleRu: languages.ru ? text("titleRu") : "",
+      titleEn: languages.en ? text("titleEn") : "",
       contentRu,
       contentEn,
       hostOnlyNotes: text("hostOnlyNotes"),

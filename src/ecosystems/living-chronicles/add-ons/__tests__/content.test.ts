@@ -46,6 +46,8 @@ const scenes = ["one", "two", "three", "four"].map(
     sceneKey,
     order: index + 1,
     type: "STORY",
+    titleRu: "",
+    titleEn: "",
     contentRu: "",
     contentEn: "",
     hostOnlyNotes: null,

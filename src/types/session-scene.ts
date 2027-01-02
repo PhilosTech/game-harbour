@@ -22,6 +22,8 @@ export type SessionSceneData = {
   id: string;
   order: number;
   sceneKey: string;
+  titleRu: string;
+  titleEn: string;
   type: SceneType;
   contentRu: string;
   contentEn: string;

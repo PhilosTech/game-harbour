@@ -56,8 +56,7 @@ export function SceneEditForm({ gameId, scene, context, onSaved }: SceneEditForm
       <SceneContentFields
         languages={form.languages}
         onToggle={form.toggleLanguage}
-        contentRu={scene.contentRu}
-        contentEn={scene.contentEn}
+        scene={scene}
       />
       <label className="block space-y-2">
         <span className="text-sm text-muted">{t("hostOnlyNotes")}</span>

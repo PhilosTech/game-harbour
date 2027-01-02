@@ -56,6 +56,14 @@ describe("checkSkeleton", () => {
     expect(codes(mutate)).toContain(code);
   });
 
+  it("only warns about a scene without a title", () => {
+    const draft = skeleton();
+    draft.scenes[0].titleEn = "";
+    expect(checkSkeleton(draft, context()).problems).toMatchObject([
+      { severity: "warning", code: "text_missing", path: `${draft.scenes[0].sceneKey}.titleEn` },
+    ]);
+  });
+
   it("limits the heroes in focus by the setting", () => {
     const found = (focusHeroes: "AUTO" | "ALL") =>
       checkSkeleton(skeleton(), context({ focusHeroes })).problems.map((item) => item.code);

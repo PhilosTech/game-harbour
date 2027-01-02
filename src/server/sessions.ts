@@ -271,6 +271,8 @@ export async function getSessionScenesForHost(
       id: true,
       order: true,
       sceneKey: true,
+      titleRu: true,
+      titleEn: true,
       type: true,
       contentRu: true,
       contentEn: true,

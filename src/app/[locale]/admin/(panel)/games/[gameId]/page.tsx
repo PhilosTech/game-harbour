@@ -43,7 +43,9 @@ export default async function AdminGamePage({ params }: Props) {
             className="space-y-3 rounded-2xl border border-border bg-card p-5"
           >
             <h2 className="font-display text-xl">
-              {t("scene", { number: index + 1 })}
+              {[t("scene", { number: index + 1 }), pickLocalizedGameText(locale, scene.titleRu, scene.titleEn)]
+                .filter(Boolean)
+                .join(". ")}
             </h2>
             <p className="text-sm leading-relaxed whitespace-pre-line break-words">
               {pickLocalizedGameText(locale, scene.contentRu, scene.contentEn)}

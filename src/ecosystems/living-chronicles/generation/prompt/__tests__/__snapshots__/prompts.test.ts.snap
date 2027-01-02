@@ -30,6 +30,7 @@ exports[`prompts, EXTENDED > match snapshots with heroes > skeleton 1`] = `
 - Сцен: ровно 6, около 75 минут (около 13 минут на сцену), три акта.
 - Первая сцена - вступление типа STORY, последняя - финальная STORY: в ней нет бросков, только последнее решение группы.
 - Типы сцен: STORY (главное - сюжет) и CHECK (главное - испытание). Задания есть в каждой сцене.
+- \`title\` сцены: 2-5 слов о месте или событии, без номера и точки. Его видит только ведущий и по нему узнаёт сцену в списке.
 - Сцены линейны: текст каждой сцены верен при любом исходе любой предыдущей. Всё, что зависит от исхода, - только в тексте перехода этого исхода.
 
 ## Драма и NPC
@@ -239,6 +240,8 @@ exports[`prompts, EXTENDED > match snapshots with heroes > skeleton 1`] = `
     {
       "sceneKey": "<ключ сцены>",
       "type": "CHECK",
+      "titleRu": "<название сцены>",
+      "titleEn": "<название сцены>",
       "summaryRu": "<суть сцены в 1-2 строки>",
       "summaryEn": "<суть сцены в 1-2 строки>",
       "focusRoles": [
@@ -437,7 +440,7 @@ exports[`prompts, EXTENDED > match snapshots with heroes > texts 1`] = `
 
 ## Проверенный каркас
 \`\`\`json
-{"masterNotes":"N","skillTags":[],"heroTags":[],"relations":[],"variables":[],"endings":[{"key":"end_0","titleRu":"E-ru","titleEn":"E-en","priority":0,"conditions":[],"isFallback":false},{"key":"end_1","titleRu":"E-ru","titleEn":"E-en","priority":1,"conditions":[],"isFallback":true}],"scenes":[{"sceneKey":"scene_0","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_0","role":null}],"checks":[],"outcomes":[{"key":"out_0","group":"task_0","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hasPersonalEndings":false,"hiddenTable":[]},{"sceneKey":"scene_1","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_1","role":null}],"checks":[],"outcomes":[{"key":"out_1","group":"task_1","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hasPersonalEndings":false,"hiddenTable":[]},{"sceneKey":"scene_2","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_2","role":null}],"checks":[],"outcomes":[{"key":"out_2","group":"task_2","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hasPersonalEndings":false,"hiddenTable":[]}]}
+{"masterNotes":"N","skillTags":[],"heroTags":[],"relations":[],"variables":[],"endings":[{"key":"end_0","titleRu":"E-ru","titleEn":"E-en","priority":0,"conditions":[],"isFallback":false},{"key":"end_1","titleRu":"E-ru","titleEn":"E-en","priority":1,"conditions":[],"isFallback":true}],"scenes":[{"sceneKey":"scene_0","type":"CHECK","titleRu":"T-ru","titleEn":"T-en","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_0","role":null}],"checks":[],"outcomes":[{"key":"out_0","group":"task_0","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hasPersonalEndings":false,"hiddenTable":[]},{"sceneKey":"scene_1","type":"CHECK","titleRu":"T-ru","titleEn":"T-en","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_1","role":null}],"checks":[],"outcomes":[{"key":"out_1","group":"task_1","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hasPersonalEndings":false,"hiddenTable":[]},{"sceneKey":"scene_2","type":"CHECK","titleRu":"T-ru","titleEn":"T-en","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_2","role":null}],"checks":[],"outcomes":[{"key":"out_2","group":"task_2","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hasPersonalEndings":false,"hiddenTable":[]}]}
 \`\`\`
 
 ## Что вернуть сейчас
@@ -559,6 +562,7 @@ exports[`prompts, EXTENDED > match snapshots with no heroes > skeleton 1`] = `
 - Сцен: ровно 6, около 75 минут (около 13 минут на сцену), три акта.
 - Первая сцена - вступление типа STORY, последняя - финальная STORY: в ней нет бросков, только последнее решение группы.
 - Типы сцен: STORY (главное - сюжет) и CHECK (главное - испытание). Задания есть в каждой сцене.
+- \`title\` сцены: 2-5 слов о месте или событии, без номера и точки. Его видит только ведущий и по нему узнаёт сцену в списке.
 - Сцены линейны: текст каждой сцены верен при любом исходе любой предыдущей. Всё, что зависит от исхода, - только в тексте перехода этого исхода.
 
 ## Драма и NPC
@@ -727,6 +731,8 @@ exports[`prompts, EXTENDED > match snapshots with no heroes > skeleton 1`] = `
     {
       "sceneKey": "<ключ сцены>",
       "type": "CHECK",
+      "titleRu": "<название сцены>",
+      "titleEn": "<название сцены>",
       "summaryRu": "<суть сцены в 1-2 строки>",
       "summaryEn": "<суть сцены в 1-2 строки>",
       "focusRoles": [],
@@ -914,7 +920,7 @@ exports[`prompts, EXTENDED > match snapshots with no heroes > texts 1`] = `
 
 ## Проверенный каркас
 \`\`\`json
-{"masterNotes":"N","skillTags":[],"heroTags":[],"relations":[],"variables":[],"endings":[{"key":"end_0","titleRu":"E-ru","titleEn":"E-en","priority":0,"conditions":[],"isFallback":false},{"key":"end_1","titleRu":"E-ru","titleEn":"E-en","priority":1,"conditions":[],"isFallback":true}],"scenes":[{"sceneKey":"scene_0","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_0","role":null}],"checks":[],"outcomes":[{"key":"out_0","group":"task_0","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hasPersonalEndings":false,"hiddenTable":[]},{"sceneKey":"scene_1","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_1","role":null}],"checks":[],"outcomes":[{"key":"out_1","group":"task_1","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hasPersonalEndings":false,"hiddenTable":[]},{"sceneKey":"scene_2","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_2","role":null}],"checks":[],"outcomes":[{"key":"out_2","group":"task_2","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hasPersonalEndings":false,"hiddenTable":[]}]}
+{"masterNotes":"N","skillTags":[],"heroTags":[],"relations":[],"variables":[],"endings":[{"key":"end_0","titleRu":"E-ru","titleEn":"E-en","priority":0,"conditions":[],"isFallback":false},{"key":"end_1","titleRu":"E-ru","titleEn":"E-en","priority":1,"conditions":[],"isFallback":true}],"scenes":[{"sceneKey":"scene_0","type":"CHECK","titleRu":"T-ru","titleEn":"T-en","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_0","role":null}],"checks":[],"outcomes":[{"key":"out_0","group":"task_0","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hasPersonalEndings":false,"hiddenTable":[]},{"sceneKey":"scene_1","type":"CHECK","titleRu":"T-ru","titleEn":"T-en","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_1","role":null}],"checks":[],"outcomes":[{"key":"out_1","group":"task_1","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hasPersonalEndings":false,"hiddenTable":[]},{"sceneKey":"scene_2","type":"CHECK","titleRu":"T-ru","titleEn":"T-en","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_2","role":null}],"checks":[],"outcomes":[{"key":"out_2","group":"task_2","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hasPersonalEndings":false,"hiddenTable":[]}]}
 \`\`\`
 
 ## Что вернуть сейчас
@@ -1037,6 +1043,7 @@ exports[`prompts, STANDARD > match snapshots with heroes > skeleton 1`] = `
 - Сцен: ровно 6, около 75 минут (около 13 минут на сцену), три акта.
 - Первая сцена - вступление типа STORY, последняя - финальная STORY: в ней нет бросков, только последнее решение группы.
 - Типы сцен: STORY (главное - сюжет) и CHECK (главное - испытание). Задания есть в каждой сцене.
+- \`title\` сцены: 2-5 слов о месте или событии, без номера и точки. Его видит только ведущий и по нему узнаёт сцену в списке.
 - Сцены линейны: текст каждой сцены верен при любом исходе любой предыдущей. Всё, что зависит от исхода, - только в тексте перехода этого исхода.
 
 ## Драма и NPC
@@ -1223,6 +1230,8 @@ exports[`prompts, STANDARD > match snapshots with heroes > skeleton 1`] = `
     {
       "sceneKey": "<ключ сцены>",
       "type": "CHECK",
+      "titleRu": "<название сцены>",
+      "titleEn": "<название сцены>",
       "summaryRu": "<суть сцены в 1-2 строки>",
       "summaryEn": "<суть сцены в 1-2 строки>",
       "focusRoles": [
@@ -1404,7 +1413,7 @@ exports[`prompts, STANDARD > match snapshots with heroes > texts 1`] = `
 
 ## Проверенный каркас
 \`\`\`json
-{"masterNotes":"N","skillTags":[],"heroTags":[],"variables":[],"endings":[{"key":"end_0","titleRu":"E-ru","titleEn":"E-en","priority":0,"conditions":[],"isFallback":false},{"key":"end_1","titleRu":"E-ru","titleEn":"E-en","priority":1,"conditions":[],"isFallback":true}],"scenes":[{"sceneKey":"scene_0","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_0","role":null}],"checks":[],"outcomes":[{"key":"out_0","group":"task_0","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hasPersonalEndings":false},{"sceneKey":"scene_1","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_1","role":null}],"checks":[],"outcomes":[{"key":"out_1","group":"task_1","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hasPersonalEndings":false},{"sceneKey":"scene_2","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_2","role":null}],"checks":[],"outcomes":[{"key":"out_2","group":"task_2","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hasPersonalEndings":false}]}
+{"masterNotes":"N","skillTags":[],"heroTags":[],"variables":[],"endings":[{"key":"end_0","titleRu":"E-ru","titleEn":"E-en","priority":0,"conditions":[],"isFallback":false},{"key":"end_1","titleRu":"E-ru","titleEn":"E-en","priority":1,"conditions":[],"isFallback":true}],"scenes":[{"sceneKey":"scene_0","type":"CHECK","titleRu":"T-ru","titleEn":"T-en","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_0","role":null}],"checks":[],"outcomes":[{"key":"out_0","group":"task_0","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hasPersonalEndings":false},{"sceneKey":"scene_1","type":"CHECK","titleRu":"T-ru","titleEn":"T-en","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_1","role":null}],"checks":[],"outcomes":[{"key":"out_1","group":"task_1","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hasPersonalEndings":false},{"sceneKey":"scene_2","type":"CHECK","titleRu":"T-ru","titleEn":"T-en","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_2","role":null}],"checks":[],"outcomes":[{"key":"out_2","group":"task_2","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hasPersonalEndings":false}]}
 \`\`\`
 
 ## Что вернуть сейчас
@@ -1526,6 +1535,7 @@ exports[`prompts, STANDARD > match snapshots with no heroes > skeleton 1`] = `
 - Сцен: ровно 6, около 75 минут (около 13 минут на сцену), три акта.
 - Первая сцена - вступление типа STORY, последняя - финальная STORY: в ней нет бросков, только последнее решение группы.
 - Типы сцен: STORY (главное - сюжет) и CHECK (главное - испытание). Задания есть в каждой сцене.
+- \`title\` сцены: 2-5 слов о месте или событии, без номера и точки. Его видит только ведущий и по нему узнаёт сцену в списке.
 - Сцены линейны: текст каждой сцены верен при любом исходе любой предыдущей. Всё, что зависит от исхода, - только в тексте перехода этого исхода.
 
 ## Драма и NPC
@@ -1686,6 +1696,8 @@ exports[`prompts, STANDARD > match snapshots with no heroes > skeleton 1`] = `
     {
       "sceneKey": "<ключ сцены>",
       "type": "CHECK",
+      "titleRu": "<название сцены>",
+      "titleEn": "<название сцены>",
       "summaryRu": "<суть сцены в 1-2 строки>",
       "summaryEn": "<суть сцены в 1-2 строки>",
       "focusRoles": [],
@@ -1857,7 +1869,7 @@ exports[`prompts, STANDARD > match snapshots with no heroes > texts 1`] = `
 
 ## Проверенный каркас
 \`\`\`json
-{"masterNotes":"N","skillTags":[],"heroTags":[],"variables":[],"endings":[{"key":"end_0","titleRu":"E-ru","titleEn":"E-en","priority":0,"conditions":[],"isFallback":false},{"key":"end_1","titleRu":"E-ru","titleEn":"E-en","priority":1,"conditions":[],"isFallback":true}],"scenes":[{"sceneKey":"scene_0","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_0","role":null}],"checks":[],"outcomes":[{"key":"out_0","group":"task_0","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hasPersonalEndings":false},{"sceneKey":"scene_1","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_1","role":null}],"checks":[],"outcomes":[{"key":"out_1","group":"task_1","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hasPersonalEndings":false},{"sceneKey":"scene_2","type":"CHECK","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_2","role":null}],"checks":[],"outcomes":[{"key":"out_2","group":"task_2","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hasPersonalEndings":false}]}
+{"masterNotes":"N","skillTags":[],"heroTags":[],"variables":[],"endings":[{"key":"end_0","titleRu":"E-ru","titleEn":"E-en","priority":0,"conditions":[],"isFallback":false},{"key":"end_1","titleRu":"E-ru","titleEn":"E-en","priority":1,"conditions":[],"isFallback":true}],"scenes":[{"sceneKey":"scene_0","type":"CHECK","titleRu":"T-ru","titleEn":"T-en","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_0","role":null}],"checks":[],"outcomes":[{"key":"out_0","group":"task_0","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hasPersonalEndings":false},{"sceneKey":"scene_1","type":"CHECK","titleRu":"T-ru","titleEn":"T-en","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_1","role":null}],"checks":[],"outcomes":[{"key":"out_1","group":"task_1","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hasPersonalEndings":false},{"sceneKey":"scene_2","type":"CHECK","titleRu":"T-ru","titleEn":"T-en","summaryRu":"X-ru","summaryEn":"X-en","focusRoles":[],"tasks":[{"key":"task_2","role":null}],"checks":[],"outcomes":[{"key":"out_2","group":"task_2","labelRu":"L-ru","labelEn":"L-en","match":null,"effects":[]}],"illustrations":[],"isHazardous":false,"hasPersonalEndings":false}]}
 \`\`\`
 
 ## Что вернуть сейчас

@@ -89,6 +89,7 @@ export function SessionScenePanel({
             scene.contentRu,
             scene.contentEn,
           );
+          const title = pickLocalizedGameText(locale, scene.titleRu, scene.titleEn);
           const isNote = scene.type === SceneType.NOTE;
           const active = isSceneActive(scene);
           const pictureCount = scene.illustrations.filter((item) => item.imageUrl).length;
@@ -105,6 +106,7 @@ export function SessionScenePanel({
                 <div className="min-w-0 flex-1 space-y-1">
                   <p className="text-base font-semibold">
                     {t("sceneNumber", { order: scene.order })}
+                    {title ? `. ${title}` : null}
                     <span className="ml-2 text-sm font-normal text-muted">
                       {t(`sceneTypes.${scene.type}`)}
                     </span>

@@ -127,6 +127,8 @@ export type SkeletonOutcome = {
 export type SkeletonScene = {
   sceneKey: string;
   type: SceneType;
+  titleRu: string;
+  titleEn: string;
   summaryRu: string;
   summaryEn: string;
   /** Hero keys. */

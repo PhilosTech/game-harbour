@@ -121,6 +121,8 @@ const outcome = z.object({
 const scene = z.object({
   sceneKey: key,
   type: z.preprocess(upper, z.enum(SceneType)).optional(),
+  titleRu: text.optional(),
+  titleEn: text.optional(),
   summaryRu: text.optional(),
   summaryEn: text.optional(),
   focusRoles: list(key).optional(),

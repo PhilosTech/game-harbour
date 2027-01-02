@@ -70,7 +70,8 @@ export function SceneProgressTable({
                   <td className="py-2 pr-3">{scene.order}</td>
                   <td className="py-2 pr-3">
                     <span className="line-clamp-1">
-                      {pickLocalizedGameText(locale, scene.contentRu, scene.contentEn) || t(`sceneTypes.${scene.type}`)}
+                      {pickLocalizedGameText(locale, scene.titleRu, scene.titleEn) ||
+                        pickLocalizedGameText(locale, scene.contentRu, scene.contentEn) || t(`sceneTypes.${scene.type}`)}
                     </span>
                   </td>
                   <td className="py-2">

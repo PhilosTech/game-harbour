@@ -97,6 +97,8 @@ export type EditorRef = {
 export type EditorSceneDto = {
   id: string;
   sceneKey: string;
+  titleRu: string;
+  titleEn: string;
   order: number;
   type: "STORY" | "CHECK" | "NOTE";
   contentRu: string;

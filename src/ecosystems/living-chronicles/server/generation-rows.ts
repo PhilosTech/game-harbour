@@ -136,6 +136,8 @@ export function buildGenerationRows(skeleton: GameSkeleton, texts: GameTexts, sl
     const written = texts.scenes.find((item) => item.sceneKey === scene.sceneKey);
     return {
       sceneKey: scene.sceneKey,
+      titleRu: scene.titleRu,
+      titleEn: scene.titleEn,
       type: scene.type,
       contentRu: written?.contentRu ?? "",
       contentEn: written?.contentEn ?? "",

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { buildSceneStartedAction } from "@/ecosystems/living-chronicles/lib/console/console-actions";
 import { computeNowSteps } from "@/ecosystems/living-chronicles/lib/console/console-steps";
 import { listEchoes } from "@/session-engine/room-add-ons";
+import { pickLocalizedGameText } from "@/lib/game-content-i18n";
 import type { SessionSceneData } from "@/types/session-scene";
 import { AddOnsStatus } from "./add-ons-status";
 import { AbsentHeroesNote } from "./absent-heroes-note";
@@ -42,12 +43,14 @@ export function NowCard() {
   }
 
   const steps = computeNowSteps(scene, room, skippedGroups);
+  const title = pickLocalizedGameText(locale, scene.scene.titleRu, scene.scene.titleEn);
   const nextId = steps.find((step) => !step.done)?.id;
 
   return (
     <ConsolePanel id="console-now" title={t("title")}>
       <p className="text-sm text-muted">
         {t("currentScene", { order: scene.scene.order })}
+        {title ? <span className="text-foreground">. {title}</span> : null}
       </p>
       <ol className="space-y-2">
         {steps.map((step, index) => {

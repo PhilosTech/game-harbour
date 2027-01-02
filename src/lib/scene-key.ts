@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export const MAX_SCENE_TITLE_LENGTH = 80;
+
 export const sceneKeySchema = z
   .string()
   .trim()

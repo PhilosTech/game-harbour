@@ -6,7 +6,7 @@ import {
   updateGameSchema,
 } from "@/lib/game-content-i18n";
 import { db } from "@/lib/db";
-import { sceneKeySchema } from "@/lib/scene-key";
+import { MAX_SCENE_TITLE_LENGTH, sceneKeySchema } from "@/lib/scene-key";
 import { createUniqueGameSlug } from "@/lib/slug";
 import { copyGameImages, deleteReleasedImages, listSceneImageUrls } from "@/server/game-images";
 import { touchGame } from "@/server/touch-game";
@@ -85,9 +85,13 @@ export const createGameSchema = bilingualGameContentSchema;
 
 export { sceneKeySchema } from "@/lib/scene-key";
 
+const sceneTitleSchema = z.string().trim().max(MAX_SCENE_TITLE_LENGTH);
+
 export const createSceneSchema = z
   .object({
     sceneKey: sceneKeySchema,
+    titleRu: sceneTitleSchema.default(""),
+    titleEn: sceneTitleSchema.default(""),
     type: z.nativeEnum(SceneType).default(SceneType.STORY),
     hostOnlyNotes: z.string().trim().optional(),
   })
@@ -108,6 +112,9 @@ const sceneIllustrationInputSchema = z.object({
 
 export const updateSceneSchema = z
   .object({
+    // Omitted = left as stored.
+    titleRu: sceneTitleSchema.optional(),
+    titleEn: sceneTitleSchema.optional(),
     type: z.nativeEnum(SceneType),
     hostOnlyNotes: z.string().trim(),
     imageUrl: z.string().trim().max(2000).optional().default(""),
@@ -257,6 +264,8 @@ async function copyGame(
           gameId: game.id,
           order: scene.order,
           sceneKey: scene.sceneKey,
+          titleRu: scene.titleRu,
+          titleEn: scene.titleEn,
           type: scene.type,
           contentRu: scene.contentRu,
           contentEn: scene.contentEn,
@@ -730,6 +739,8 @@ export async function createGameScene(
       sceneKey: data.sceneKey,
       order: (lastScene?.order ?? 0) + 1,
       type: data.type,
+      titleRu: data.titleRu,
+      titleEn: data.titleEn,
       contentRu: data.contentRu,
       contentEn: data.contentEn,
       hostOnlyNotes: data.hostOnlyNotes || null,
@@ -840,6 +851,8 @@ export async function updateGameScene(
       where: { id: sceneId },
       data: {
         type: data.type,
+        titleRu: data.titleRu,
+        titleEn: data.titleEn,
         contentRu: data.contentRu,
         contentEn: data.contentEn,
         hostOnlyNotes: data.hostOnlyNotes,

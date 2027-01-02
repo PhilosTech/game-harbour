@@ -67,6 +67,8 @@ function textProblems(skeleton: GameSkeleton, context: ImportContext): ImportPro
     ]),
     ...skeleton.endings.flatMap((ending) => missingTexts(ending, "title", `endings.${ending.key}`, languages)),
     ...skeleton.scenes.flatMap((scene) => [
+      // The console falls back to the scene number, so a missing title does not block saving.
+      ...missingTexts(scene, "title", scene.sceneKey, languages).map((item) => ({ ...item, severity: "warning" as const })),
       ...missingTexts(scene, "summary", scene.sceneKey, languages),
       ...scene.hiddenTable.flatMap((row) =>
         missingTexts(row, "text", `${scene.sceneKey}.hiddenTable.${row.min}-${row.max}`, languages),

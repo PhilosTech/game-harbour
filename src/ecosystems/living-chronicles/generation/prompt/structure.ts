@@ -34,6 +34,10 @@ export function buildStructureRules({ t, params }: PromptContext): string {
     t("- Первая сцена - вступление типа STORY, последняя - финальная STORY: в ней нет бросков, только последнее решение группы.", "- The first scene is a STORY opening, the last is a STORY finale: no rolls, only the group's last decision."),
     t("- Типы сцен: STORY (главное - сюжет) и CHECK (главное - испытание). Задания есть в каждой сцене.", "- Scene types: STORY (led by the story) and CHECK (led by a trial). Every scene has tasks."),
     t(
+      "- `title` сцены: 2-5 слов о месте или событии, без номера и точки. Его видит только ведущий и по нему узнаёт сцену в списке.",
+      "- Scene `title`: 2-5 words about the place or the event, with no number or full stop. Only the host sees it, to recognise the scene in the list.",
+    ),
+    t(
       "- Сцены линейны: текст каждой сцены верен при любом исходе любой предыдущей. Всё, что зависит от исхода, - только в тексте перехода этого исхода.",
       "- Scenes are linear: each scene text stays true whatever happened before. Anything that depends on an outcome goes only into that outcome's transition text.",
     ),

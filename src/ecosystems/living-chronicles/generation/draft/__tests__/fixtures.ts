@@ -34,6 +34,8 @@ const heat = { variableKey: "heat", op: "add", value: -1 };
 const scene = (sceneKey: string) => ({
   sceneKey,
   type: "CHECK",
+  titleRu: "Сцена",
+  titleEn: "Scene",
   summaryRu: "Кратко",
   summaryEn: "Short",
   focusRoles: ["engineer"],

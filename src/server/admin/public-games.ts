@@ -58,6 +58,8 @@ export async function getPublicGame(gameId: string) {
         orderBy: { order: "asc" },
         select: {
           id: true,
+          titleRu: true,
+          titleEn: true,
           contentRu: true,
           contentEn: true,
           imageUrl: true,

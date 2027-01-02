@@ -108,6 +108,7 @@ export function buildSkeletonSample(context: PromptContext): object {
       {
         sceneKey: t("<ключ сцены>", "<scene key>"),
         type: "CHECK",
+        ...localised(context, "title", t("<название сцены>", "<scene title>")),
         ...localised(context, "summary", t("<суть сцены в 1-2 строки>", "<scene gist in 1-2 lines>")),
         focusRoles: hasHeroes ? [roleKey] : [],
         tasks: [

@@ -54,6 +54,8 @@ export function skeleton(sceneCount: number, endingCount = 2): GameSkeleton {
     scenes: Array.from({ length: sceneCount }, (_, index) => ({
       sceneKey: `scene_${index}`,
       type: "CHECK",
+      titleRu: "T-ru",
+      titleEn: "T-en",
       summaryRu: "X-ru",
       summaryEn: "X-en",
       focusRoles: [],

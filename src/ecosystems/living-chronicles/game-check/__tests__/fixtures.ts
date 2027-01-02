@@ -23,6 +23,8 @@ export function scene(sceneKey: string, order: number, heroKeys: string[]): Edit
     sceneKey,
     order,
     type: "STORY",
+    titleRu: "",
+    titleEn: "",
     contentRu: "text",
     contentEn: "text",
     hostOnlyNotes: null,

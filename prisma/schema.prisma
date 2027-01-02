@@ -316,6 +316,9 @@ model GameScene {
   gameId         String
   order          Int
   sceneKey       String
+  // names the scene for the host; players never see it
+  titleRu        String    @default("")
+  titleEn        String    @default("")
   type           SceneType @default(STORY)
   contentRu      String    @db.Text
   contentEn      String    @db.Text
