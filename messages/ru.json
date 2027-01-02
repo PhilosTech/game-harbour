@@ -481,13 +481,15 @@
     "verdictFailure": "{name} - провал",
     "verdictScale": "{name} - бросок",
     "taskOptions": "Что делаете? Выберите:",
-    "taskDone": "Сделано",
     "taskChoiceFailed": "Выбор не сохранился. Попробуйте ещё раз.",
     "taskChoiceBack": "Назад",
     "taskChoiceConfirm": "Подтвердить",
     "taskChoiceWait": "Сейчас бросает другой герой. Подтвердить можно сразу после него.",
     "changeWay": "Выбрать другое действие",
-    "changeWayFailed": "Не получилось вернуться к выбору. Попробуйте ещё раз."
+    "changeWayFailed": "Не получилось вернуться к выбору. Попробуйте ещё раз.",
+    "storyLogButton": "Что было: {count}",
+    "storyLogTitle": "Что уже произошло",
+    "storyLogScene": "Сцена {order}"
   },
   "gameEditor": {
     "stateTitle": "Состояние игры",
@@ -849,7 +851,11 @@
       "askForRoll": "Бросок сцены",
       "number": "Задание {number}",
       "forHero": "для героя: {hero}",
-      "forAnyone": "для любого героя"
+      "forAnyone": "для любого героя",
+      "open": "Открыть",
+      "close": "Свернуть",
+      "done": "Готово",
+      "skippedShort": "пропущено"
     },
     "noReply": "Сервер не ответил. Проверьте связь и посмотрите, сработало ли действие, прежде чем повторять.",
     "plan": {

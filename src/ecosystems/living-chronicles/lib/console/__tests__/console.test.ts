@@ -8,7 +8,7 @@ import { formatMissing, traitLabelFor } from "../console-labels";
 import { buildConsoleScene, findGroupRollEventId } from "../console-scene";
 import { successChance } from "../console-dice";
 import { computeNowSteps } from "../console-steps";
-import { assignStandIns, buildConsoleTasks, isTaskDone } from "../console-tasks";
+import { assignStandIns, autoOpenTaskIds, buildConsoleTasks, isTaskDone } from "../console-tasks";
 
 function scene(order: number, overrides: Partial<SessionSceneData> = {}): SessionSceneData {
   return {
@@ -155,6 +155,19 @@ describe("buildConsoleTasks", () => {
     expect(first.settled?.group).toBe("g2");
     expect([isTaskDone(first, new Set()), isTaskDone(second, new Set())]).toEqual([true, false]);
     expect(isTaskDone(second, new Set(["vote"]))).toBe(true);
+  });
+
+  it("opens the task being played, else the one just settled, else the next", () => {
+    const open = (state: RoomState, skipped: string[] = []) => [
+      ...autoOpenTaskIds(buildConsoleTasks(buildConsoleScene(state, taskScenes)!), state, new Set(skipped)),
+    ];
+    const state = room();
+    expect(open(state)).toEqual(["t1"]);
+    expect(open(state, ["g1", "g2"])).toEqual(["t2"]);
+    state.appliedOutcomes = [{ eventId: "e1", sceneKey: "scene_1", group: "g2", outcomeId: "o1" }];
+    expect(open(state)).toEqual(["t1"]);
+    state.activeScene = { ...state.activeScene!, visibleTasks: [{ id: "t1", text: "" }, { id: "t2", text: "" }] };
+    expect(open(state)).toEqual(["t2"]);
   });
 
   it("links the latest roll of a group", () => {

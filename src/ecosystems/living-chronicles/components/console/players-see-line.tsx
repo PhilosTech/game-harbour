@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { buildHideAllButBackground } from "@/ecosystems/living-chronicles/lib/console/console-actions";
+import { isTaskClosed } from "@/session-engine/room-tasks";
 import { useHostConsole } from "./console-context";
 import { buttonClass } from "./console-styles";
 
@@ -17,6 +18,7 @@ export function PlayersSeeLine() {
   if (active?.imageUrl) items.push(t("background"));
   if (active?.textVisible) items.push(t("text"));
   for (const task of active?.visibleTasks ?? []) {
+    if (active && isTaskClosed(room, active.sceneKey, task.id)) continue;
     items.push(t("task", { number: tasks.findIndex((item) => item.id === task.id) + 1 }));
   }
   for (const picture of active?.visibleIllustrations ?? []) {

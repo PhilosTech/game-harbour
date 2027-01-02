@@ -9,6 +9,7 @@ type SceneMainContentProps = {
   activeScene: ActiveSceneState | null;
   /** The latest text the host has shown; see useMainTextSlot. */
   mainText: MainTextItem | null;
+  hasOpenTasks: boolean;
   isOnImage: boolean;
 };
 
@@ -22,6 +23,7 @@ const NARRATION_KICKER_KEYS = {
 export function SceneMainContent({
   activeScene,
   mainText,
+  hasOpenTasks,
   isOnImage,
 }: SceneMainContentProps) {
   const t = useTranslations("session");
@@ -31,7 +33,7 @@ export function SceneMainContent({
   const showWaitingBeat =
     !mainText &&
     !hasIllustrations &&
-    (activeScene?.visibleTasks.length ?? 0) === 0;
+    !hasOpenTasks;
   const kicker =
     mainText && mainText.kind !== "scene"
       ? tStage(NARRATION_KICKER_KEYS[mainText.kind])

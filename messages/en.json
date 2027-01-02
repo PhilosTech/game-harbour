@@ -481,13 +481,15 @@
     "verdictFailure": "{name} - failure",
     "verdictScale": "{name} - roll",
     "taskOptions": "What do you do? Choose:",
-    "taskDone": "Done",
     "taskChoiceFailed": "Couldn't save your choice. Please try again.",
     "taskChoiceBack": "Back",
     "taskChoiceConfirm": "Confirm",
     "taskChoiceWait": "Another hero is rolling. You can confirm right after them.",
     "changeWay": "Choose another action",
-    "changeWayFailed": "Couldn't go back to the choice. Please try again."
+    "changeWayFailed": "Couldn't go back to the choice. Please try again.",
+    "storyLogButton": "So far: {count}",
+    "storyLogTitle": "What has happened",
+    "storyLogScene": "Scene {order}"
   },
   "gameEditor": {
     "stateTitle": "Game state",
@@ -849,7 +851,11 @@
       "askForRoll": "The scene's roll",
       "number": "Task {number}",
       "forHero": "for the hero: {hero}",
-      "forAnyone": "for any hero"
+      "forAnyone": "for any hero",
+      "open": "Open",
+      "close": "Close",
+      "done": "Done",
+      "skippedShort": "skipped"
     },
     "noReply": "The server did not answer. Check your connection and whether the action went through before trying again.",
     "plan": {

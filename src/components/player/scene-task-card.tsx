@@ -35,7 +35,6 @@ function roleIn(task: SortedStageTask, context: TaskCardContext): TaskRole {
 
 /** One task as this player sees it: their part in it, the text and what they can do. */
 export function SceneTaskCard({ task, context }: { task: SortedStageTask; context: TaskCardContext }) {
-  const t = useTranslations("playerStage");
   const tRoles = useTranslations("taskRoles");
   const { onChooseWay, onOfferHelp, playerId, helplessHeroSlotIds = [] } = context;
   const role = roleIn(task, context);
@@ -46,27 +45,19 @@ export function SceneTaskCard({ task, context }: { task: SortedStageTask; contex
   return (
     <li
       className={`rounded-xl border px-3 py-2.5 ${
-        task.isDone
-          ? "border-border bg-white/5 opacity-60"
-          : task.isOwn
-            ? "border-accent bg-accent/15"
-            : "border-border bg-white/5"
+        task.isOwn ? "border-accent bg-accent/15" : "border-border bg-white/5"
       }`}
     >
-      {task.isDone ? (
-        <p className="mb-1 text-xs font-semibold text-emerald-300">✓ {t("taskDone")}</p>
-      ) : (
-        <TaskRoleNote
-          task={task}
-          role={role}
-          playerId={playerId}
-          ownHeroSlotId={context.ownHeroSlotId}
-          rollerNameOf={context.rollerNameOf}
-          heroNameOf={context.heroNameOf}
-        />
-      )}
+      <TaskRoleNote
+        task={task}
+        role={role}
+        playerId={playerId}
+        ownHeroSlotId={context.ownHeroSlotId}
+        rollerNameOf={context.rollerNameOf}
+        heroNameOf={context.heroNameOf}
+      />
       <p className="whitespace-pre-wrap text-base leading-relaxed">{task.text}</p>
-      {task.isDone ? null : role === "advise" && onChooseWay ? (
+      {role === "advise" && onChooseWay ? (
         <TaskVote task={task} onVote={onChooseWay} />
       ) : (
         <TaskOptions
@@ -75,10 +66,10 @@ export function SceneTaskCard({ task, context }: { task: SortedStageTask; contex
           onChoose={role === "decide" ? onChooseWay : undefined}
         />
       )}
-      {role === "offer" && onOfferHelp && playerId && !task.isDone ? (
+      {role === "offer" && onOfferHelp && playerId ? (
         <HelpOffer taskId={task.id} isOffered={task.helpers?.includes(playerId) ?? false} onOffer={onOfferHelp} />
       ) : null}
-      {isHelpless && !task.isDone ? <p className="mt-2 text-sm text-muted">{tRoles("conflict")}</p> : null}
+      {isHelpless ? <p className="mt-2 text-sm text-muted">{tRoles("conflict")}</p> : null}
     </li>
   );
 }

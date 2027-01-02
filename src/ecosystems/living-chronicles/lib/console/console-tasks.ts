@@ -59,6 +59,31 @@ export function isRequestFor(item: ConsoleTask, request: CheckRequest | null): b
   return Boolean(request?.checkId && item.ways.some((way) => way.id === request.checkId));
 }
 
+export type TaskPhase = "idle" | "active" | "settled" | "skipped";
+
+export function taskPhase(item: ConsoleTask, room: RoomState, skippedGroups: ReadonlySet<string>): TaskPhase {
+  if (item.settled) return "settled";
+  if (taskGroupKeys(item).length > 0 && isTaskDone(item, skippedGroups)) return "skipped";
+  const isOnPhones = room.activeScene?.visibleTasks.some((task) => task.id === item.task?.id) ?? false;
+  const isRolled = item.lastRoll !== null || isRequestFor(item, room.pendingCheck) || isRequestFor(item, room.pairedCheck);
+  return isOnPhones || isRolled ? "active" : "idle";
+}
+
+/**
+ * The tasks worth the space: those being played, else the one just settled (its text is being read
+ * aloud), else the next one.
+ */
+export function autoOpenTaskIds(items: ConsoleTask[], room: RoomState, skippedGroups: ReadonlySet<string>): Set<string> {
+  const inPhase = (phase: TaskPhase) => items.filter((item) => taskPhase(item, room, skippedGroups) === phase);
+  const active = inPhase("active");
+  if (active.length > 0) return new Set(active.map((item) => item.id));
+  const appliedAt = (item: ConsoleTask) =>
+    room.appliedOutcomes.findIndex((applied) => applied.eventId === item.settled?.applied?.eventId);
+  const lastSettled = inPhase("settled").sort((a, b) => appliedAt(a) - appliedAt(b)).at(-1);
+  const current = lastSettled ?? inPhase("idle")[0];
+  return new Set(current ? [current.id] : []);
+}
+
 /**
  * Who stands in for the roles nobody took, by task id: the hero with the fewest tasks in the
  * scene, then the best suited. A roll already made keeps its roller.

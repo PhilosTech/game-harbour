@@ -120,6 +120,9 @@ export type LocalizedText = { textRu: string; textEn: string };
 
 export type InventoryItem = { key: string; labelRu: string; labelEn: string; isUsed: boolean };
 
+/** A consequence the host has shown, kept for the players to reread. */
+export type StoryLogEntry = LocalizedText & { id: string; sceneOrder: number };
+
 export type NarrationKind = "transition" | "ending" | "personal" | "alternative";
 
 export type Narration = {
@@ -229,6 +232,8 @@ export type RoomState = {
   heroSheet: HeroSheet | null;
   /** Filled only in the state sent to players; the host derives it. */
   inventory: InventoryItem[];
+  /** Filled only in the state sent to players. */
+  storyLog: StoryLogEntry[];
 };
 
 /** Sent only to the host channel; everything else is broadcast to the whole room. */
@@ -291,5 +296,6 @@ export function createInitialRoomState(
     forecast: null,
     heroSheet: null,
     inventory: [],
+    storyLog: [],
   };
 }

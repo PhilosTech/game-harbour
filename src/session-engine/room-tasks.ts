@@ -5,14 +5,16 @@ import type { RoomEventPayload, RoomState } from "./room-events";
 import { findSceneGameData } from "./room-game";
 import { findChangeableRoll, isWayConfirmed, planWayRoll, taskRollerId } from "./room-task-roll";
 
-/** True when one of the task's ways, or its decision, already has an outcome. */
-export function isTaskSettled(state: RoomState, sceneKey: string, taskId: string): boolean {
+/** True when one of the task's ways, or its decision, already has an outcome, or the host skipped them all. */
+export function isTaskClosed(state: RoomState, sceneKey: string, taskId: string): boolean {
   const scene = findSceneGameData(state.game, sceneKey);
   const key = scene?.tasks?.find((task) => task.id === taskId)?.key;
   if (!scene || !key) return false;
-  const groups = scene.checks.filter((check) => check.taskKey === key).map((check) => check.group);
-  return state.appliedOutcomes.some(
-    (applied) => applied.sceneKey === sceneKey && (groups.length > 0 ? groups.includes(applied.group) : applied.group === key),
+  const ways = scene.checks.filter((check) => check.taskKey === key).map((check) => check.group);
+  const groups = ways.length > 0 ? ways : [key];
+  return (
+    groups.every((group) => state.skippedGroups.includes(group)) ||
+    state.appliedOutcomes.some((applied) => applied.sceneKey === sceneKey && groups.includes(applied.group))
   );
 }
 
@@ -39,7 +41,7 @@ export function planTaskChoice(
   if (!open) return planError("Task is not open");
   const { sceneKey, task } = open;
   if (!Number.isInteger(optionIndex) || task.options?.[optionIndex] === undefined) return planError("Unknown option");
-  if (isTaskSettled(state, sceneKey, taskId)) return planError("Too late to choose");
+  if (isTaskClosed(state, sceneKey, taskId)) return planError("Too late to choose");
 
   const rollerId = taskRollerId(state, task);
   const isChooser = rollerId ? rollerId === playerId : task.heroSlotId !== undefined;
@@ -56,7 +58,7 @@ export function planWayChange(state: RoomState, playerId: string, taskId: string
   const open = findOpenTask(state, taskId);
   if (!open) return planError("Task is not open");
   const request = findChangeableRoll(state, open.task, playerId);
-  if (!request || isTaskSettled(state, open.sceneKey, taskId)) return planError("Too late to change");
+  if (!request || isTaskClosed(state, open.sceneKey, taskId)) return planError("Too late to change");
   return { ok: true, events: [{ type: "check_cancelled", requestId: request.requestId }] };
 }
 
@@ -67,7 +69,7 @@ export function planHelpOffer(state: RoomState, playerId: string, taskId: string
   const { sceneKey, task } = open;
   const owner = state.players.find((player) => task.heroSlotId && player.character?.heroSlotId === task.heroSlotId);
   if (!task.heroSlotId || owner?.id === playerId) return { ok: false, error: "Not a task to help with" };
-  if (isTaskSettled(state, sceneKey, taskId) || (offered && isWayConfirmed(state, task))) {
+  if (isTaskClosed(state, sceneKey, taskId) || (offered && isWayConfirmed(state, task))) {
     return { ok: false, error: "Too late to help" };
   }
   if (offered && owner && !canHelp(state, owner.id, playerId)) {

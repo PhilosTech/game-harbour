@@ -25,6 +25,9 @@ type PlayerSceneStageProps = {
   canOpenCharacter?: boolean;
   characterButtonLabel?: string;
   characterButtonShortLabel?: string;
+  /** Undefined until there is something to reread. */
+  onOpenStoryLog?: () => void;
+  storyLogButtonLabel?: string;
 };
 
 // Layers bottom to top: background, header + state strip + scene column, check card, task sheet, bottom bar.
@@ -43,13 +46,21 @@ export function PlayerSceneStage({
   canOpenCharacter,
   characterButtonLabel,
   characterButtonShortLabel,
+  onOpenStoryLog,
+  storyLogButtonLabel,
 }: PlayerSceneStageProps) {
   const hasBackground = Boolean(activeScene?.imageUrl);
-  const visibleTasks = activeScene?.visibleTasks ?? [];
+  // A finished task leaves the list: its result is the main text, then the story log.
+  const openTasks = activeScene?.visibleTasks.filter((task) => !task.isDone) ?? [];
   const hasCharacterButton = Boolean(
     canOpenCharacter && onOpenCharacter && characterButtonLabel,
   );
-  const hasBottomBar = hasCharacterButton;
+  const hasBottomBar = hasCharacterButton || Boolean(onOpenStoryLog);
+  const barButtonClass = `min-h-11 flex-1 rounded-xl px-3 text-xs font-medium sm:text-sm ${
+    hasBackground
+      ? "border border-white/30 bg-black/40 text-white backdrop-blur-sm hover:bg-black/55 active:bg-black/60"
+      : "border border-border bg-white/6 hover:border-accent active:border-accent active:bg-white/12"
+  }`;
 
   return (
     <div className="fixed inset-0 z-40 flex flex-col overflow-hidden">
@@ -83,28 +94,26 @@ export function PlayerSceneStage({
         <SceneMainContent
           activeScene={activeScene}
           mainText={mainText}
+          hasOpenTasks={openTasks.length > 0}
           isOnImage={hasBackground}
         />
 
         {checkCard}
 
-        {visibleTasks.length > 0 ? (
-          <SceneTaskSheet tasks={visibleTasks} context={taskContext} />
+        {openTasks.length > 0 ? (
+          <SceneTaskSheet tasks={openTasks} context={taskContext} />
         ) : null}
       </div>
 
       {hasBottomBar ? (
         <div className="relative z-20 flex shrink-0 items-end gap-2 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          {onOpenStoryLog ? (
+            <button type="button" onClick={onOpenStoryLog} className={barButtonClass}>
+              {storyLogButtonLabel}
+            </button>
+          ) : null}
           {hasCharacterButton ? (
-            <button
-              type="button"
-              onClick={onOpenCharacter}
-              className={`min-h-11 flex-1 rounded-xl px-3 text-xs font-medium sm:text-sm ${
-                hasBackground
-                  ? "border border-white/30 bg-black/40 text-white backdrop-blur-sm hover:bg-black/55 active:bg-black/60"
-                  : "border border-border bg-white/6 hover:border-accent active:border-accent active:bg-white/12"
-              }`}
-            >
+            <button type="button" onClick={onOpenCharacter} className={barButtonClass}>
               {characterButtonShortLabel ?? characterButtonLabel}
             </button>
           ) : null}

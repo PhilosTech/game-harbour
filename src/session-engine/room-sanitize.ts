@@ -2,8 +2,9 @@ import type { VariableValues } from "@/ecosystems/living-chronicles/game-state";
 import type { HeroSheet, RoomState } from "./room-events";
 import { listFoundItems, listGoals } from "./room-add-ons";
 import type { RoomGameData } from "./room-game";
+import { buildStoryLog } from "./room-story-log";
 import { findChangeableRoll, findPartnerId, findTaskTeam, isWayConfirmed, taskRollerId } from "./room-task-roll";
-import { isTaskSettled } from "./room-tasks";
+import { isTaskClosed } from "./room-tasks";
 
 function sanitizeGameData(game: RoomGameData): RoomGameData {
   return {
@@ -35,23 +36,23 @@ function toPlayerTasks(state: RoomState, playerId?: string): RoomState["activeSc
     visibleTasks: scene.visibleTasks.map((fullTask) => {
       const { votes, optionIds: _hostOnly, chosenOption, ...task } = fullTask;
       const rollerId = taskRollerId(state, task);
-      const isSettled = isTaskSettled(state, scene.sceneKey, task.id);
+      const isClosed = isTaskClosed(state, scene.sceneKey, task.id);
       const { helperIds, isGroupRoll } = findTaskTeam(state, scene.sceneKey, fullTask);
       const partnerId = findPartnerId(state, scene.sceneKey, task.id);
       const ownVote = playerId ? votes?.[playerId] : undefined;
       return {
         ...task,
         ...(rollerId ? { rollerId } : {}),
-        ...(isSettled ? { isDone: true } : {}),
+        ...(isClosed ? { isDone: true } : {}),
         ...(helperIds.length > 0 ? { helperIds } : {}),
         ...(isGroupRoll ? { isGroupRoll } : {}),
         ...(partnerId ? { partnerId } : {}),
-        ...(playerId && !isSettled && findChangeableRoll(state, fullTask, playerId) ? { canChangeWay: true } : {}),
+        ...(playerId && !isClosed && findChangeableRoll(state, fullTask, playerId) ? { canChangeWay: true } : {}),
         ...(votes
           ? { voteCounts: task.options?.map((_, index) => Object.values(votes).filter((vote) => vote === index).length) }
           : {}),
         // Others learn about the choice only while it stands.
-        ...(chosenOption !== undefined && (!rollerId || rollerId === playerId || isSettled || isWayConfirmed(state, fullTask))
+        ...(chosenOption !== undefined && (!rollerId || rollerId === playerId || isClosed || isWayConfirmed(state, fullTask))
           ? { chosenOption }
           : {}),
         ...(ownVote !== undefined ? { ownVote } : {}),
@@ -106,5 +107,6 @@ export function sanitizeStateForPlayers(state: RoomState, playerId?: string): Ro
     forecast: null,
     heroSheet: playerId ? buildHeroSheet(state, playerId) : null,
     inventory: listFoundItems(state).map(({ item: { key, labelRu, labelEn }, isUsed }) => ({ key, labelRu, labelEn, isUsed })),
+    storyLog: buildStoryLog(state),
   };
 }

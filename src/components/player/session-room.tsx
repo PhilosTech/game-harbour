@@ -8,6 +8,7 @@ import { CheckPromptCard } from "@/ecosystems/living-chronicles/components/playe
 import { CheckVerdictLayer } from "@/ecosystems/living-chronicles/components/player/check-verdict-layer";
 import { PlayerItems } from "@/ecosystems/living-chronicles/components/player/player-items";
 import { PlayerVariablesStrip } from "@/ecosystems/living-chronicles/components/player/player-variables-strip";
+import { StoryLogModal } from "@/ecosystems/living-chronicles/components/player/story-log-modal";
 import { usePlayerStageContent } from "@/ecosystems/living-chronicles/components/player/use-player-stage-content";
 import { clearPlayerSession } from "@/lib/player-session-storage";
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
@@ -37,6 +38,7 @@ export function SessionRoom({
   const t = useTranslations("session");
   const tp = useTranslations("play");
   const tRoles = useTranslations("taskRoles");
+  const tStage = useTranslations("playerStage");
   const router = useRouter();
   const {
     roomState,
@@ -53,6 +55,7 @@ export function SessionRoom({
     playerId,
   });
   const [isCardOpen, setIsCardOpen] = useState(false);
+  const [isStoryLogOpen, setIsStoryLogOpen] = useState(false);
   const stageContent = usePlayerStageContent(roomState, playerId, locale);
 
   const self = roomState?.players.find((player) => player.id === playerId);
@@ -77,6 +80,7 @@ export function SessionRoom({
     myCharacter.rolledTraits.length > 0;
   const activeScene = roomState?.activeScene ?? null;
   const hasBackground = Boolean(activeScene?.imageUrl);
+  const storyLog = roomState?.storyLog ?? [];
   const changeableTask = activeScene?.visibleTasks.find((task) => task.canChangeWay);
   const hasPhoneHelp = roomState ? hasAddOn(roomState.game, "PHONE_HELP") : false;
 
@@ -162,6 +166,8 @@ export function SessionRoom({
           characterButtonLabel={tp("myCharacterCard")}
           characterButtonShortLabel={tp("myCharacterCardShort")}
           onOpenCharacter={() => setIsCardOpen(true)}
+          onOpenStoryLog={storyLog.length > 0 ? () => setIsStoryLogOpen(true) : undefined}
+          storyLogButtonLabel={tStage("storyLogButton", { count: storyLog.length })}
         />
 
         {error ? (
@@ -177,6 +183,8 @@ export function SessionRoom({
           verdict={stageContent.verdict}
           rollerNameOf={stageContent.rollerNameOf}
         />
+
+        <StoryLogModal entries={storyLog} isOpen={isStoryLogOpen} onClose={() => setIsStoryLogOpen(false)} />
 
         {myCharacter && canShowCard ? (
           <MyCharacterModal

@@ -1,23 +1,32 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useId } from "react";
 import { buildTaskVisibilityAction, listTaskChoices } from "@/ecosystems/living-chronicles/lib/console/console-actions";
-import { heroSlotLabel } from "@/ecosystems/living-chronicles/lib/console/console-labels";
 import { isTaskDone, taskGroupKeys, type ConsoleTask } from "@/ecosystems/living-chronicles/lib/console/console-tasks";
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
 import { AppliedOutcomeCard } from "./applied-outcome-card";
 import { useHostConsole } from "./console-context";
-import { badgeClass, buttonClass, primaryButtonClass } from "./console-styles";
+import { buttonClass, primaryButtonClass } from "./console-styles";
 import { useRollBreakdown } from "./roll-result";
+import { TaskCardHeader } from "./task-card-header";
 import { TaskOutcomes } from "./task-outcomes";
 import { TaskPlan } from "./task-plan";
 import { TaskRoll } from "./task-roll";
 
+type TaskCardProps = {
+  item: ConsoleTask;
+  standInId: string | null;
+  isOpen: boolean;
+  onToggle: () => void;
+};
+
 /** One task from the action to its consequence. */
-export function TaskCard({ item, standInId }: { item: ConsoleTask; standInId: string | null }) {
+export function TaskCard({ item, standInId, isOpen, onToggle }: TaskCardProps) {
+  const bodyId = useId();
   const t = useTranslations("hostConsole.tasks");
   const tAddOns = useTranslations("addOns.console");
-  const { room, scene, locale, run, isBusy, skippedGroups, setGroupsSkipped } = useHostConsole();
+  const { room, locale, run, isBusy, skippedGroups, setGroupsSkipped } = useHostConsole();
   const breakdown = useRollBreakdown();
   const { task, settled, lastRoll } = item;
   const groups = taskGroupKeys(item);
@@ -27,8 +36,6 @@ export function TaskCard({ item, standInId }: { item: ConsoleTask; standInId: st
   const shown = item.ways.length > 0 && !visibleTask?.optionIds ? undefined : visibleTask;
   const toggleVisible = buildTaskVisibilityAction(item, !shown, locale);
   const applied = settled?.outcomes.find((outcome) => outcome.id === settled.applied?.outcomeId);
-  const number = (scene?.scene.tasks.findIndex((other) => other.id === task?.id) ?? -1) + 1;
-  const heroLabel = heroSlotLabel(task?.heroSlotId ?? null, room.lobby, locale);
   const votes = Object.values(visibleTask?.votes ?? {});
   const voteLines = listTaskChoices(item, locale).map((choice, index) =>
     tAddOns("voteLine", { option: choice.label, count: votes.filter((vote) => vote === index).length }),
@@ -45,48 +52,44 @@ export function TaskCard({ item, standInId }: { item: ConsoleTask; standInId: st
   const tone = settled ? "border-emerald-500/50" : isSkipped ? "border-border opacity-70" : "border-border";
 
   return (
-    <li className={`space-y-3 rounded-xl border p-3 ${tone}`}>
-      <div className="space-y-1">
-        <p className="flex flex-wrap items-center gap-2 text-xs">
-          {number > 0 ? <span className="text-sm font-semibold">{t("number", { number })}</span> : null}
-          <span className={`${badgeClass} bg-accent/15 font-medium text-accent`}>
-            {heroLabel ? t("forHero", { hero: heroLabel }) : item.ways.length > 0 ? t("forAnyone") : t("group")}
-          </span>
-          {visibleTask ? <span className="text-muted">{t("visible")}</span> : null}
-        </p>
-        <p className="whitespace-pre-wrap text-base leading-relaxed">{text}</p>
-        {votes.length > 0 ? <p className="text-sm">{tAddOns("votes", { votes: voteLines.join(", ") })}</p> : null}
+    <li className={`space-y-3 rounded-xl border px-3 pb-3 pt-1 ${tone}`}>
+      <div>
+        <TaskCardHeader item={item} bodyId={bodyId} isOpen={isOpen} onToggle={onToggle} />
+        <p className={`whitespace-pre-wrap text-base leading-relaxed ${isOpen ? "" : "line-clamp-2 text-muted"}`}>{text}</p>
+        {isOpen && votes.length > 0 ? <p className="text-sm">{tAddOns("votes", { votes: voteLines.join(", ") })}</p> : null}
       </div>
 
-      {lastRoll ? <p className="text-sm font-semibold">{breakdown(lastRoll.check)}</p> : null}
-      {isSkipped ? (
-        <>
-          <p className="text-sm text-muted">{t("skipped")}</p>
-          <div className="flex flex-wrap gap-2">{skipButton}</div>
-        </>
-      ) : item.ways.length > 0 ? (
-        <TaskRoll item={item} standInId={standInId} shown={shown} skipButton={skipButton} />
-      ) : settled?.applied && applied ? (
-        <AppliedOutcomeCard outcome={applied} eventId={settled.applied.eventId} />
-      ) : (
-        <>
-          <TaskPlan item={item} />
-          <div className="flex flex-wrap gap-2">
-            {toggleVisible ? (
-              <button
-                type="button"
-                className={shown ? buttonClass : primaryButtonClass}
-                disabled={isBusy}
-                onClick={() => void run(toggleVisible)}
-              >
-                {shown ? t("hide") : t("show")}
-              </button>
-            ) : null}
-            {skipButton}
-          </div>
-          {groups.length > 0 ? <TaskOutcomes title={t("decision")} groups={item.groups} suggestedId={chosenOutcomeId} /> : null}
-        </>
-      )}
+      <div id={bodyId} hidden={!isOpen} className="space-y-3">
+        {lastRoll ? <p className="text-sm font-semibold">{breakdown(lastRoll.check)}</p> : null}
+        {isSkipped ? (
+          <>
+            <p className="text-sm text-muted">{t("skipped")}</p>
+            <div className="flex flex-wrap gap-2">{skipButton}</div>
+          </>
+        ) : item.ways.length > 0 ? (
+          <TaskRoll item={item} standInId={standInId} shown={shown} skipButton={skipButton} />
+        ) : settled?.applied && applied ? (
+          <AppliedOutcomeCard outcome={applied} eventId={settled.applied.eventId} />
+        ) : (
+          <>
+            <TaskPlan item={item} />
+            <div className="flex flex-wrap gap-2">
+              {toggleVisible ? (
+                <button
+                  type="button"
+                  className={shown ? buttonClass : primaryButtonClass}
+                  disabled={isBusy}
+                  onClick={() => void run(toggleVisible)}
+                >
+                  {shown ? t("hide") : t("show")}
+                </button>
+              ) : null}
+              {skipButton}
+            </div>
+            {groups.length > 0 ? <TaskOutcomes title={t("decision")} groups={item.groups} suggestedId={chosenOutcomeId} /> : null}
+          </>
+        )}
+      </div>
     </li>
   );
 }

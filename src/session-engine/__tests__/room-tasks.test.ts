@@ -52,6 +52,17 @@ describe("choosing a way on the phone", () => {
     expect(planTaskChoice(room(shown("slot-pilot")), "p2", "task-1", 0).ok).toBe(true);
   });
 
+  it("takes a skipped task off the phones until the host brings it back", () => {
+    const groups = [...new Set(room().game.scenes[0].checks.filter((check) => check.taskKey === "fix").map((check) => check.group))];
+    const skip = (skipped: boolean) =>
+      groups.map((group) => ({ type: "group_skipped" as const, sceneKey: "terminal", group, skipped }));
+    const isDone = (...events: Parameters<typeof room>) =>
+      sanitizeStateForPlayers(room(...events), "p1").activeScene?.visibleTasks[0].isDone;
+    expect(groups.length).toBeGreaterThan(0);
+    expect(isDone(shown("slot-engineer"), ...skip(true))).toBe(true);
+    expect(isDone(shown("slot-engineer"), ...skip(true), ...skip(false))).toBeUndefined();
+  });
+
   it("closes the choice and marks the task done once it has an outcome", () => {
     const state = room(shown("slot-engineer"), applied);
     expect(planTaskChoice(state, "p1", "task-1", 0).ok).toBe(false);

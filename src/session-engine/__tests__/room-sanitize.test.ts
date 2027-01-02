@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { RoomEventPayload } from "../room-events";
 import type { RoomGameData } from "../room-game";
 import { sanitizeStateForPlayers } from "../room-sanitize";
 import { buildRoomState } from "../room-state";
@@ -153,5 +154,30 @@ describe("hero sheet", () => {
   it("has no relations on the standard level", () => {
     const standard = { ...state, game: { ...data, level: "STANDARD" as const } };
     expect(sanitizeStateForPlayers(standard, "p1").heroSheet?.relations).toEqual([]);
+  });
+});
+
+describe("story log", () => {
+  const applied: RoomEventPayload = {
+    type: "outcome_applied", sceneKey: "terminal", outcomeId: "out-success", group: "roll",
+    labelRu: "Успех", labelEn: "Success", effects: [],
+  };
+  const text = (visible: boolean) => ({
+    type: "narration_visibility", narrationId: "transition:terminal:out-success", kind: "transition",
+    textRu: "Следы", textEn: "Tracks", visible,
+  }) as const;
+  const logOf = (events: Parameters<typeof persisted>[0]) =>
+    sanitizeStateForPlayers(build(persisted([sceneStarted, ...events])), "p1").storyLog.map((entry) => entry.textEn);
+
+  it("has only what the host has shown and keeps it once hidden", () => {
+    expect(logOf([applied])).toEqual([]);
+    expect(logOf([applied, text(true)])).toEqual(["Tracks"]);
+    expect(logOf([applied, text(true), text(false)])).toEqual(["Tracks"]);
+  });
+
+  it("drops the text of an undone outcome", () => {
+    const events = persisted([sceneStarted, applied, text(true)]);
+    const undo = { type: "event_undone", eventId: events[1].id } as const;
+    expect(logOf([applied, text(true), undo])).toEqual([]);
   });
 });
