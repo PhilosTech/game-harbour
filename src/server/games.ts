@@ -9,6 +9,7 @@ import { db } from "@/lib/db";
 import { sceneKeySchema } from "@/lib/scene-key";
 import { createUniqueGameSlug } from "@/lib/slug";
 import { copyGameImages, deleteReleasedImages, listSceneImageUrls } from "@/server/game-images";
+import { touchGame } from "@/server/touch-game";
 import { assignStableKeys } from "@/lib/setup-key";
 import { importedSceneSchema } from "@/lib/ai-scene-import";
 import type { saveGenerationSchema } from "@/ecosystems/living-chronicles/server/generation-rows";
@@ -39,7 +40,6 @@ import {
 } from "@/ecosystems/living-chronicles/server/game-state-mappers";
 import type { ValidationIssueDto } from "@/ecosystems/living-chronicles/types/game-state-dto";
 import { generationSettingsSchema } from "@/ecosystems/living-chronicles/lib/generation-settings";
-import { coverSceneSelect } from "@/ecosystems/living-chronicles/lib/game-cover";
 import { syncById } from "@/ecosystems/living-chronicles/server/sync-by-id";
 import { checkGame, playBlockers } from "@/ecosystems/living-chronicles/game-check/check-game";
 import { MIN_HEROES, MIN_TRAITS } from "@/ecosystems/living-chronicles/game-check/limits";
@@ -123,40 +123,6 @@ export const updateSceneSchema = z
     hiddenTable: hiddenTableSchema.nullable().optional(),
   })
   .merge(bilingualSceneBodySchema);
-
-export async function getHostOwnGames(hostId: string) {
-  return db.gameTemplate.findMany({
-    where: { hostId, archivedAt: null },
-    orderBy: { updatedAt: "desc" },
-    include: {
-      heroSlots: { orderBy: { order: "asc" }, select: { id: true, labelRu: true, labelEn: true } },
-      scenes: coverSceneSelect,
-      _count: { select: { scenes: true, endings: true, liveSessions: true } },
-    },
-  });
-}
-
-export async function getCommunityGames(excludeHostId: string) {
-  return db.gameTemplate.findMany({
-    where: {
-      hostId: { not: null, notIn: [excludeHostId] },
-      visibility: GameVisibility.PUBLIC,
-      archivedAt: null,
-    },
-    orderBy: { updatedAt: "desc" },
-    include: {
-      heroSlots: { orderBy: { order: "asc" }, select: { id: true, labelRu: true, labelEn: true } },
-      scenes: coverSceneSelect,
-      _count: { select: { scenes: true, endings: true } },
-      host: {
-        select: {
-          displayName: true,
-          username: true,
-        },
-      },
-    },
-  });
-}
 
 export async function createHostGame(
   hostId: string,
@@ -686,6 +652,7 @@ export async function importGameScenes(
     }
   }
 
+  await touchGame(db, gameId);
   await deleteReleasedImages(replacedImages);
 
   return db.gameScene.findMany({
@@ -759,7 +726,7 @@ export async function createGameScene(
     select: { order: true },
   });
 
-  return db.gameScene.create({
+  const scene = await db.gameScene.create({
     data: {
       gameId,
       sceneKey: data.sceneKey,
@@ -772,6 +739,8 @@ export async function createGameScene(
       playerTaskEn: null,
     },
   });
+  await touchGame(db, gameId);
+  return scene;
 }
 
 export async function updateGameScene(
@@ -891,6 +860,7 @@ export async function updateGameScene(
       },
     });
 
+    await touchGame(tx, gameId);
     return { scene: toEditorSceneDto(updated), warnings };
   });
   await deleteReleasedImages(await withoutCurrentImages(previousImages, { gameId, id: sceneId }));
@@ -915,6 +885,7 @@ export async function deleteGameScene(
 
   const images = await listSceneImageUrls({ gameId, id: sceneId });
   await db.gameScene.delete({ where: { id: sceneId } });
+  await touchGame(db, gameId);
   await deleteReleasedImages(images);
 }
 

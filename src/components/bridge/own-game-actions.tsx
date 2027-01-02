@@ -7,10 +7,10 @@ import { GameActionButton } from "@/components/bridge/game-action-button";
 import { PublishGameButton } from "@/components/bridge/publish-game-button";
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
 import { routes } from "@/lib/routes";
-import type { getHostOwnGames } from "@/server/games";
+import type { GameListItem } from "@/server/game-lists";
 
 type OwnGameActionsProps = {
-  game: Awaited<ReturnType<typeof getHostOwnGames>>[number];
+  game: GameListItem;
   hasActiveSession: boolean;
 };
 

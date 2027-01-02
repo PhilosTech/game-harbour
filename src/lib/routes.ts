@@ -34,7 +34,8 @@ export const routes = {
     play: (locale: string) => `${chroniclesBase(locale)}/play`,
     playRoom: (locale: string, sessionId: string) =>
       `${chroniclesBase(locale)}/play/room/${sessionId}`,
-    bridge: (locale: string) => `${chroniclesBase(locale)}/bridge`,
+    bridge: (locale: string, query?: string) =>
+      `${chroniclesBase(locale)}/bridge${query ? `?${query}` : ""}`,
     newGame: (locale: string) => `${chroniclesBase(locale)}/bridge/games/new`,
     editGame: (locale: string, gameId: string) =>
       `${chroniclesBase(locale)}/bridge/games/${gameId}/edit`,

@@ -248,7 +248,18 @@
     "show": "Показать",
     "hide": "Скрыть",
     "lastGame": "Последняя созданная игра",
-    "noLastGame": "Игр пока нет"
+    "noLastGame": "Игр пока нет",
+    "sortLabel": "Сортировка",
+    "sort": {
+      "updated": "Недавно изменённые",
+      "created": "Новые",
+      "title": "По названию",
+      "played": "Популярные"
+    },
+    "pagesLabel": "Страницы списка",
+    "pageNumber": "Страница {number}",
+    "updatedOn": "Обновлена {date}",
+    "createdOn": "Создана {date}"
   },
   "play": {
     "title": "Вход в игру",

@@ -15,6 +15,7 @@ import type {
   ValidationIssueDto,
 } from "@/ecosystems/living-chronicles/types/game-state-dto";
 import { db } from "@/lib/db";
+import { touchGame } from "@/server/touch-game";
 import type { z } from "zod";
 import {
   toCheckDefinition,
@@ -216,6 +217,7 @@ export async function saveGameState(gameId: string, input: GameStateInput): Prom
       update: (id, row, index) => tx.gameEnding.update({ where: { id }, data: endingData(row, index) }),
       create: (row, index) => tx.gameEnding.create({ data: { gameId, ...endingData(row, index) } }),
     });
+    await touchGame(tx, gameId);
     return result;
   });
 

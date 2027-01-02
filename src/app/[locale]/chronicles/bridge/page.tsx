@@ -10,18 +10,21 @@ import { OwnGameActions } from "@/components/bridge/own-game-actions";
 import { FieldStatus } from "@/components/shared/field-status";
 import { PageBackdrop } from "@/components/shared/page-backdrop";
 import { auth } from "@/lib/auth";
+import { readGameListViews, type SearchParams } from "@/lib/game-list";
 import { routes } from "@/lib/routes";
 import { getHostRecovery } from "@/server/host-recovery";
 import { getHostArchivedGames } from "@/server/game-lifecycle";
-import { getCommunityGames, getHostOwnGames } from "@/server/games";
+import { listCommunityGames, listHostGames } from "@/server/game-lists";
 import { getHostActiveLiveSessions } from "@/server/sessions";
 
 type Props = {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<SearchParams>;
 };
 
-export default async function BridgePage({ params }: Props) {
+export default async function BridgePage({ params, searchParams }: Props) {
   const { locale } = await params;
+  const views = readGameListViews(await searchParams);
   const session = await auth();
   const t = await getTranslations("bridge");
 
@@ -32,9 +35,9 @@ export default async function BridgePage({ params }: Props) {
   const hostId = session.user.id;
   const [myGames, archivedGames, communityGames, activeSessions, recovery] =
     await Promise.all([
-      getHostOwnGames(hostId),
+      listHostGames(hostId, views.my, locale),
       getHostArchivedGames(hostId),
-      getCommunityGames(hostId),
+      listCommunityGames(hostId, views.community, locale),
       getHostActiveLiveSessions(hostId),
       getHostRecovery(hostId),
     ]);
@@ -78,12 +81,15 @@ export default async function BridgePage({ params }: Props) {
       <ActiveSessions sessions={activeSessions} />
 
       <GameSection
+        listKey="my"
+        list={myGames}
+        views={views}
         title={t("myGames")}
         hint={t("myGamesHint")}
-        emptyText={myGames.length === 0 ? t("noGamesYet") : null}
+        emptyText={t("noGamesYet")}
         footer={<ArchivedGames games={archivedGames} />}
       >
-        {myGames.map((game) => (
+        {myGames.games.map((game) => (
           <GameCard
             key={game.id}
             game={game}
@@ -103,11 +109,14 @@ export default async function BridgePage({ params }: Props) {
       </GameSection>
 
       <GameSection
+        listKey="community"
+        list={communityGames}
+        views={views}
         title={t("communityGames")}
         hint={t("communityGamesHint")}
-        emptyText={communityGames.length === 0 ? t("noCommunityGames") : null}
+        emptyText={t("noCommunityGames")}
       >
-        {communityGames.map((game) => (
+        {communityGames.games.map((game) => (
           <GameCard
             key={game.id}
             game={game}

@@ -42,7 +42,7 @@ Coding rules are in `CLAUDE.md` at the repo root (SOLID, DRY, YAGNI, KISS, layer
 
 An ecosystem's code lives in `src/ecosystems/<slug>/` with the same layers inside, while portal-wide code stays in `src/`. The ecosystem registry `src/ecosystems/registry.ts` lists every ecosystem (slug, i18n keys, route, status, icon, cover); the portal home cards and the header crumb are built from it. Most Living Chronicles code still sits in the shared folders; its landing components are already in `src/ecosystems/living-chronicles/`.
 
-`components/shared/` holds shared components (header `app-locale-bar.tsx` with the ecosystem crumb, locale switcher, PWA and others). Static site pictures live in `public/images/`; game pictures go to storage.
+`components/shared/` holds shared components (header `app-locale-bar.tsx` with the ecosystem crumb, locale switcher, PWA and others). The buttons on the right of the header come from the `@headerActions` slot in `src/app/[locale]/`: the superadmin link on the portal home, the host's name, account and sign-out in Master Bridge, nothing elsewhere. Static site pictures live in `public/images/`; game pictures go to storage.
 
 Forbidden: Prisma and business rules in components; React, fetch and Prisma in the engine.
 
@@ -66,7 +66,7 @@ How realtime and API are split between ecosystems: [adding-ecosystem.md](./addin
 - `/[locale]` is the portal home (ecosystem cards from the registry, components in `src/components/portal/`).
 - `/[locale]/account/login`, `/register`, `/reset-password` - the shared host account. Without email, a forgotten password goes through a request: the host writes what they remember (username, secret word, last game), the superadmin compares it with the facts and approves. `/reset-password/<token>` is the secret page of that request; the new password form opens there for 24 hours and works once.
 - `/[locale]/admin` - the superadmin area: overview, hosts, public games (view, return to the author, delete) and reset requests. Sign-in is the `superadmin` login with `ADMIN_PASSWORD`, separate from Auth.js and not stored in the database. Every admin page calls `requireAdminPage`, every admin API route runs through `runAdminAction` (`src/server/admin/access.ts`). Private games are shown only as a count; the title of a host's last game appears in a reset request.
-- `/[locale]/chronicles` - Living Chronicles landing (player join form, host entry); `/[locale]/chronicles/play/...` - player area; `/[locale]/chronicles/bridge/...` - Master Bridge.
+- `/[locale]/chronicles` - Living Chronicles landing (player join form, host entry); `/[locale]/chronicles/play/...` - player area; `/[locale]/chronicles/bridge/...` - Master Bridge. The sorting and page of its two game lists are in the address (`mySort`, `myPage`, `communitySort`, `communityPage`; `src/lib/game-list.ts`).
 - Legacy paths (`/[locale]/play`, `/[locale]/bridge`, ...) redirect to the new ones in `next.config.ts`.
 - API (`/api/*`) and realtime have no locale prefix and, for now, no ecosystem prefix.
 

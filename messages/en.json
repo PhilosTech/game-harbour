@@ -248,7 +248,18 @@
     "show": "Show",
     "hide": "Hide",
     "lastGame": "Last game you created",
-    "noLastGame": "No games yet"
+    "noLastGame": "No games yet",
+    "sortLabel": "Sort by",
+    "sort": {
+      "updated": "Recently updated",
+      "created": "Newest",
+      "title": "By title",
+      "played": "Most played"
+    },
+    "pagesLabel": "List pages",
+    "pageNumber": "Page {number}",
+    "updatedOn": "Updated {date}",
+    "createdOn": "Created {date}"
   },
   "play": {
     "title": "Join a game",
