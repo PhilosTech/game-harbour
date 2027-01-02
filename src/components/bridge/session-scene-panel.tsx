@@ -56,7 +56,7 @@ export function SessionScenePanel({
   const isRunning = phase === "ACTIVE";
 
   return (
-    <section className="space-y-4 rounded-2xl border border-border bg-card p-5">
+    <section className="space-y-4 rounded-2xl border border-border bg-card p-4">
       <div className="space-y-1">
         <h2 className="font-semibold">{t("scenes")}</h2>
         <p className="text-sm text-muted">{t(SCENES_HINT[phase])}</p>
@@ -77,20 +77,25 @@ export function SessionScenePanel({
                 ? tAddOns("sceneClosed")
                 : null;
 
+          const isCompact = isRunning && !isNote && !isActive;
+          const heading = (
+            <h3 className={`font-semibold ${isActive ? "text-lg" : "text-base"}`}>
+              {t("sceneNumber", { order: scene.order })}
+              {title ? `. ${title}` : null}
+              <span className="ml-2 text-sm font-normal text-muted">{t(`sceneTypes.${scene.type}`)}</span>
+              {status ? (
+                <span className={`ml-2 text-sm font-normal ${isActive ? "text-accent" : "text-muted"}`}>{status}</span>
+              ) : null}
+            </h3>
+          );
+
           return (
             <li
               key={scene.id}
               aria-current={isActive ? "true" : undefined}
-              className={`rounded-xl border px-4 ${isActive ? "space-y-4 border-accent bg-accent/5 py-4" : "space-y-1 border-border py-3"}`}
+              className={`rounded-xl border px-4 ${isActive ? "space-y-4 border-accent bg-accent/5 py-4" : isCompact ? "border-border py-1" : "space-y-1 border-border py-3"}`}
             >
-              <h3 className={`font-semibold ${isActive ? "text-lg" : "text-base"}`}>
-                {t("sceneNumber", { order: scene.order })}
-                {title ? `. ${title}` : null}
-                <span className="ml-2 text-sm font-normal text-muted">{t(`sceneTypes.${scene.type}`)}</span>
-                {status ? (
-                  <span className={`ml-2 text-sm font-normal ${isActive ? "text-accent" : "text-muted"}`}>{status}</span>
-                ) : null}
-              </h3>
+              {isCompact ? null : heading}
               {isActive ? (
                 <ActiveSceneContent
                   scene={scene}
@@ -100,7 +105,7 @@ export function SessionScenePanel({
                   onHostAction={onHostAction}
                 />
               ) : (
-                <ScenePreview scene={scene} isCompact={isRunning && !isNote}>
+                <ScenePreview scene={scene} compactHeading={isCompact ? heading : undefined}>
                   {startAction ? (
                     <button
                       type="button"

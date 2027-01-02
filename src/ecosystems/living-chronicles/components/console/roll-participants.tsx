@@ -6,10 +6,8 @@ import { relationKindBetween } from "@/ecosystems/living-chronicles/lib/console/
 import { playerLabel } from "@/ecosystems/living-chronicles/lib/console/console-labels";
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
 import { useHostConsole } from "./console-context";
+import { checkboxClass, checkboxRowClass } from "./console-styles";
 import { RollerSelect } from "./roller-select";
-
-const checkboxRowClass = "flex min-h-11 cursor-pointer items-center gap-3 text-sm";
-const checkboxClass = "h-5 w-5 shrink-0 accent-[var(--accent)]";
 
 /** Helpers, the weakness switch and, for a task with its own hero, another roller. */
 export function RollParticipants({ helper }: { helper: RollControls }) {

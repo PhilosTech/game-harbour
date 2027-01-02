@@ -86,7 +86,7 @@ export function JournalEntryRow({ entry }: { entry: JournalEntry }) {
       {isUndoable && !undone ? (
         <button
           type="button"
-          className={`${buttonClass} text-xs`}
+          className={buttonClass}
           disabled={isBusy}
           onClick={() => void run({ type: "event_undone", eventId: entry.eventId })}
         >

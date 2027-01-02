@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronMark } from "@/components/shared/chevron-mark";
 import { useTranslations } from "next-intl";
 import { heroSlotLabel } from "@/ecosystems/living-chronicles/lib/console/console-labels";
 import { taskPhase, type ConsoleTask } from "@/ecosystems/living-chronicles/lib/console/console-tasks";
@@ -34,10 +35,10 @@ export function TaskCardHeader({ item, bodyId, isOpen, onToggle }: TaskCardHeade
       aria-expanded={isOpen}
       aria-controls={bodyId}
       onClick={onToggle}
-      className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg text-left text-xs hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
+      className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg text-left text-sm hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
     >
       <span className="flex min-w-0 flex-wrap items-center gap-2">
-        {number > 0 ? <span className="text-sm font-semibold">{t("number", { number })}</span> : null}
+        {number > 0 ? <span className="font-semibold">{t("number", { number })}</span> : null}
         <span className={`${badgeClass} bg-accent/15 font-medium text-accent`}>
           {heroLabel ? t("forHero", { hero: heroLabel }) : item.ways.length > 0 ? t("forAnyone") : t("group")}
         </span>
@@ -55,9 +56,7 @@ export function TaskCardHeader({ item, bodyId, isOpen, onToggle }: TaskCardHeade
       </span>
       <span className="flex shrink-0 items-center gap-1.5 text-muted">
         {isOpen ? t("close") : t("open")}
-        <span aria-hidden className={`inline-block transition-transform ${isOpen ? "" : "rotate-180"}`}>
-          ⌃
-        </span>
+        <ChevronMark />
       </span>
     </button>
   );

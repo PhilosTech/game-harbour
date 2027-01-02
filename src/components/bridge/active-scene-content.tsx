@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronMark } from "@/components/shared/chevron-mark";
 import { IllustrationToggleRow } from "@/components/bridge/illustration-toggle-row";
 import { HostNotes } from "@/ecosystems/living-chronicles/components/console/host-notes";
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
@@ -29,7 +30,10 @@ export function ActiveSceneContent({ scene, activeScene, hasAddedText, isBusy, o
     <div className="space-y-5">
       {scene.hostOnlyNotes ? (
         <details open className="rounded-xl bg-background/40 px-4 py-2">
-          <summary className={`flex min-h-11 cursor-pointer items-center ${headingClass}`}>{t("notesFirst")}</summary>
+          <summary className={`flex min-h-11 cursor-pointer items-center justify-between gap-3 ${headingClass}`}>
+            {t("notesFirst")}
+            <ChevronMark />
+          </summary>
           <div className="pb-2">
             <HostNotes notes={scene.hostOnlyNotes} />
           </div>
@@ -39,7 +43,7 @@ export function ActiveSceneContent({ scene, activeScene, hasAddedText, isBusy, o
       {text.trim() ? (
         <div className="space-y-2">
           <h3 className={headingClass}>{t("readAloud")}</h3>
-          <p className="max-w-[70ch] whitespace-pre-wrap text-lg leading-relaxed">{text}</p>
+          <p className="max-w-[70ch] whitespace-pre-wrap text-base leading-relaxed">{text}</p>
         </div>
       ) : null}
 

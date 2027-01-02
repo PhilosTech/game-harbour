@@ -42,7 +42,7 @@ export function TaskWays({ item, ways }: TaskWaysProps) {
                 {pickLocalizedGameText(locale, way.labelRu ?? "", way.labelEn ?? "") || t("wayUnnamed")}
               </p>
               <RollPreviewLine helper={{ ...draft, check: way, preview }} />
-              <ul className="space-y-1 text-xs">
+              <ul className="space-y-1">
                 {outcomes.map((outcome) => (
                   <li key={outcome.id}>
                     <span className="text-muted">{resultOf(outcome)}: </span>

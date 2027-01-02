@@ -10,13 +10,14 @@ import { selectClass } from "./console-styles";
 
 export function FreeCheckFields({ helper }: { helper: RollHelperState }) {
   const t = useTranslations("hostConsole.roll");
+  const tEditor = useTranslations("gameEditor");
   const { room, locale } = useHostConsole();
   const label = (traitKey: string | null) => traitLabelFor(traitKey, room.game, room.lobby, locale);
 
   return (
     <div className="grid gap-2 sm:grid-cols-2">
       <label className="block space-y-1 text-sm">
-        <span className="text-muted">{t("trait")}</span>
+        <span className="text-muted">{t("free.trait")}</span>
         <select
           className={selectClass}
           value={helper.traitKey ?? ""}
@@ -36,7 +37,7 @@ export function FreeCheckFields({ helper }: { helper: RollHelperState }) {
         </select>
       </label>
       <label className="block space-y-1 text-sm">
-        <span className="text-muted">{t("dc")}</span>
+        <span className="text-muted">{t("free.dc")}</span>
         <select
           className={selectClass}
           value={helper.dc ?? ""}
@@ -45,7 +46,7 @@ export function FreeCheckFields({ helper }: { helper: RollHelperState }) {
           <option value="">{t("noDc")}</option>
           {SKILL_DCS.map((dc) => (
             <option key={dc} value={dc}>
-              {dc}
+              {tEditor(`dcLabels.${dc}`, { dc })}
             </option>
           ))}
         </select>

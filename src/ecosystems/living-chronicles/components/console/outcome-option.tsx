@@ -37,8 +37,8 @@ export function OutcomeOption({ outcome, isSuggested, atLimit, disabled, onApply
         {isSuggested ? <span className={`${badgeClass} bg-accent/30`}>{t("suggested")}</span> : null}
         {atLimit.length > 0 ? <span className={limitBadgeClass}>{t("atLimit")}</span> : null}
       </span>
-      <span className="block text-xs text-muted">{effects.length > 0 ? effects.join(", ") : t("noEffects")}</span>
-      <span className="block line-clamp-2 text-xs italic text-muted">{transition || t("noTransition")}</span>
+      <span className="block text-muted">{effects.length > 0 ? effects.join(", ") : t("noEffects")}</span>
+      <span className="block line-clamp-2 italic text-muted">{transition || t("noTransition")}</span>
     </button>
   );
 }

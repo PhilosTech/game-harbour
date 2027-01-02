@@ -62,7 +62,7 @@ export function NowCard() {
             <li
               key={step.id}
               aria-current={isNext ? "step" : undefined}
-              className={`flex flex-wrap items-center gap-2 rounded-xl border p-2 text-sm ${
+              className={`flex flex-wrap min-h-[3.75rem] items-center gap-2 rounded-xl border px-3 py-2 text-sm ${
                 isNext ? "border-accent bg-accent/10" : "border-border"
               }`}
             >

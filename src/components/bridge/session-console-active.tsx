@@ -68,7 +68,7 @@ export function SessionConsoleActive({
     id: "state",
     label: t("state"),
     content: (
-      <div className="grid items-start gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
         <StatePanel />
         <ForecastPanel />
       </div>
@@ -79,7 +79,7 @@ export function SessionConsoleActive({
     <HostConsoleProvider value={value}>
       <div className="space-y-4">
         <StateStrip />
-        <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <div className="flex min-w-0 flex-col gap-4">
             <NowCard />
             <TaskCards />

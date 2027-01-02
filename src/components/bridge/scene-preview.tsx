@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronMark } from "@/components/shared/chevron-mark";
 import { HostNotes } from "@/ecosystems/living-chronicles/components/console/host-notes";
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
 import type { SessionSceneData } from "@/types/session-scene";
@@ -9,14 +10,14 @@ import { useId, useState, type ReactNode } from "react";
 
 type ScenePreviewProps = {
   scene: SessionSceneData;
-  /** Only the title stays until the scene is opened. */
-  isCompact?: boolean;
+  /** Set for a scene of a running game: only this line stays until the scene is opened. */
+  compactHeading?: ReactNode;
   /** Actions on the opened scene. */
   children?: ReactNode;
 };
 
 /** A scene that is not running: its opening lines, and the whole of it on request. */
-export function ScenePreview({ scene, isCompact = false, children }: ScenePreviewProps) {
+export function ScenePreview({ scene, compactHeading, children }: ScenePreviewProps) {
   const t = useTranslations("session");
   const locale = useLocale();
   const [isOpen, setIsOpen] = useState(false);
@@ -28,11 +29,38 @@ export function ScenePreview({ scene, isCompact = false, children }: ScenePrevie
     .filter((task) => task.text);
   const notes = scene.hostOnlyNotes?.trim() ?? "";
 
-  if (!text && !notes && tasks.length === 0) return children;
+  if (!text && !notes && tasks.length === 0) {
+    return (
+      <div className="space-y-2 py-2">
+        {compactHeading}
+        {children}
+      </div>
+    );
+  }
   if (scene.type === SceneType.NOTE && !text) return <HostNotes notes={notes} />;
 
+  const isCompact = compactHeading !== undefined;
+  const toggle = (
+    <button
+      type="button"
+      aria-expanded={isOpen}
+      aria-controls={detailsId}
+      onClick={() => setIsOpen(!isOpen)}
+      className={`flex min-h-11 shrink-0 items-center gap-1.5 text-sm ${isCompact ? "text-muted hover:text-accent" : "text-accent"}`}
+    >
+      {isOpen ? t("collapseScene") : isCompact ? t("openScene") : t("readScene")}
+      <ChevronMark />
+    </button>
+  );
+
   return (
-    <div className="space-y-2">
+    <div className={isCompact ? "" : "space-y-2"}>
+      {isCompact ? (
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">{compactHeading}</div>
+          {toggle}
+        </div>
+      ) : null}
       <div id={detailsId} hidden={isCompact && !isOpen} className="space-y-4">
         {text ? (
           <p className={`text-base leading-relaxed text-foreground/80 ${isOpen ? "whitespace-pre-wrap" : "line-clamp-3"}`}>
@@ -58,16 +86,8 @@ export function ScenePreview({ scene, isCompact = false, children }: ScenePrevie
           </div>
         ) : null}
       </div>
-      {isOpen ? children : null}
-      <button
-        type="button"
-        aria-expanded={isOpen}
-        aria-controls={detailsId}
-        onClick={() => setIsOpen(!isOpen)}
-        className="block min-h-11 text-sm text-accent underline-offset-4 hover:underline"
-      >
-        {isOpen ? t("collapseScene") : t("readScene")}
-      </button>
+      {isOpen ? <div className={isCompact ? "py-3" : ""}>{children}</div> : null}
+      {isCompact ? null : toggle}
     </div>
   );
 }

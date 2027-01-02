@@ -24,7 +24,7 @@ type AppliedOutcomeCardProps = {
   standIn?: { heroSlotId: string | null; playerId: string | null } | null;
 };
 
-/** The transition text large enough to read aloud, its show button and undo. */
+/** The transition text to read aloud, its show button and undo. */
 export function AppliedOutcomeCard({ outcome, eventId, reroll, standIn }: AppliedOutcomeCardProps) {
   const t = useTranslations("hostConsole.outcomes");
   const { room, scene, locale, run, isBusy } = useHostConsole();
@@ -55,12 +55,12 @@ export function AppliedOutcomeCard({ outcome, eventId, reroll, standIn }: Applie
         {atLimit.length > 0 ? <span className={limitBadgeClass}>{t("atLimit")}</span> : null}
       </p>
       {effects.length > 0 ? (
-        <p className="text-xs text-muted">{effects.map((effect) => formatEffect(effect, room.game, locale, flags)).join(", ")}</p>
+        <p className="text-sm text-muted">{effects.map((effect) => formatEffect(effect, room.game, locale, flags)).join(", ")}</p>
       ) : null}
       {transition ? (
         <>
-          <p className="text-xs uppercase tracking-wide text-muted">{isKeptForFinale ? t("keptForFinale") : t("readAloud")}</p>
-          <p className="whitespace-pre-wrap text-lg leading-relaxed">{transition}</p>
+          <p className="text-sm font-semibold text-accent">{isKeptForFinale ? t("keptForFinale") : t("readAloud")}</p>
+          <p className="whitespace-pre-wrap text-base leading-relaxed">{transition}</p>
           {standIn && standInPlayer ? (
             <p className="text-sm text-amber-200">
               {t("standInText", {

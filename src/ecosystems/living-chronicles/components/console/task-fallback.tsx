@@ -1,10 +1,11 @@
 "use client";
 
+import { ChevronMark } from "@/components/shared/chevron-mark";
 import { useTranslations } from "next-intl";
 import type { TaskRollState } from "@/ecosystems/living-chronicles/hooks/use-task-roll";
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
 import { useHostConsole } from "./console-context";
-import { buttonClass } from "./console-styles";
+import { buttonClass, summaryClass } from "./console-styles";
 
 type TaskFallbackProps = {
   ways: TaskRollState["ways"];
@@ -20,8 +21,9 @@ export function TaskFallback({ ways, isHostLed }: TaskFallbackProps) {
 
   return (
     <details open={isHostLed}>
-      <summary className="flex min-h-11 cursor-pointer items-center text-sm text-muted">
+      <summary className={summaryClass}>
         {isHostLed ? t("askForRoll") : t("noPhone")}
+        <ChevronMark />
       </summary>
       <div className="space-y-2">
         {isHostLed ? null : <p className="text-sm text-muted">{t("noPhoneHint")}</p>}

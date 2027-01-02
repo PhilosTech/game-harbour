@@ -20,7 +20,7 @@ export function VariableControl({ definition }: { definition: RoomVariableDefini
   const header = (
     <p className="flex flex-wrap items-baseline gap-2 text-sm">
       <span className="font-medium">{label}</span>
-      <span className="text-lg font-semibold">{formatVariableValue(definition, value, locale, flags)}</span>
+      <span className="text-base font-semibold">{formatVariableValue(definition, value, locale, flags)}</span>
       {definition.visibleToPlayers ? <span className="text-xs text-muted">{t("visibleToPlayers")}</span> : null}
     </p>
   );

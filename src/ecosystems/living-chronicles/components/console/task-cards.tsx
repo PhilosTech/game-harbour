@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { assignStandIns, buildConsoleTasks } from "@/ecosystems/living-chronicles/lib/console/console-tasks";
 import { useHostConsole } from "./console-context";
+import { checkboxClass, checkboxRowClass } from "./console-styles";
 import { ConsolePanel } from "./console-panel";
 import { TaskCard } from "./task-card";
 import { useOpenTasks } from "./use-open-tasks";
@@ -31,10 +32,10 @@ export function TaskCards() {
         ))}
       </ul>
       {items.length > 0 ? (
-        <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+        <label className={checkboxRowClass}>
           <input
             type="checkbox"
-            className="h-5 w-5 accent-[var(--accent)]"
+            className={checkboxClass}
             checked={room.autoShowTransition}
             disabled={isBusy}
             onChange={(event) =>

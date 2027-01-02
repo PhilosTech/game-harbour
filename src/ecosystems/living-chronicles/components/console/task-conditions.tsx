@@ -1,10 +1,11 @@
 "use client";
 
+import { ChevronMark } from "@/components/shared/chevron-mark";
 import { useTranslations } from "next-intl";
 import { resolveDiceConfig } from "@/ecosystems/living-chronicles/game-state";
 import type { TaskRollState } from "@/ecosystems/living-chronicles/hooks/use-task-roll";
 import { useHostConsole } from "./console-context";
-import { buttonClass } from "./console-styles";
+import { buttonClass, summaryClass } from "./console-styles";
 import { RollAddOns } from "./roll-add-ons";
 import { RollParticipants } from "./roll-participants";
 import { RollerSelect } from "./roller-select";
@@ -57,7 +58,10 @@ export function TaskConditions({ roll, offeredIds }: { roll: TaskRollState; offe
             onItemChange={(itemKey) => update({ itemKey: itemKey ?? undefined })}
           />
           <details>
-            <summary className="flex min-h-11 cursor-pointer items-center text-sm text-muted">{t("conditions")}</summary>
+            <summary className={summaryClass}>
+              {t("conditions")}
+              <ChevronMark />
+            </summary>
             <RollParticipants helper={controls} />
           </details>
         </>

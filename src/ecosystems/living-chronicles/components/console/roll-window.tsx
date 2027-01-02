@@ -35,11 +35,11 @@ export function RollWindow({ dice }: { dice: ReturnType<typeof useCheckVerdict> 
       <div className="h-[min(20rem,50vh)] overflow-hidden rounded-xl bg-black/60">
         <VerdictDice verdict={verdict} onComplete={finishRoll} />
       </div>
-      <div role="status" className="min-h-12">
+      <div role="status" className="min-h-9">
         {!isOpen ? null : phase === "plaque" && check ? (
           <RollHeadline check={check} />
         ) : (
-          <p className="py-3 text-center text-sm text-muted">{t("rolling")}</p>
+          <p className="py-2 text-center text-sm text-muted">{t("rolling")}</p>
         )}
       </div>
     </section>

@@ -53,14 +53,14 @@ export function TaskCard({ item, standInId, isOpen, onToggle }: TaskCardProps) {
   const tone = isSkipped ? "border-border opacity-70" : "border-border";
 
   return (
-    <li className={`space-y-3 rounded-xl border px-3 pb-3 pt-1 ${tone}`}>
+    <li className={`rounded-xl border px-3 pb-3 pt-1 ${tone}`}>
       <div>
         <TaskCardHeader item={item} bodyId={bodyId} isOpen={isOpen} onToggle={onToggle} />
         <p className={`whitespace-pre-wrap text-base leading-relaxed ${isOpen ? "" : "line-clamp-2 text-muted"}`}>{text}</p>
         {isOpen && votes.length > 0 ? <p className="text-sm">{tAddOns("votes", { votes: voteLines.join(", ") })}</p> : null}
       </div>
 
-      <div id={bodyId} hidden={!isOpen} className="space-y-3">
+      <div id={bodyId} hidden={!isOpen} className="mt-3 space-y-3">
         {isRolling ? (
           <p role="status" className="rounded-xl border border-accent/60 p-3 text-sm">
             {tRoll("rolling")}

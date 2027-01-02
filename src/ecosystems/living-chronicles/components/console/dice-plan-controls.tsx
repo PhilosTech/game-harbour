@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { resolveDiceConfig } from "@/ecosystems/living-chronicles/game-state";
 import type { RollHelperState } from "@/ecosystems/living-chronicles/hooks/use-roll-helper";
 import { useHostConsole } from "./console-context";
-import { selectClass } from "./console-styles";
+import { checkboxClass, checkboxRowClass, selectClass } from "./console-styles";
 
 const AUTO = "auto";
 const NONE = "none";
@@ -44,10 +44,10 @@ export function DicePlanControls({ helper }: { helper: RollHelperState }) {
         </label>
       ) : null}
       {config.hindrance ? (
-        <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+        <label className={checkboxRowClass}>
           <input
             type="checkbox"
-            className="h-5 w-5 shrink-0 accent-[var(--accent)]"
+            className={checkboxClass}
             checked={plan.hindrance !== null}
             onChange={(event) => helper.setHindranceOverride(event.target.checked)}
           />

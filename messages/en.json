@@ -447,7 +447,8 @@
     "scenePictures": "Pictures",
     "sceneDone": "played",
     "goToScene": "Go to this scene",
-    "returnToScene": "Return to this scene"
+    "returnToScene": "Return to this scene",
+    "openScene": "Open"
   },
   "dice": {
     "sceneUnavailable": "3D dice unavailable"
@@ -730,9 +731,7 @@
     "roll": {
       "title": "A player came up with their own action",
       "noPlayers": "No players to roll.",
-      "trait": "Trait",
       "noTrait": "no trait",
-      "dc": "Difficulty",
       "noDc": "No difficulty",
       "dcShort": "DC {dc}",
       "scaleDie": "scale d{sides}",
@@ -756,7 +755,7 @@
       "total": "= {total}",
       "success": "success",
       "failure": "failure",
-      "freeHint": "A roll for something the script does not have. Choose who rolls and how hard it is. The result changes nothing by itself: you decide what follows.",
+      "freeHint": "For anything the tasks do not cover: choose who tries and how hard it is, then ask for a roll.",
       "chance": "{value}% chance",
       "chose": "{player}: “{way}”",
       "passed": "Success",
@@ -777,6 +776,13 @@
         "help": "Help",
         "standIn": "Standing in for a hero",
         "weakness": "Weakness"
+      },
+      "free": {
+        "who": "Who tries",
+        "trait": "What helps",
+        "dc": "Difficulty",
+        "more": "Helpers, weakness and dice",
+        "after": "The roll changes nothing by itself: tell the players what came of it. You can adjust the counters below, in the “State and forecast” tab."
       }
     },
     "outcomes": {

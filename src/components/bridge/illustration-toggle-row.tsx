@@ -22,8 +22,8 @@ export function IllustrationToggleRow({
   onToggle,
 }: IllustrationToggleRowProps) {
   return (
-    <li className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 text-sm">
-      <div className="flex min-w-0 flex-1 items-center gap-3">
+    <li className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border px-3 py-2 text-sm">
+      <div className="flex min-w-0 flex-1 basis-48 items-center gap-3">
         {illustration.imageUrl ? (
           <img src={illustration.imageUrl} alt="" className="h-12 w-12 shrink-0 rounded-md object-cover" />
         ) : (
@@ -38,7 +38,7 @@ export function IllustrationToggleRow({
         type="button"
         disabled={isBusy || !illustration.imageUrl}
         onClick={() => onToggle(!isVisible)}
-        className="min-h-11 shrink-0 rounded-lg border border-border px-3 hover:border-accent disabled:opacity-50"
+        className="min-h-11 shrink-0 rounded-xl border border-border px-3 hover:border-accent disabled:opacity-50"
       >
         {isVisible ? hideLabel : showLabel}
       </button>

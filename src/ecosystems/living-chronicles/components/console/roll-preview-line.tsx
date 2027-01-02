@@ -36,7 +36,7 @@ export function RollPreviewLine({ helper }: { helper: RollPreviewSource }) {
   if (strengthAsDie) parts.shift();
 
   return (
-    <div className="rounded-xl bg-background/40 p-2 text-sm">
+    <div className="rounded-xl bg-background/40 px-3 py-2 text-sm">
       <p>
         {dice.join(" ")} {signed(preview.modifier)}
         {parts.length > 0 ? <span className="text-muted"> ({parts.join(", ")})</span> : null}

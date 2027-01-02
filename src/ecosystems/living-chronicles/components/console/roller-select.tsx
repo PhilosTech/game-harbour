@@ -8,7 +8,7 @@ import { useHostConsole } from "./console-context";
 import { selectClass } from "./console-styles";
 
 /** Who rolls (or leads a group roll), best suited first. */
-export function RollerSelect({ helper }: { helper: RollControls }) {
+export function RollerSelect({ helper, label }: { helper: RollControls; label?: string }) {
   const t = useTranslations("hostConsole.roll");
   const tDice = useTranslations("diceSession.roll");
   const { room, locale } = useHostConsole();
@@ -17,7 +17,7 @@ export function RollerSelect({ helper }: { helper: RollControls }) {
   return (
     <div className="space-y-1">
       <label className="block space-y-1 text-sm">
-        <span className="text-muted">{helper.isGroupRoll ? t("leader") : t("roller")}</span>
+        <span className="text-muted">{helper.isGroupRoll ? t("leader") : (label ?? t("roller"))}</span>
         <select
           className={selectClass}
           value={helper.playerId ?? ""}
