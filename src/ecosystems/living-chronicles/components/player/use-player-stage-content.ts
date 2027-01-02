@@ -31,6 +31,15 @@ export function usePlayerStageContent(
     return hero || roller?.displayName || "";
   };
 
+  const heroNameOf = (heroSlotId: string) => {
+    const slot = roomState?.lobby.heroSlots.find((item) => item.id === heroSlotId);
+    return slot ? pickLocalizedGameText(locale, slot.labelRu, slot.labelEn) : "";
+  };
+  /** Other players who have been asked to roll. */
+  const rollingNames = [roomState?.checkPrompt, roomState?.pairedPrompt].flatMap((prompt) =>
+    prompt && prompt.playerId !== playerId ? [rollerNameOf(prompt.playerId)] : [],
+  );
+
   return {
     mainText,
     variableDefinitions: roomState?.game.variables ?? [],
@@ -38,5 +47,7 @@ export function usePlayerStageContent(
     ownPrompt,
     verdict: roomState?.lastVerdict ?? null,
     rollerNameOf,
+    heroNameOf,
+    rollingNames,
   };
 }

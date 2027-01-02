@@ -20,6 +20,18 @@ export type VisibleSceneTask = {
   /** The roller has confirmed a way but not rolled yet. Filled only in the state sent to players. */
   canChangeWay?: boolean;
 
+  /** Heroes whose help counts in the roll. Filled only in the state sent to players. */
+  helperIds?: string[];
+
+  /** One hero rolls and all the others help. Filled only in the state sent to players. */
+  isGroupRoll?: boolean;
+
+  /** Who does the other half of a pair of tasks. Filled only in the state sent to players. */
+  partnerId?: string;
+
+  /** The option this player advised. Filled only in the state sent to players. */
+  ownVote?: number;
+
   /** Option index by player id; players get only `voteCounts`. */
   votes?: Record<string, number>;
 

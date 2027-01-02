@@ -148,6 +148,19 @@ describe("success at a cost", () => {
 describe("paired rolls", () => {
   const second = { checkId: "check-watch", playerId: "p2", rolledByHost: false };
 
+  it("names the partner only while both tasks of the pair are shown", () => {
+    const show = (taskId: string, heroSlotId: string): RoomEventPayload => ({
+      type: "scene_task_visibility", taskId, text: "Task", heroSlotId, visible: true,
+    });
+    const room = table("PAIR_TASKS");
+    const partners = () =>
+      sanitizeStateForPlayers(room.state(), "p1").activeScene?.visibleTasks.map((task) => task.partnerId);
+    room.push(show("task-1", "slot-engineer"));
+    expect(partners()).toEqual([undefined]);
+    room.push(show("task-2", "slot-doctor"));
+    expect(partners()).toEqual(["p2", "p1"]);
+  });
+
   it("keeps both requests, and either hero can roll first", () => {
     const room = table("PAIR_TASKS");
     room.act(roll({ rolledByHost: false }));
@@ -211,7 +224,8 @@ const single = (plan: { ok: true; event: RoomEventPayload } | { ok: false; error
     room.push(...chosen(planTaskChoice(room.state(), "p2", "task-1", 0, () => "r1")));
     room.push(...chosen(planTaskChoice(room.state(), "p2", "task-1", 1, () => "r1")));
     const [task] = sanitizeStateForPlayers(room.state(), "p1").activeScene?.visibleTasks ?? [];
-    expect(task).toMatchObject({ voteCounts: [0, 2], chosenOption: 1 });
+    expect(task).toMatchObject({ voteCounts: [0, 2], ownVote: 1 });
+    expect(task?.chosenOption).toBeUndefined();
     expect(task).not.toHaveProperty("votes");
   });
 

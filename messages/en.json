@@ -463,7 +463,6 @@
     "tasksCount": "Tasks: {count}",
     "expandTasks": "Show",
     "collapseTasks": "Hide",
-    "yourTask": "Your task",
     "variablesTitle": "Game state",
     "flagOn": "yes",
     "flagOff": "no",
@@ -735,9 +734,9 @@
       "noDc": "No difficulty",
       "dcShort": "DC {dc}",
       "scaleDie": "scale d{sides}",
-      "roller": "Roller",
-      "leader": "Leader (uses their trait)",
-      "groupRoll": "Group roll",
+      "roller": "Who chooses the action and rolls",
+      "leader": "Who rolls (their trait counts)",
+      "groupRoll": "Group roll: everyone helps",
       "helpers": "Helping (+2 once)",
       "weakness": "Weakness gets in the way",
       "weaknessNamed": "Weakness gets in the way: {trait} (-{value})",
@@ -822,7 +821,7 @@
     "tasks": {
       "title": "Tasks",
       "empty": "This scene has no tasks.",
-      "group": "Whole group",
+      "group": "for the whole group",
       "visible": "players see it",
       "withoutTask": "A roll or decision without a task",
       "show": "Show to players",
@@ -847,9 +846,23 @@
       "choosing": "{player} is choosing what to do. You can still change the conditions.",
       "noPhone": "Is the player's phone not working?",
       "noPhoneHint": "Ask what they do and roll for them.",
-      "askForRoll": "The scene's roll"
+      "askForRoll": "The scene's roll",
+      "number": "Task {number}",
+      "forHero": "for the hero: {hero}",
+      "forAnyone": "for any hero"
     },
-    "noReply": "The server did not answer. Check your connection and whether the action went through before trying again."
+    "noReply": "The server did not answer. Check your connection and whether the action went through before trying again.",
+    "plan": {
+      "roller": "Chooses the action and rolls: {player}.",
+      "noDice": "No roll: the group decides together and you mark the result.",
+      "noDiceNoOutcome": "No roll: just play it out together.",
+      "groupRoll": "Group roll: one hero rolls, the others help.",
+      "helpers": "Helping: {players}. They do not roll.",
+      "pair": "Paired: happens at the same time as task {number}. Show both at once; each player makes their own roll.",
+      "advice": "The others can give advice from their phones, but the one who rolls decides.",
+      "offers": "The others can offer help from their phones. Their names appear here and you decide whether to accept.",
+      "alone": "There is one player in the game, so there will be no advice or help from others."
+    }
   },
   "diceSession": {
     "reasons": {
@@ -1215,7 +1228,7 @@
       "twistShow": "Show the text to players",
       "twistHide": "Hide the text",
       "twistUndo": "Undo the twist",
-      "helpOffer": "{player} offers to help",
+      "helpOffer": "{player} offers to help. Accept",
       "useItem": "{item}: easier by {value}",
       "items": "Items: {items}",
       "itemUsed": "{item} (used)",
@@ -1225,20 +1238,21 @@
       "goalNotMet": "Not yet",
       "goalShow": "Show the result to players",
       "goalHide": "Hide the result",
-      "pairWith": "at the same time as: {hero}",
       "voteLine": "{option} - {count}",
-      "votes": "Votes: {votes}",
-      "sceneClosed": "not opened by the group's decision"
+      "votes": "Players' advice: {votes}",
+      "sceneClosed": "not opened by the group's decision",
+      "helpAccepted": "Help accepted: {player}"
     },
     "player": {
       "items": "The group's items",
       "itemUsed": "used",
-      "offerHelp": "I can help",
-      "helpOffered": "You have offered to help",
+      "offerHelp": "Offer help",
+      "helpOffered": "Help offered, waiting for an answer. Take it back?",
       "helpFailed": "That did not work. Please try again.",
-      "vote": "Your vote:",
-      "voteCount": "{count, plural, one {# vote} other {# votes}}",
-      "goal": "Your personal goal"
+      "vote": "What would you do?",
+      "voteCount": "{count, plural, one {# player advises} other {# players advise}}",
+      "goal": "Your personal goal",
+      "voteSent": "Advice sent. You can change it."
     }
   },
   "recovery": {
@@ -1419,5 +1433,23 @@
       "discard": "Do not save",
       "stay": "Stay"
     }
+  },
+  "taskRoles": {
+    "own": "Your task",
+    "helping": "You are helping",
+    "canAdvise": "You can give advice",
+    "canHelp": "You can help",
+    "decides": "Decides: {name}",
+    "standIn": "You act in place of: {hero}.",
+    "helpCounts": "Your help is added to the roll. You do not need to roll.",
+    "helpersOwn": "Helping you: {names}.",
+    "helpers": "Helping: {names}.",
+    "groupRollOwn": "Group roll: you roll, the others help.",
+    "groupRoll": "Group roll: everyone helps, one hero rolls.",
+    "pairOwn": "Paired task. Acting at the same time as you: {name}. Each of you makes your own roll.",
+    "pair": "Paired task. Acting at the same time: {name}.",
+    "pairWithYou": "Paired task: this happens at the same time as yours.",
+    "conflict": "You are in conflict with this hero, so you cannot help.",
+    "rollingNow": "Rolling now: {names}"
   }
 }

@@ -15,6 +15,7 @@ import { RollRoleNotice } from "./roll-role-notice";
 import { TaskConditions } from "./task-conditions";
 import { TaskFallback } from "./task-fallback";
 import { TaskOutcomes } from "./task-outcomes";
+import { TaskPlan } from "./task-plan";
 import { TaskWays } from "./task-ways";
 
 type TaskRollProps = {
@@ -68,6 +69,7 @@ export function TaskRoll({ item, standInId, shown, skipButton }: TaskRollProps) 
   return (
     <div className="space-y-3">
       <RollRoleNotice controls={controls} isUnclaimedRole={roll.isUnclaimedRole} />
+      <TaskPlan item={item} controls={controls} />
       <TaskConditions roll={roll} offeredIds={shown?.helpers ?? []} />
       {shown ? (
         <p role="status" className="rounded-xl border border-accent/60 p-3 text-sm">

@@ -114,4 +114,32 @@ describe("choosing a way on the phone", () => {
     expect(planWayChange(reopened, "p1", "task-1").ok).toBe(false);
     expect(planTaskChoice(reopened, "p1", "task-1", 0).ok).toBe(true);
   });
+
+  it("takes advice from the others only until the roller confirms, then shows them the choice", () => {
+    const helpGame: RoomGameData = { ...taskGame, addOns: ["PHONE_HELP"] };
+    const play = (...events: RoomEventPayload[]) =>
+      buildRoomState("s1", "ROOM", "ACTIVE", players, persisted([sceneStarted, prepared("p2"), withDice(null), ...events]), "", "", helpGame);
+    const seenBy = (state: RoomState, id: string) => sanitizeStateForPlayers(state, id).activeScene?.visibleTasks[0];
+    const advice = planTaskChoice(play(), "p1", "task-1", 0);
+    if (!advice.ok) throw new Error(advice.error);
+    expect(advice.events[0].type).toBe("task_voted");
+    expect(seenBy(play(...advice.events), "p1")).toMatchObject({ ownVote: 0, voteCounts: [1] });
+    expect(seenBy(play(...advice.events), "p1")?.chosenOption).toBeUndefined();
+
+    const choice = planTaskChoice(play(), "p2", "task-1", 0);
+    if (!choice.ok) throw new Error(choice.error);
+    const confirmed = play(...choice.events);
+    expect(planTaskChoice(confirmed, "p1", "task-1", 0).ok).toBe(false);
+    expect(seenBy(confirmed, "p1")?.chosenOption).toBe(0);
+    expect(seenBy(play(...choice.events, { type: "check_cancelled", requestId: "r1" }), "p1")?.chosenOption).toBeUndefined();
+  });
+
+  it("tells players who helps and when everyone does", () => {
+    const seen = (patch: object) =>
+      sanitizeStateForPlayers(room(prepared("p1", patch), withDice(null)), "p2").activeScene?.visibleTasks[0];
+    expect(seen({})).not.toHaveProperty("helperIds");
+    expect(seen({ helperPlayerIds: ["p2"] })).toMatchObject({ rollerId: "p1", helperIds: ["p2"] });
+    expect(seen({ helperPlayerIds: ["p2"] })).not.toHaveProperty("isGroupRoll");
+    expect(seen({ isGroupRoll: true })).toMatchObject({ helperIds: ["p2"], isGroupRoll: true });
+  });
 });

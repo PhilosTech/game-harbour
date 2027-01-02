@@ -36,7 +36,7 @@ export function RollParticipants({ helper }: { helper: RollControls }) {
             />
             {t("groupRoll")}
           </label>
-          {others.length > 0 ? (
+          {others.length > 0 && !helper.isGroupRoll ? (
             <fieldset className="space-y-0">
               <legend className="text-sm text-muted">{helper.preview?.plan ? tDice("helpers") : t("helpers")}</legend>
               {others.map((player) => {

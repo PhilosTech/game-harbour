@@ -1,7 +1,7 @@
 import { SKILL_DIE_SIDES, type CheckDefinition, type CheckRequest } from "@/ecosystems/living-chronicles/game-state";
 import { traitLabelFor } from "@/ecosystems/living-chronicles/lib/console/console-labels";
 import type { VisibleSceneTask } from "@/types/scene-play-state";
-import { canUseItem, hasAddOn, ITEM_DC_BONUS, twistDcShift } from "./room-add-ons";
+import { canUseItem, findPair, hasAddOn, ITEM_DC_BONUS, twistDcShift } from "./room-add-ons";
 import { canHelp, planDraftModifiers, planError, validateCheckRequest, type PlanResult } from "./room-checks";
 import type { RoomEventPayload, RoomState } from "./room-events";
 import { findSceneGameData } from "./room-game";
@@ -62,6 +62,42 @@ export function buildTaskRollDraft(
       ...(setup.hindrance ? { hindrance: true } : {}),
     },
   };
+}
+
+/** Who takes part in the task's roll besides the roller; empty when nothing but the die decides. */
+export function findTaskTeam(
+  state: RoomState,
+  sceneKey: string,
+  task: VisibleSceneTask,
+): { helperIds: string[]; isGroupRoll: boolean } {
+  const setup = state.taskSetups[task.id];
+  const check = findSceneGameData(state.game, sceneKey)?.checks.find(
+    (item) => task.optionIds?.includes(item.id) && item.die === SKILL_DIE_SIDES,
+  );
+  if (!setup || !check) return { helperIds: [], isGroupRoll: false };
+  const { helperPlayerIds, isGroupRoll } = buildTaskRollDraft(state, sceneKey, check, setup);
+  return {
+    helperIds: helperPlayerIds.filter((id) => canHelp(state, setup.playerId, id)),
+    isGroupRoll: isGroupRoll && helperPlayerIds.length > 0,
+  };
+}
+
+/** The player who does the other task of a pair, while both tasks are open. */
+export function findPartnerId(state: RoomState, sceneKey: string, taskId: string): string | null {
+  const tasks = findSceneGameData(state.game, sceneKey)?.tasks ?? [];
+  const pair = findPair(state.game, sceneKey);
+  const key = tasks.find((task) => task.id === taskId)?.key;
+  const partnerKey = key && pair.includes(key) ? pair.find((item) => item !== key) : undefined;
+  const partnerTaskId = partnerKey && tasks.find((task) => task.key === partnerKey)?.id;
+  const partner = state.activeScene?.visibleTasks.find((task) => task.id === partnerTaskId);
+  return partner ? taskRollerId(state, partner) : null;
+}
+
+/** True while a confirmed choice stands: its roll is on, or the task needs no roll. */
+export function isWayConfirmed(state: RoomState, { optionIds, chosenOption }: VisibleSceneTask): boolean {
+  if (chosenOption === undefined) return false;
+  if (!optionIds) return true;
+  return [state.pendingCheck, state.pairedCheck].some((request) => request?.checkId === optionIds[chosenOption]);
 }
 
 /** The roll this player got for a way they chose; until it is made they may choose another one. */

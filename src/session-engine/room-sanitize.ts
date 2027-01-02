@@ -2,7 +2,7 @@ import type { VariableValues } from "@/ecosystems/living-chronicles/game-state";
 import type { HeroSheet, RoomState } from "./room-events";
 import { listFoundItems, listGoals } from "./room-add-ons";
 import type { RoomGameData } from "./room-game";
-import { findChangeableRoll, taskRollerId } from "./room-task-roll";
+import { findChangeableRoll, findPartnerId, findTaskTeam, isWayConfirmed, taskRollerId } from "./room-task-roll";
 import { isTaskSettled } from "./room-tasks";
 
 function sanitizeGameData(game: RoomGameData): RoomGameData {
@@ -33,19 +33,28 @@ function toPlayerTasks(state: RoomState, playerId?: string): RoomState["activeSc
   return {
     ...scene,
     visibleTasks: scene.visibleTasks.map((fullTask) => {
-      const { votes, optionIds: _hostOnly, ...task } = fullTask;
+      const { votes, optionIds: _hostOnly, chosenOption, ...task } = fullTask;
       const rollerId = taskRollerId(state, task);
       const isSettled = isTaskSettled(state, scene.sceneKey, task.id);
+      const { helperIds, isGroupRoll } = findTaskTeam(state, scene.sceneKey, fullTask);
+      const partnerId = findPartnerId(state, scene.sceneKey, task.id);
       const ownVote = playerId ? votes?.[playerId] : undefined;
       return {
         ...task,
         ...(rollerId ? { rollerId } : {}),
         ...(isSettled ? { isDone: true } : {}),
+        ...(helperIds.length > 0 ? { helperIds } : {}),
+        ...(isGroupRoll ? { isGroupRoll } : {}),
+        ...(partnerId ? { partnerId } : {}),
         ...(playerId && !isSettled && findChangeableRoll(state, fullTask, playerId) ? { canChangeWay: true } : {}),
         ...(votes
           ? { voteCounts: task.options?.map((_, index) => Object.values(votes).filter((vote) => vote === index).length) }
           : {}),
-        ...(ownVote !== undefined ? { chosenOption: ownVote } : {}),
+        // Others learn about the choice only while it stands.
+        ...(chosenOption !== undefined && (!rollerId || rollerId === playerId || isSettled || isWayConfirmed(state, fullTask))
+          ? { chosenOption }
+          : {}),
+        ...(ownVote !== undefined ? { ownVote } : {}),
       };
     }),
   };

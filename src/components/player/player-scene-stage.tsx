@@ -2,8 +2,7 @@
 
 import { PlayerStageHeader } from "@/components/player/player-stage-header";
 import { SceneMainContent } from "@/components/player/scene-main-content";
-import type { OfferHelp } from "@/components/player/help-offer";
-import type { ChooseWay } from "@/components/player/task-options";
+import type { TaskCardContext } from "@/components/player/scene-task-card";
 import { SceneTaskSheet } from "@/components/player/scene-task-sheet";
 import type { MainTextItem } from "@/ecosystems/living-chronicles/components/player/main-text-slot";
 import type { ActiveSceneState } from "@/types/scene-play-state";
@@ -12,20 +11,11 @@ import type { ReactNode } from "react";
 type PlayerSceneStageProps = {
   displayName: string;
   heroLabel?: string;
-  heroSlotId?: string;
   gameTitle?: string;
   isConnected: boolean;
   activeScene: ActiveSceneState | null;
-  claimedHeroSlotIds?: string[];
-  onChooseWay?: ChooseWay;
-  /** Another hero is rolling, so a choice cannot be confirmed yet. */
-  isWaitingForRoll?: boolean;
-  playerId?: string;
-  /** Group tasks are put to the vote on the phones. */
-  canVote?: boolean;
-  onOfferHelp?: OfferHelp;
-  /** Heroes this one is in conflict with. */
-  helplessHeroSlotIds?: string[];
+  /** What the task cards need to know about this player and the table. */
+  taskContext: TaskCardContext;
   mainText: MainTextItem | null;
   /** Visible game variables, right under the header. */
   stateStrip?: ReactNode;
@@ -42,17 +32,10 @@ type PlayerSceneStageProps = {
 export function PlayerSceneStage({
   displayName,
   heroLabel,
-  heroSlotId,
   gameTitle,
   isConnected,
   activeScene,
-  claimedHeroSlotIds,
-  onChooseWay,
-  isWaitingForRoll,
-  playerId,
-  canVote,
-  onOfferHelp,
-  helplessHeroSlotIds,
+  taskContext,
   mainText,
   stateStrip,
   checkCard,
@@ -106,17 +89,7 @@ export function PlayerSceneStage({
         {checkCard}
 
         {visibleTasks.length > 0 ? (
-          <SceneTaskSheet
-            tasks={visibleTasks}
-            ownHeroSlotId={heroSlotId}
-            claimedHeroSlotIds={claimedHeroSlotIds}
-            onChooseWay={onChooseWay}
-            isWaitingForRoll={isWaitingForRoll}
-            playerId={playerId}
-            canVote={canVote}
-            onOfferHelp={onOfferHelp}
-            helplessHeroSlotIds={helplessHeroSlotIds}
-          />
+          <SceneTaskSheet tasks={visibleTasks} context={taskContext} />
         ) : null}
       </div>
 

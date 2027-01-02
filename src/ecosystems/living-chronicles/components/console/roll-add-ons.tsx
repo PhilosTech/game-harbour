@@ -39,7 +39,7 @@ export function RollAddOns({ helper, offeredIds, itemKey, onItemChange }: RollAd
             className={isOn ? pressedClass : buttonClass}
             onClick={() => helper.toggleHelper(player.id)}
           >
-            {t("helpOffer", { player: playerLabel(player, locale) })}
+            {t(isOn ? "helpAccepted" : "helpOffer", { player: playerLabel(player, locale) })}
           </button>
         );
       })}

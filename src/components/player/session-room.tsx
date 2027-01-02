@@ -36,6 +36,7 @@ export function SessionRoom({
 }: SessionRoomProps) {
   const t = useTranslations("session");
   const tp = useTranslations("play");
+  const tRoles = useTranslations("taskRoles");
   const router = useRouter();
   const {
     roomState,
@@ -107,21 +108,25 @@ export function SessionRoom({
         <PlayerSceneStage
           displayName={displayName}
           heroLabel={heroLabel}
-          heroSlotId={myCharacter?.heroSlotId ?? undefined}
           gameTitle={gameTitle ?? undefined}
           isConnected={isConnected}
           activeScene={activeScene}
-          claimedHeroSlotIds={claimedHeroSlotIds(roomState)}
-          playerId={playerId}
-          canVote={hasPhoneHelp}
-          onOfferHelp={hasPhoneHelp ? submitHelpOffer : undefined}
-          helplessHeroSlotIds={roomState.heroSheet?.relations.flatMap((relation) =>
-            relation.kind === "CONFLICT" ? [relation.heroSlotId] : [],
-          )}
-          onChooseWay={stageContent.ownPrompt ? undefined : submitTaskChoice}
-          isWaitingForRoll={Boolean(
-            hasAddOn(roomState.game, "PAIR_TASKS") ? roomState.pairedPrompt : roomState.checkPrompt,
-          )}
+          taskContext={{
+            ownHeroSlotId: myCharacter?.heroSlotId ?? undefined,
+            claimedHeroSlotIds: claimedHeroSlotIds(roomState),
+            playerId,
+            canVote: hasPhoneHelp,
+            onOfferHelp: hasPhoneHelp ? submitHelpOffer : undefined,
+            helplessHeroSlotIds: roomState.heroSheet?.relations.flatMap((relation) =>
+              relation.kind === "CONFLICT" ? [relation.heroSlotId] : [],
+            ),
+            onChooseWay: stageContent.ownPrompt ? undefined : submitTaskChoice,
+            isWaitingForRoll: Boolean(
+              hasAddOn(roomState.game, "PAIR_TASKS") ? roomState.pairedPrompt : roomState.checkPrompt,
+            ),
+            rollerNameOf: stageContent.rollerNameOf,
+            heroNameOf: stageContent.heroNameOf,
+          }}
           mainText={stageContent.mainText}
           stateStrip={
             <>
@@ -144,6 +149,13 @@ export function SessionRoom({
                 onRoll={submitCheckRoll}
                 onChangeWay={changeableTask ? () => submitWayChange(changeableTask.id) : undefined}
               />
+            ) : stageContent.rollingNames.length > 0 ? (
+              <p
+                role="status"
+                className="relative z-20 mx-4 mb-3 shrink-0 rounded-xl border border-border bg-card/95 px-3 py-2 text-center text-sm"
+              >
+                {tRoles("rollingNow", { names: stageContent.rollingNames.join(", ") })}
+              </p>
             ) : null
           }
           canOpenCharacter={Boolean(canShowCard)}

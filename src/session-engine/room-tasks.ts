@@ -3,7 +3,7 @@ import { hasAddOn } from "./room-add-ons";
 import { canHelp, planError, type PlanResult } from "./room-checks";
 import type { RoomEventPayload, RoomState } from "./room-events";
 import { findSceneGameData } from "./room-game";
-import { findChangeableRoll, planWayRoll, taskRollerId } from "./room-task-roll";
+import { findChangeableRoll, isWayConfirmed, planWayRoll, taskRollerId } from "./room-task-roll";
 
 /** True when one of the task's ways, or its decision, already has an outcome. */
 export function isTaskSettled(state: RoomState, sceneKey: string, taskId: string): boolean {
@@ -45,6 +45,7 @@ export function planTaskChoice(
   const isChooser = rollerId ? rollerId === playerId : task.heroSlotId !== undefined;
   if (isChooser) return planWayRoll(state, sceneKey, task, optionIndex, playerId, newId);
   if (!task.heroSlotId && hasAddOn(state.game, "PHONE_HELP")) {
+    if (isWayConfirmed(state, task)) return planError("Too late to advise");
     return { ok: true, events: [{ type: "task_voted", taskId, optionIndex, playerId }] };
   }
   return planError("Not your task");
@@ -66,7 +67,9 @@ export function planHelpOffer(state: RoomState, playerId: string, taskId: string
   const { sceneKey, task } = open;
   const owner = state.players.find((player) => task.heroSlotId && player.character?.heroSlotId === task.heroSlotId);
   if (!task.heroSlotId || owner?.id === playerId) return { ok: false, error: "Not a task to help with" };
-  if (isTaskSettled(state, sceneKey, taskId)) return { ok: false, error: "Too late to help" };
+  if (isTaskSettled(state, sceneKey, taskId) || (offered && isWayConfirmed(state, task))) {
+    return { ok: false, error: "Too late to help" };
+  }
   if (offered && owner && !canHelp(state, owner.id, playerId)) {
     return { ok: false, error: "Heroes in conflict cannot help each other" };
   }
