@@ -47,7 +47,7 @@ export function NowCard() {
   return (
     <ConsolePanel id="console-now" title={t("title")}>
       <p className="text-sm text-muted">
-        {t("currentScene", { order: scene.scene.order })} · <span className="font-mono">{scene.scene.sceneKey}</span>
+        {t("currentScene", { order: scene.scene.order })}
       </p>
       <ol className="space-y-2">
         {steps.map((step, index) => {

@@ -34,7 +34,8 @@ export function SessionConsoleHeader({
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-3 text-sm">
-        <RoomCodeCopy roomCode={roomCode} label={t("roomCode")} />
+        {/* Before the start the code is part of the first step. */}
+        {roomState?.phase === "LOBBY" ? null : <RoomCodeCopy roomCode={roomCode} label={t("roomCode")} />}
         <span
           className={`rounded-lg px-3 py-1 ${isConnected ? "bg-emerald-900/40 text-emerald-200" : "bg-red-900/40 text-red-200"}`}
         >

@@ -36,7 +36,7 @@ export function RoomCodeCopy({ roomCode, label }: RoomCodeCopyProps) {
       <button
         type="button"
         onClick={copyCode}
-        className="min-h-8 rounded-md border border-border px-2.5 text-xs hover:border-accent"
+        className="min-h-11 rounded-md border border-border px-2.5 text-xs hover:border-accent"
         aria-label={t("copyRoomCode")}
       >
         {copied ? t("roomCodeCopied") : t("copyRoomCode")}

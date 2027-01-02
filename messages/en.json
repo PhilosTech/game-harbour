@@ -155,7 +155,7 @@
     "scenes": "Scenes",
     "scenesHint": "Add at least one scene before opening a room or publishing.",
     "masterNotes": "Host reference",
-    "masterNotesHint": "Game-wide context for your eyes only. NPCs and their secrets, group resources, possible endings. Players never see this.",
+    "masterNotesHint": "Game-wide context for your eyes only. NPCs and their secrets, group resources, possible endings. Players never see this. A line ending with a colon becomes a heading, lines starting with \"-\" become a list.",
     "masterNotesPlaceholder": "NPCs and secrets, group resources, possible endings...",
     "heroSlots": "Hero slots",
     "heroSlotsHint": "Each slot = one player. Every slot has one fixed strength and one fixed weakness (unique across the game). Other traits are rolled randomly for each player.",
@@ -379,7 +379,7 @@
     "gameStartedWaiting": "Welcome! The host is about to open the first scene - keep an eye on your screen.",
     "endSession": "End game",
     "scenes": "Scenes",
-    "scenesLobbyHint": "Read through them before the game; players cannot see this. You will start scenes right here once the game begins.",
+    "scenesLobbyHint": "Read the scenes in advance; players cannot see them. You will start them right here once the game begins.",
     "scenesActiveHint": "Start a scene, then reveal text and tasks to players separately.",
     "startScene": "Start scene",
     "showSceneText": "Show text",
@@ -392,7 +392,6 @@
     "illustrationNumber": "Picture {number}",
     "visibleIllustrationsCount": "Pictures on screen: {count}",
     "sceneProgress": "Scene progress",
-    "sceneProgressKey": "Key",
     "sceneProgressStatus": "Status",
     "sceneStatus": {
       "pending": "Pending",
@@ -444,13 +443,16 @@
     },
     "scenesEndedHint": "The game is over, scenes can no longer be started.",
     "lobby": {
-      "title": "The room is open, waiting for players",
-      "hint": "The game itself has not started yet.",
-      "stepCode": "Tell the players the code {code}. They enter it on the Living Chronicles page.",
-      "stepHeroes": "Wait until everyone has chosen a hero and pressed Ready. Ready: {ready} of {count}.",
-      "stepStart": "Press Start game. After that no new players can join, and you can start scenes."
+      "title": "Gather the players",
+      "stepCode": "Send the players the room code or read it out.",
+      "stepHeroes": "Players enter the code on the Living Chronicles page and choose their heroes. The list below updates by itself.",
+      "stepStart": "When everyone is here, press Start game. Nobody can join the room after that."
     },
-    "connecting": "Connecting to the room"
+    "connecting": "Connecting to the room",
+    "sceneNumber": "Scene {order}",
+    "sceneTasks": "Tasks",
+    "readScene": "Read in full",
+    "collapseScene": "Collapse"
   },
   "dice": {
     "sceneUnavailable": "3D dice unavailable"

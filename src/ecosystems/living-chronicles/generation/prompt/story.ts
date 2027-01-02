@@ -93,8 +93,8 @@ export function buildHostNotesRules({ t, params, hasHeroes }: PromptContext, pas
     return section(title, [
       languageRule,
       t(
-        "- `masterNotes`: NPC (роль, характер, что скрывает), тайны и общий контекст; читается за две минуты.",
-        "- `masterNotes`: NPCs (role, character, what they hide), secrets and overall context; a two-minute read.",
+        "- `masterNotes`: NPC (роль, характер, что скрывает), тайны и общий контекст; читается за две минуты. Каждый раздел начинай с короткого заголовка на отдельной строке с двоеточием в конце, перечисления пиши списком, каждый пункт с новой строки через `- `.",
+        "- `masterNotes`: NPCs (role, character, what they hide), secrets and overall context; a two-minute read. Start each section with a short heading on its own line ending in a colon; write enumerations as a list, each item on a new line after `- `.",
       ),
     ]);
   }

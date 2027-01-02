@@ -38,7 +38,6 @@ export function PlayerNotesGrid({
               <th
                 key={scene.id}
                 className="min-w-[4.5rem] px-1.5 py-1.5 text-center font-medium text-muted"
-                title={scene.sceneKey}
               >
                 {t("playerNotesSceneColumn", { order: scene.order })}
               </th>

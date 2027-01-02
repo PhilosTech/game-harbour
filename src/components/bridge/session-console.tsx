@@ -8,6 +8,7 @@ import { SessionLobbySteps } from "@/components/bridge/session-lobby-steps";
 import { SessionPlayersList } from "@/components/bridge/session-players-list";
 import { SessionLifecycleControls } from "@/components/bridge/session-lifecycle-controls";
 import { SessionScenePanel } from "@/components/bridge/session-scene-panel";
+import { HostNotes } from "@/ecosystems/living-chronicles/components/console/host-notes";
 import { JournalPanel } from "@/ecosystems/living-chronicles/components/console/journal-panel";
 import { useHostActionRunner } from "@/ecosystems/living-chronicles/hooks/use-host-action-runner";
 import { useHostPlayerNotes, type HostPlayerNotesState } from "@/hooks/use-host-player-notes";
@@ -77,7 +78,7 @@ export function SessionConsole({ sessionId, hostId, roomCode, scenes, masterNote
       ),
     },
     ...(masterNotes
-      ? [{ id: "master", label: t("masterNotes"), content: <p className="whitespace-pre-wrap text-sm text-muted">{masterNotes}</p> }]
+      ? [{ id: "master", label: t("masterNotes"), content: <HostNotes notes={masterNotes} /> }]
       : []),
   ];
 
@@ -117,20 +118,24 @@ export function SessionConsole({ sessionId, hostId, roomCode, scenes, masterNote
                   roomCode={roomCode}
                   playerCount={players.length}
                   readyCount={players.filter((player) => player.character?.isReady).length}
-                />
+                >
+                  {lifecycleControls}
+                </SessionLobbySteps>
                 <section className={panelClass}>
-                  <h2 className="mb-3 font-semibold">{t("players")}</h2>
+                  <h2 className="mb-3 font-semibold">
+                    {t("players")}
+                    {players.length > 0 ? <span className="ml-2 font-normal text-muted">{players.length}</span> : null}
+                  </h2>
                   <SessionPlayersList players={players} />
                 </section>
-                {lifecycleControls}
               </>
             ) : (
               <p className={panelClass}>{t("endedHint")}</p>
             )}
             {masterNotes ? (
               <section className={panelClass}>
-                <h2 className="mb-2 text-sm font-semibold text-accent">{t("masterNotes")}</h2>
-                <p className="whitespace-pre-wrap text-sm text-muted">{masterNotes}</p>
+                <h2 className="mb-3 font-semibold">{t("masterNotes")}</h2>
+                <HostNotes notes={masterNotes} />
               </section>
             ) : null}
           </div>

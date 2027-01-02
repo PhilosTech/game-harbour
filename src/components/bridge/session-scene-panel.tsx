@@ -1,5 +1,7 @@
 "use client";
 
+import { ScenePreview } from "@/components/bridge/scene-preview";
+import { HostNotes } from "@/ecosystems/living-chronicles/components/console/host-notes";
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
 import type { ActiveSceneState } from "@/types/scene-play-state";
 import type { HostAction } from "@/session-engine/room-host-action-schema";
@@ -89,8 +91,8 @@ export function SessionScenePanel({
           );
           const isNote = scene.type === SceneType.NOTE;
           const active = isSceneActive(scene);
+          const pictureCount = scene.illustrations.filter((item) => item.imageUrl).length;
           const isClosed = !isNote && !active && isSceneClosed?.(scene);
-          const noteText = preview || scene.hostOnlyNotes || "";
 
           return (
             <li
@@ -101,42 +103,38 @@ export function SessionScenePanel({
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0 flex-1 space-y-1">
-                  <p className="text-sm font-medium">
-                    #{scene.order} · {scene.sceneKey}
-                    <span className="ml-2 text-xs font-normal text-muted">
+                  <p className="text-base font-semibold">
+                    {t("sceneNumber", { order: scene.order })}
+                    <span className="ml-2 text-sm font-normal text-muted">
                       {t(`sceneTypes.${scene.type}`)}
                     </span>
                     {active ? (
-                      <span className="ml-2 text-xs text-accent">
+                      <span className="ml-2 text-sm font-normal text-accent">
                         {t("currentScene")}
                       </span>
                     ) : null}
                     {isClosed ? (
-                      <span className="ml-2 text-xs text-muted">
+                      <span className="ml-2 text-sm font-normal text-muted">
                         {tAddOns("sceneClosed")}
                       </span>
                     ) : null}
                   </p>
-                  {isNote ? (
-                    <p className="whitespace-pre-wrap text-xs text-muted">
-                      {noteText}
-                    </p>
-                  ) : active && preview ? (
+                  {active && !isNote ? (
                     <p className="whitespace-pre-wrap text-base leading-relaxed">
                       {addsText?.(scene) ? activeScene?.text : preview}
                     </p>
-                  ) : preview ? (
-                    <p className="line-clamp-2 text-xs text-muted">{preview}</p>
-                  ) : null}
+                  ) : (
+                    <ScenePreview scene={scene} />
+                  )}
                   {active && !isNote ? (
                     <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
                       {scene.imageUrl ? (
                         <span>{t("sceneHasBackground")}</span>
                       ) : null}
-                      {scene.illustrations.length > 0 ? (
+                      {pictureCount > 0 ? (
                         <span>
                           {t("sceneIllustrationsCount", {
-                            count: scene.illustrations.length,
+                            count: pictureCount,
                           })}
                         </span>
                       ) : null}
@@ -153,10 +151,10 @@ export function SessionScenePanel({
                           {t("sceneHasBackground")}
                         </p>
                       ) : null}
-                      {scene.illustrations.length > 0 ? (
+                      {pictureCount > 0 ? (
                         <p className="text-xs text-muted">
                           {t("sceneIllustrationsCount", {
-                            count: scene.illustrations.length,
+                            count: pictureCount,
                           })}
                         </p>
                       ) : null}
@@ -252,12 +250,10 @@ export function SessionScenePanel({
                   ) : null}
 
                   {scene.hostOnlyNotes ? (
-                    <p className="whitespace-pre-wrap border-t border-border pt-3 text-sm leading-relaxed text-muted">
-                      <span className="font-medium text-foreground">
-                        {t("hostOnlyNotes")}:{" "}
-                      </span>
-                      {scene.hostOnlyNotes}
-                    </p>
+                    <div className="space-y-2 border-t border-border pt-3">
+                      <h3 className="font-semibold text-accent">{t("hostOnlyNotes")}</h3>
+                      <HostNotes notes={scene.hostOnlyNotes} />
+                    </div>
                   ) : null}
                 </div>
               ) : null}
