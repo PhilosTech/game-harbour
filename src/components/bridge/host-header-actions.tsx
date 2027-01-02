@@ -3,7 +3,7 @@ import { AccountButton } from "@/components/bridge/account-button";
 import { SignOutButton } from "@/components/bridge/sign-out-button";
 import { auth } from "@/lib/auth";
 
-/** Who is signed in. On phones the name and "Sign out" are in the account dialog. */
+/** Who is signed in. On phones only the person icon fits; the rest is in the account dialog. */
 export async function HostHeaderActions() {
   const session = await auth();
   if (!session?.user?.id) return null;
@@ -13,17 +13,12 @@ export async function HostHeaderActions() {
   const label = name ?? username ?? t("defaultHostName");
 
   return (
-    <>
-      <span
-        title={label}
-        className="hidden max-w-48 truncate text-sm text-foreground/85 md:block"
-      >
-        {label}
-      </span>
-      <AccountButton username={username ?? label} />
+    <div className="flex h-[2.875rem] items-center rounded-xl border border-border bg-card/95 shadow-sm backdrop-blur-sm md:p-1">
+      <AccountButton username={username ?? label} label={label} />
+      <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-border md:block" />
       <div className="hidden md:block">
-        <SignOutButton />
+        <SignOutButton variant="header" />
       </div>
-    </>
+    </div>
   );
 }

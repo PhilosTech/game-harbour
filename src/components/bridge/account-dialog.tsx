@@ -89,7 +89,7 @@ export function AccountDialog({ username, onClose }: AccountDialogProps) {
         </button>
         {/* Wider screens have it in the header. */}
         <div className="md:hidden">
-          <SignOutButton />
+          <SignOutButton variant="dialog" />
         </div>
       </div>
     </div>
