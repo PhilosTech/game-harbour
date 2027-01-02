@@ -1,8 +1,8 @@
 "use client";
 
 import { BusyLabel } from "@/components/shared/busy-label";
+import { ModalDialog } from "@/components/shared/modal-dialog";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef } from "react";
 import { buttonClass, primaryButtonClass } from "../generation/styles";
 
 type UnsavedDialogProps = {
@@ -15,20 +15,13 @@ type UnsavedDialogProps = {
 
 export function UnsavedDialog({ canSave, isSaving, onSave, onDiscard, onStay }: UnsavedDialogProps) {
   const t = useTranslations("stages.unsaved");
-  const dialog = useRef<HTMLDialogElement>(null);
-
-  // A native modal keeps the focus inside and closes on Escape.
-  useEffect(() => dialog.current?.showModal(), []);
 
   return (
-    <dialog
-      ref={dialog}
-      aria-labelledby="unsaved-title"
-      onCancel={(event) => {
-        event.preventDefault();
+    <ModalDialog
+      labelledBy="unsaved-title"
+      onClose={() => {
         if (!isSaving) onStay();
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-md space-y-4 rounded-2xl border border-border bg-card p-5 text-foreground backdrop:bg-black/60"
     >
       <h2 id="unsaved-title" className="text-lg font-semibold">
         {t("title")}
@@ -45,6 +38,6 @@ export function UnsavedDialog({ canSave, isSaving, onSave, onDiscard, onStay }: 
           {t("stay")}
         </button>
       </div>
-    </dialog>
+    </ModalDialog>
   );
 }
