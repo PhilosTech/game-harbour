@@ -17,6 +17,9 @@ export type VisibleSceneTask = {
   /** Filled only in the state sent to players. */
   isDone?: boolean;
 
+  /** The roller has confirmed a way but not rolled yet. Filled only in the state sent to players. */
+  canChangeWay?: boolean;
+
   /** Option index by player id; players get only `voteCounts`. */
   votes?: Record<string, number>;
 

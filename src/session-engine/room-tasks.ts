@@ -3,7 +3,7 @@ import { hasAddOn } from "./room-add-ons";
 import { canHelp, planError, type PlanResult } from "./room-checks";
 import type { RoomEventPayload, RoomState } from "./room-events";
 import { findSceneGameData } from "./room-game";
-import { planWayRoll, taskRollerId } from "./room-task-roll";
+import { findChangeableRoll, planWayRoll, taskRollerId } from "./room-task-roll";
 
 /** True when one of the task's ways, or its decision, already has an outcome. */
 export function isTaskSettled(state: RoomState, sceneKey: string, taskId: string): boolean {
@@ -48,6 +48,15 @@ export function planTaskChoice(
     return { ok: true, events: [{ type: "task_voted", taskId, optionIndex, playerId }] };
   }
   return planError("Not your task");
+}
+
+/** The player changes their mind before the roll: the roll is called off and the ways are open again. */
+export function planWayChange(state: RoomState, playerId: string, taskId: string): PlanResult {
+  const open = findOpenTask(state, taskId);
+  if (!open) return planError("Task is not open");
+  const request = findChangeableRoll(state, open.task, playerId);
+  if (!request || isTaskSettled(state, open.sceneKey, taskId)) return planError("Too late to change");
+  return { ok: true, events: [{ type: "check_cancelled", requestId: request.requestId }] };
 }
 
 /** A player offers to help with another hero's task; the host decides whether it counts. */

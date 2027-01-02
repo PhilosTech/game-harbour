@@ -253,5 +253,5 @@ export type PlayerCheckPrompt = {
   approach?: LocalizedLabel;
   /** ["d20", "+d4", "-d6"] */
   dice: string[];
-  modifiers?: { role: "bonus" | "hindrance"; sides: number; reasons: DiceReason[] }[];
+  modifiers?: { role: "bonus" | "hindrance"; sides: number; reasons: Exclude<DiceReason, "host">[] }[];
 };

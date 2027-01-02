@@ -486,7 +486,9 @@
     "taskChoiceFailed": "Couldn't save your choice. Please try again.",
     "taskChoiceBack": "Back",
     "taskChoiceConfirm": "Confirm",
-    "taskChoiceWait": "Another hero is rolling. You can confirm right after them."
+    "taskChoiceWait": "Another hero is rolling. You can confirm right after them.",
+    "changeWay": "Choose another action",
+    "changeWayFailed": "Couldn't go back to the choice. Please try again."
   },
   "gameEditor": {
     "stateTitle": "Game state",
@@ -890,8 +892,7 @@
         "favored": "your speciality",
         "help": "help",
         "missing_tag": "missing skill",
-        "hazard": "danger",
-        "host": "host's call"
+        "hazard": "danger"
       },
       "skills": "Skills",
       "relations": "Relationships",

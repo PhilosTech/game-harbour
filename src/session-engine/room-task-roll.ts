@@ -1,4 +1,4 @@
-import { SKILL_DIE_SIDES, type CheckDefinition } from "@/ecosystems/living-chronicles/game-state";
+import { SKILL_DIE_SIDES, type CheckDefinition, type CheckRequest } from "@/ecosystems/living-chronicles/game-state";
 import { traitLabelFor } from "@/ecosystems/living-chronicles/lib/console/console-labels";
 import type { VisibleSceneTask } from "@/types/scene-play-state";
 import { canUseItem, hasAddOn, ITEM_DC_BONUS, twistDcShift } from "./room-add-ons";
@@ -62,6 +62,18 @@ export function buildTaskRollDraft(
       ...(setup.hindrance ? { hindrance: true } : {}),
     },
   };
+}
+
+/** The roll this player got for a way they chose; until it is made they may choose another one. */
+export function findChangeableRoll(state: RoomState, task: VisibleSceneTask, playerId: string): CheckRequest | null {
+  const { optionIds = [], chosenOption } = task;
+  if (optionIds.length < 2 || chosenOption === undefined) return null;
+  return (
+    [state.pendingCheck, state.pairedCheck].find(
+      (request) =>
+        request?.playerId === playerId && !request.rolledByHost && request.checkId === optionIds[chosenOption],
+    ) ?? null
+  );
 }
 
 /** The player confirmed a way: the roll is asked for at once, with the conditions the host prepared. */

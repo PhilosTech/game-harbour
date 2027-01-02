@@ -14,7 +14,7 @@ import {
 } from "../src/session-engine/room-host-actions";
 import { linkToRoll } from "../src/session-engine/room-outcomes";
 import { parseHostAction } from "../src/session-engine/room-host-action-schema";
-import { planHelpOffer, planTaskChoice } from "../src/session-engine/room-tasks";
+import { planHelpOffer, planTaskChoice, planWayChange } from "../src/session-engine/room-tasks";
 import { sanitizeStateForPlayers } from "../src/session-engine/room-sanitize";
 import {
   appendSessionEvent,
@@ -386,6 +386,40 @@ io.on("connection", (socket: Socket) => {
         ack?.({ ok: true });
       } catch {
         ack?.({ ok: false, error: "Choice failed" });
+      }
+    },
+  );
+
+  socket.on(
+    "player:task_choice_change",
+    async (
+      payload: Omit<PlayerTaskChoicePayload, "optionIndex">,
+      ack?: (result: unknown) => void,
+    ) => {
+      try {
+        if (
+          !(await verifyPlayerInSession(payload.sessionId, payload.playerId))
+        ) {
+          ack?.({ ok: false, error: "Invalid player" });
+          return;
+        }
+        const state = await getRoomState(payload.sessionId);
+        if (!state) {
+          ack?.({ ok: false, error: "Session not found" });
+          return;
+        }
+
+        const plan = planWayChange(state, payload.playerId, String(payload.taskId ?? ""));
+        if (!plan.ok) {
+          ack?.({ ok: false, error: plan.error });
+          return;
+        }
+
+        await persistAndBroadcast(payload.sessionId, plan.events);
+        await emitRoomState(payload.sessionId);
+        ack?.({ ok: true });
+      } catch {
+        ack?.({ ok: false, error: "Change failed" });
       }
     },
   );

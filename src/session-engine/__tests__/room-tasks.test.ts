@@ -3,7 +3,7 @@ import type { RoomEventPayload, RoomState } from "../room-events";
 import type { RoomGameData } from "../room-game";
 import { sanitizeStateForPlayers } from "../room-sanitize";
 import { buildRoomState } from "../room-state";
-import { planTaskChoice as planChoice } from "../room-tasks";
+import { planTaskChoice as planChoice, planWayChange } from "../room-tasks";
 import { game, persisted, players, sceneStarted } from "./fixtures";
 
 const [scene] = game.scenes;
@@ -94,5 +94,24 @@ describe("choosing a way on the phone", () => {
     expect(seen.taskSetups).toEqual({});
     expect(seen.activeScene?.visibleTasks[0].optionIds).toBeUndefined();
     expect(seen.activeScene?.visibleTasks[0].rollerId).toBe("p2");
+  });
+
+  it("lets the roller change the way until the roll and keeps the host's hand hidden", () => {
+    const twoWays = { ...(withDice("slot-engineer") as object), options: ["Gently", "Quickly"], optionIds: [scene.checks[0].id, "other"] } as RoomEventPayload;
+    const before = [prepared("p1", { help: true, hindrance: true }), twoWays];
+    const plan = planTaskChoice(room(...before), "p1", "task-1", 0);
+    if (!plan.ok) throw new Error(plan.error);
+    const chosen = room(...before, ...plan.events);
+    expect(sanitizeStateForPlayers(chosen, "p1").activeScene?.visibleTasks[0].canChangeWay).toBe(true);
+    expect(sanitizeStateForPlayers(chosen, "p2").activeScene?.visibleTasks[0].canChangeWay).toBeUndefined();
+    expect(JSON.stringify(chosen.checkPrompt)).not.toContain("host");
+
+    expect(planWayChange(chosen, "p2", "task-1").ok).toBe(false);
+    const change = planWayChange(chosen, "p1", "task-1");
+    if (!change.ok) throw new Error(change.error);
+    const reopened = room(...before, ...plan.events, ...change.events);
+    expect(reopened.pendingCheck).toBeNull();
+    expect(planWayChange(reopened, "p1", "task-1").ok).toBe(false);
+    expect(planTaskChoice(reopened, "p1", "task-1", 0).ok).toBe(true);
   });
 });

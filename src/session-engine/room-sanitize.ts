@@ -2,7 +2,7 @@ import type { VariableValues } from "@/ecosystems/living-chronicles/game-state";
 import type { HeroSheet, RoomState } from "./room-events";
 import { listFoundItems, listGoals } from "./room-add-ons";
 import type { RoomGameData } from "./room-game";
-import { taskRollerId } from "./room-task-roll";
+import { findChangeableRoll, taskRollerId } from "./room-task-roll";
 import { isTaskSettled } from "./room-tasks";
 
 function sanitizeGameData(game: RoomGameData): RoomGameData {
@@ -32,13 +32,16 @@ function toPlayerTasks(state: RoomState, playerId?: string): RoomState["activeSc
   if (!scene) return null;
   return {
     ...scene,
-    visibleTasks: scene.visibleTasks.map(({ votes, optionIds: _hostOnly, ...task }) => {
+    visibleTasks: scene.visibleTasks.map((fullTask) => {
+      const { votes, optionIds: _hostOnly, ...task } = fullTask;
       const rollerId = taskRollerId(state, task);
+      const isSettled = isTaskSettled(state, scene.sceneKey, task.id);
       const ownVote = playerId ? votes?.[playerId] : undefined;
       return {
         ...task,
         ...(rollerId ? { rollerId } : {}),
-        ...(isTaskSettled(state, scene.sceneKey, task.id) ? { isDone: true } : {}),
+        ...(isSettled ? { isDone: true } : {}),
+        ...(playerId && !isSettled && findChangeableRoll(state, fullTask, playerId) ? { canChangeWay: true } : {}),
         ...(votes
           ? { voteCounts: task.options?.map((_, index) => Object.values(votes).filter((vote) => vote === index).length) }
           : {}),

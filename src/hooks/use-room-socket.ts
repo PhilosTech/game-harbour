@@ -133,6 +133,11 @@ export function useRoomSocket(options: UseRoomSocketOptions | null) {
     [emitAsPlayer],
   );
 
+  const submitWayChange = useCallback(
+    (taskId: string) => emitAsPlayer("player:task_choice_change", { taskId }),
+    [emitAsPlayer],
+  );
+
   const submitHelpOffer = useCallback(
     (taskId: string, offered: boolean) =>
       emitAsPlayer("player:help_offer", { taskId, offered }),
@@ -152,6 +157,7 @@ export function useRoomSocket(options: UseRoomSocketOptions | null) {
     emitHostAction,
     submitCheckRoll,
     submitTaskChoice,
+    submitWayChange,
     submitHelpOffer,
     submitLobbyAction,
   };

@@ -43,6 +43,7 @@ export function SessionRoom({
     error,
     submitCheckRoll,
     submitTaskChoice,
+    submitWayChange,
     submitHelpOffer,
     submitLobbyAction,
   } = useRoomSocket({
@@ -75,6 +76,7 @@ export function SessionRoom({
     myCharacter.rolledTraits.length > 0;
   const activeScene = roomState?.activeScene ?? null;
   const hasBackground = Boolean(activeScene?.imageUrl);
+  const changeableTask = activeScene?.visibleTasks.find((task) => task.canChangeWay);
   const hasPhoneHelp = roomState ? hasAddOn(roomState.game, "PHONE_HELP") : false;
 
   useEffect(() => {
@@ -140,6 +142,7 @@ export function SessionRoom({
                 key={stageContent.ownPrompt.requestId}
                 prompt={stageContent.ownPrompt}
                 onRoll={submitCheckRoll}
+                onChangeWay={changeableTask ? () => submitWayChange(changeableTask.id) : undefined}
               />
             ) : null
           }

@@ -219,10 +219,14 @@ const DIE_SIGN: Partial<Record<PlannedDie["role"], string>> = { bonus: "+", hind
 
 export function toPlayerCheckPrompt(request: CheckRequest): PlayerCheckPrompt {
   const { bonus, hindrance } = request.modifiers ?? {};
+  // Players must not learn that the host stepped in: such a die is listed without a reason.
   const modifiers = [
     ...(bonus ? [{ role: "bonus" as const, ...bonus }] : []),
     ...(hindrance ? [{ role: "hindrance" as const, ...hindrance }] : []),
-  ];
+  ].flatMap(({ role, sides, reasons }) => {
+    const shown = reasons.filter((reason) => reason !== "host");
+    return shown.length > 0 ? [{ role, sides, reasons: shown }] : [];
+  });
   return {
     requestId: request.requestId,
     playerId: request.playerId,
