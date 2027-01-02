@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
+import { usePendingRouter } from "@/hooks/use-pending-router";
 import { useState, type FormEvent } from "react";
 import { FormCard } from "@/components/shared/form-card";
 import { TextField } from "@/components/shared/text-field";
@@ -18,9 +18,10 @@ export function ResetPasswordForm({ token, username }: ResetPasswordFormProps) {
   const t = useTranslations("bridge");
   const tRecovery = useTranslations("recovery");
   const locale = useLocale();
-  const router = useRouter();
+  const router = usePendingRouter();
   const [error, setError] = useState<string | null>(null);
-  const [isBusy, setIsBusy] = useState(false);
+  const [isSending, setIsBusy] = useState(false);
+  const isBusy = isSending || router.isPending;
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

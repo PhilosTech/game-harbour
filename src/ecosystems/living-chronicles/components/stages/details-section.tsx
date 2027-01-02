@@ -1,5 +1,6 @@
 "use client";
 
+import { SaveButton } from "@/ecosystems/living-chronicles/components/stages/save-button";
 import { useDirty } from "@/ecosystems/living-chronicles/hooks/use-dirty";
 import { useUnsavedEntry } from "@/ecosystems/living-chronicles/hooks/use-unsaved";
 import type { EditorGame } from "@/ecosystems/living-chronicles/types/editor-game";
@@ -149,9 +150,12 @@ export function DetailsSection({ game, saveLabel, onSaved }: DetailsSectionProps
           className={textareaClass}
         />
       </label>
-      <button type="submit" disabled={isSaving} className={buttonClass}>
-        {isSaving ? "..." : saveLabel}
-      </button>
+      <SaveButton
+        isSaving={isSaving}
+        className={buttonClass}
+      >
+        {saveLabel}
+      </SaveButton>
       {error ? (
         <p className="text-sm text-red-400" role="alert">
           {error}

@@ -5,7 +5,8 @@
     "language": "Language",
     "ru": "Русский",
     "en": "English (UK)",
-    "breadcrumbs": "Breadcrumbs"
+    "breadcrumbs": "Breadcrumbs",
+    "wait": "Please wait"
   },
   "portal": {
     "heroTitle": "A harbour of games for your crew",
@@ -232,7 +233,7 @@
       "CHECK": "Check",
       "NOTE": "Note"
     },
-    "usernameChecking": "Checking username...",
+    "usernameChecking": "Checking username",
     "usernameAvailable": "Username is available",
     "usernameTaken": "This username is already taken",
     "usernameInvalid": "Username: 3-32 chars, letters, numbers, _ and -",
@@ -297,7 +298,8 @@
       "pageOf": "{page} of {pageCount}",
       "previousPage": "Previous page",
       "nextPage": "Next page"
-    }
+    },
+    "loading": "Loading"
   },
   "play": {
     "title": "Join a game",
@@ -305,7 +307,6 @@
     "yourName": "Your name",
     "nameHint": "This is how others will see you. Use the same name to come back if you close the page.",
     "join": "Join",
-    "joining": "Joining...",
     "needJoin": "Enter your room code and name first",
     "rejoinPrompt": "Enter your code and name again to rejoin the room",
     "lobbyWaiting": "Waiting for everyone to get ready. The host will open the game when it's time.",
@@ -337,7 +338,8 @@
       "NO_HERO": "Pick a hero first.",
       "NO_TRAITS": "Generate traits first.",
       "ALREADY_READY": "Your card is already locked.",
-      "NOT_LOBBY": "The game has already started."
+      "NOT_LOBBY": "The game has already started.",
+      "NO_REPLY": "The server did not answer. Check your connection and try again."
     },
     "sessionEndedTitle": "Game over",
     "sessionEndedHint": "This session has ended. Player data was cleared - you cannot rejoin.",
@@ -360,7 +362,7 @@
     "connected": "Live",
     "disconnected": "Offline",
     "players": "Players",
-    "waitingPlayers": "Waiting for players...",
+    "waitingPlayers": "Waiting for players",
     "playerReady": "Ready",
     "playerReviewing": "Reviewing stats",
     "playerChoosing": "Choosing hero",
@@ -447,7 +449,8 @@
       "stepCode": "Tell the players the code {code}. They enter it on the Living Chronicles page.",
       "stepHeroes": "Wait until everyone has chosen a hero and pressed Ready. Ready: {ready} of {count}.",
       "stepStart": "Press Start game. After that no new players can join, and you can start scenes."
-    }
+    },
+    "connecting": "Connecting to the room"
   },
   "dice": {
     "sceneUnavailable": "3D dice unavailable"
@@ -475,7 +478,7 @@
     "checkTitleNoTrait": "Check",
     "checkDice": "Your dice: {dice}",
     "checkRoll": "Roll",
-    "checkRolling": "Rolling...",
+    "checkRolling": "Rolling",
     "checkRollFailed": "Couldn't roll. Please try again.",
     "checkRollingBy": "Rolling: {name}",
     "verdictSuccess": "{name} - success",
@@ -841,7 +844,8 @@
       "easier": "Help: +d{sides}",
       "harder": "Make it harder: -d6",
       "harderSkill": "Harder: no “{skill}” skill."
-    }
+    },
+    "noReply": "The server did not answer. Check your connection and whether the action went through before trying again."
   },
   "diceSession": {
     "reasons": {

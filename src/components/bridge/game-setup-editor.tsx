@@ -1,5 +1,6 @@
 "use client";
 
+import { SaveButton } from "@/ecosystems/living-chronicles/components/stages/save-button";
 import {
   HERO_PRESETS,
   HERO_SIGNATURE_SUGGESTIONS,
@@ -766,14 +767,13 @@ export function GameSetupEditor({
         )}
       </div>
 
-      <button
-        type="button"
+      <SaveButton
+        isSaving={isSaving}
         onClick={() => void save(true)}
-        disabled={isSaving}
         className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border px-5 text-sm font-medium hover:border-accent disabled:opacity-60"
       >
-        {isSaving ? "..." : saveLabel}
-      </button>
+        {saveLabel}
+      </SaveButton>
 
       {error ? (
         <p className="text-sm text-red-400" role="alert">

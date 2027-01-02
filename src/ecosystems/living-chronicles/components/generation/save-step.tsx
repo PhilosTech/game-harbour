@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyLabel } from "@/components/shared/busy-label";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ValidationIssueList } from "../editor/validation-issue-list";
@@ -51,7 +52,7 @@ export function SaveStep({ hasExisting, existingImageCount, canSave, isSaving, e
         disabled={!canSave || isSaving}
         className={`${primaryButtonClass} w-full`}
       >
-        {isSaving ? t("saving") : t("button")}
+        <BusyLabel isBusy={isSaving}>{t("button")}</BusyLabel>
       </button>
       {error ? (
         <div className="space-y-2">

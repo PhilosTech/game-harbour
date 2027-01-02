@@ -1,5 +1,6 @@
 "use client";
 
+import { WaitingText } from "@/components/shared/waiting-text";
 import { HostPlayerCard } from "@/components/bridge/host-player-card";
 import type { HostPlayerNotesState } from "@/hooks/use-host-player-notes";
 import type { PlayerSnapshot } from "@/session-engine/room-events";
@@ -32,7 +33,7 @@ export function SessionPlayersList({ players, scenes, notesByPlayer, onNotesCell
           }
         />
       ))}
-      {players.length === 0 ? <li className="text-muted">{t("waitingPlayers")}</li> : null}
+      {players.length === 0 ? <li className="text-muted"><WaitingText>{t("waitingPlayers")}</WaitingText></li> : null}
     </ul>
   );
 }

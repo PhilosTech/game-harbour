@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyScreen } from "@/components/shared/busy-screen";
 import { SceneProgressTable } from "@/components/bridge/scene-progress-table";
 import { SessionConsoleActive } from "@/components/bridge/session-console-active";
 import { SessionConsoleHeader } from "@/components/bridge/session-console-header";
@@ -80,7 +81,7 @@ export function SessionConsole({ sessionId, hostId, roomCode, scenes, masterNote
       : []),
   ];
 
-  const lifecycleControls = <SessionLifecycleControls phase={phase} players={players} run={runner.run} />;
+  const lifecycleControls = <SessionLifecycleControls phase={phase} players={players} run={runner.run} isBusy={runner.isBusy} />;
 
   return (
     <div className="space-y-4">
@@ -89,18 +90,20 @@ export function SessionConsole({ sessionId, hostId, roomCode, scenes, masterNote
         roomState={roomState}
         isConnected={isConnected}
         connectionError={error}
+        isBusy={runner.isBusy}
         actionError={runner.error}
         onDismissActionError={runner.clearError}
       />
 
-      {roomState && phase === "ACTIVE" ? (
+      {!roomState ? (
+        error ? null : <BusyScreen>{t("connecting")}</BusyScreen>
+      ) : phase === "ACTIVE" ? (
         <>
           <SessionConsoleActive
             room={roomState}
             scenes={scenes}
             run={runner.run}
             isBusy={runner.isBusy}
-            onHostAction={emitHostAction}
             bottomTabs={bottomTabs}
           />
           {lifecycleControls}
@@ -131,7 +134,7 @@ export function SessionConsole({ sessionId, hostId, roomCode, scenes, masterNote
               </section>
             ) : null}
           </div>
-          <SessionScenePanel scenes={scenes} phase={phase} activeScene={null} onHostAction={emitHostAction} />
+          <SessionScenePanel scenes={scenes} phase={phase} activeScene={null} onHostAction={runner.run} isBusy={runner.isBusy} />
         </div>
       )}
     </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyDots } from "@/components/shared/busy-dots";
 import type { PlayerCheckPrompt } from "@/ecosystems/living-chronicles/game-state";
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
 import { useLocale, useTranslations } from "next-intl";
@@ -63,7 +64,7 @@ export function CheckPromptCard({ prompt, onRoll }: CheckPromptCardProps) {
         aria-busy={isRolling}
         className="mt-4 min-h-14 w-full rounded-xl bg-accent text-lg font-bold text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
       >
-        {isRolling ? t("checkRolling") : t("checkRoll")}
+        {isRolling ? <span className="inline-flex items-center gap-2">{t("checkRolling")}<BusyDots /></span> : t("checkRoll")}
       </button>
 
       {error ? (

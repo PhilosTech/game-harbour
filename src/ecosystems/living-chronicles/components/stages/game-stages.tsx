@@ -14,7 +14,7 @@ export function GameStages({ game }: { game: EditorGame }) {
   const data = useMemo(() => toGameData(game), [game]);
   const flow = useGenerationFlow(game.id, data, game.generationSettings);
   return (
-    <UnsavedProvider runAfterSave={stages.runAfterSave}>
+    <UnsavedProvider runAfterSave={stages.runAfterSave} isRefreshing={stages.isRefreshing}>
       <StageList game={game} stages={stages} flow={flow} />
     </UnsavedProvider>
   );

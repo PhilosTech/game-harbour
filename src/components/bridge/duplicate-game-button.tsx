@@ -1,9 +1,10 @@
 "use client";
 
+import { BusyLabel } from "@/components/shared/busy-label";
 import { actionButtonClass } from "@/components/bridge/action-button-styles";
 import { ActionIcon } from "@/components/bridge/action-icon";
 import { useLocale, useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
+import { usePendingRouter } from "@/hooks/use-pending-router";
 import { useState } from "react";
 import { routes } from "@/lib/routes";
 
@@ -18,8 +19,9 @@ export function DuplicateGameButton({
 }: DuplicateGameButtonProps) {
   const t = useTranslations("bridge");
   const locale = useLocale();
-  const router = useRouter();
-  const [isLoading, setIsLoading] = useState(false);
+  const router = usePendingRouter();
+  const [isSending, setIsLoading] = useState(false);
+  const isLoading = isSending || router.isPending;
   const [error, setError] = useState<string | null>(null);
 
   const onDuplicate = async () => {
@@ -63,7 +65,7 @@ export function DuplicateGameButton({
         className={actionButtonClass}
       >
         <ActionIcon name="copy" />
-        {isLoading ? "..." : t("duplicateGame")}
+        <BusyLabel isBusy={isLoading}>{t("duplicateGame")}</BusyLabel>
       </button>
       {error ? (
         <span className="text-xs text-red-400" role="alert">

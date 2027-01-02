@@ -1,3 +1,4 @@
+import { LinkLabel } from "@/components/shared/link-label";
 import Link from "next/link";
 
 type BridgeBackLinkProps = {
@@ -24,7 +25,7 @@ export function BridgeBackLink({ href, label }: BridgeBackLinkProps) {
       >
         <path d="M12.5 15 7.5 10l5-5" />
       </svg>
-      <span>{label}</span>
+      <LinkLabel>{label}</LinkLabel>
     </Link>
   );
 }

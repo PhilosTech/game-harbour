@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyLabel } from "@/components/shared/busy-label";
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { FieldStatus } from "@/components/shared/field-status";
@@ -43,7 +44,7 @@ export function RecoveryWordEditor({ word, onSave }: RecoveryWordEditorProps) {
             autoFocus
           />
           <button type="submit" disabled={result === "saving"} className={buttonClass}>
-            {result === "saving" ? "..." : t("save")}
+            <BusyLabel isBusy={result === "saving"}>{t("save")}</BusyLabel>
           </button>
         </form>
       ) : (

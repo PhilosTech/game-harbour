@@ -2,6 +2,8 @@
 
 import { signOut } from "next-auth/react";
 import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
+import { BusyLabel } from "@/components/shared/busy-label";
 import { routes } from "@/lib/routes";
 
 const VARIANTS = {
@@ -12,12 +14,24 @@ const VARIANTS = {
 export function SignOutButton({ variant }: { variant: keyof typeof VARIANTS }) {
   const t = useTranslations("bridge");
   const locale = useLocale();
+  const [isBusy, setIsBusy] = useState(false);
+
+  const leave = async () => {
+    setIsBusy(true);
+    try {
+      // Stays busy on success: the login page replaces this one.
+      await signOut({ callbackUrl: routes.account.login(locale) });
+    } catch {
+      setIsBusy(false);
+    }
+  };
 
   return (
     <button
       type="button"
       data-leaves-page=""
-      onClick={() => signOut({ callbackUrl: routes.account.login(locale) })}
+      onClick={() => void leave()}
+      disabled={isBusy}
       className={`inline-flex items-center justify-center gap-2 text-sm whitespace-nowrap ${VARIANTS[variant]}`}
     >
       <svg
@@ -34,7 +48,7 @@ export function SignOutButton({ variant }: { variant: keyof typeof VARIANTS }) {
       >
         <path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9" />
       </svg>
-      {t("signOut")}
+      <BusyLabel isBusy={isBusy}>{t("signOut")}</BusyLabel>
     </button>
   );
 }

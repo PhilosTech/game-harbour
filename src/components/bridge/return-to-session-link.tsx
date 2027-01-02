@@ -1,3 +1,4 @@
+import { LinkLabel } from "@/components/shared/link-label";
 import { ActionIcon } from "@/components/bridge/action-icon";
 import Link from "next/link";
 
@@ -18,7 +19,7 @@ export function ReturnToSessionLink({
       className={`inline-flex items-center justify-center gap-2 ${className}`}
     >
       <ActionIcon name="play" />
-      {label}
+      <LinkLabel>{label}</LinkLabel>
     </Link>
   );
 }

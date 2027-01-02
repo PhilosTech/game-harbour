@@ -1,5 +1,6 @@
 "use client";
 
+import { SaveButton } from "@/ecosystems/living-chronicles/components/stages/save-button";
 import { useDiceEditor } from "@/ecosystems/living-chronicles/hooks/use-dice-editor";
 import type { ImportProblem } from "@/ecosystems/living-chronicles/generation/types";
 import type { Languages } from "@/ecosystems/living-chronicles/lib/editor-rows";
@@ -53,14 +54,13 @@ export function DiceEditor({ game, languages, problems, onSaved }: DiceEditorPro
           onChange={(relations) => update({ relations })}
         />
       ) : null}
-      <button
-        type="button"
+      <SaveButton
+        isSaving={editor.isSaving}
         onClick={() => void save()}
-        disabled={editor.isSaving}
         className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border px-5 text-sm font-medium hover:border-accent disabled:opacity-60"
       >
-        {editor.isSaving ? "..." : t("save")}
-      </button>
+        {t("save")}
+      </SaveButton>
       <SaveFeedback error={editor.error} issues={editor.issues} warnings={editor.warnings} isSaved={editor.isSaved} />
       <BlockCheck problems={problems} />
     </section>

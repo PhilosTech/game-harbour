@@ -1,3 +1,4 @@
+import { LinkLabel } from "@/components/shared/link-label";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -68,7 +69,7 @@ export default async function BridgePage({ params, searchParams }: Props) {
             href={routes.chronicles.newGame(locale)}
             className="inline-flex min-h-12 flex-1 items-center justify-center rounded-xl bg-accent px-4 whitespace-nowrap font-semibold text-background hover:bg-accent-hover sm:flex-none sm:px-6"
           >
-            {t("createGame")}
+            <LinkLabel>{t("createGame")}</LinkLabel>
           </Link>
         </div>
         {recovery.recoveryWord ? null : (

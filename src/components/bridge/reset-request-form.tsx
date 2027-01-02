@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePendingRouter } from "@/hooks/use-pending-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { FormCard } from "@/components/shared/form-card";
 import { TextField } from "@/components/shared/text-field";
@@ -14,10 +14,11 @@ const LAST_REQUEST_KEY = "gh-reset-request";
 export function ResetRequestForm() {
   const t = useTranslations("recovery");
   const locale = useLocale();
-  const router = useRouter();
+  const router = usePendingRouter();
   const [lastToken, setLastToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [isBusy, setIsBusy] = useState(false);
+  const [isSending, setIsBusy] = useState(false);
+  const isBusy = isSending || router.isPending;
 
   useEffect(() => {
     setLastToken(localStorage.getItem(LAST_REQUEST_KEY));

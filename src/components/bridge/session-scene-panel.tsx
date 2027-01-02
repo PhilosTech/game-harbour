@@ -9,12 +9,12 @@ import type {
 } from "@/types/session-scene";
 import { SceneType } from "@prisma/client";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
 
 type SessionScenePanelProps = {
   scenes: SessionSceneData[];
   phase: "LOBBY" | "ACTIVE" | "ENDED";
   activeScene: ActiveSceneState | null;
+  isBusy: boolean;
   onHostAction: (event: HostAction) => Promise<unknown>;
   /** Needed only in a running game; null = nothing to show to players. */
   buildStartAction?: (scene: SessionSceneData) => HostAction | null;
@@ -34,6 +34,7 @@ export function SessionScenePanel({
   scenes,
   phase,
   activeScene,
+  isBusy,
   onHostAction,
   buildStartAction,
   isSceneClosed,
@@ -42,7 +43,6 @@ export function SessionScenePanel({
   const t = useTranslations("session");
   const tAddOns = useTranslations("addOns.console");
   const locale = useLocale();
-  const [isBusy, setIsBusy] = useState(false);
 
   if (scenes.length === 0) {
     return (
@@ -51,15 +51,6 @@ export function SessionScenePanel({
       </section>
     );
   }
-
-  const runAction = async (event: HostAction) => {
-    setIsBusy(true);
-    try {
-      await onHostAction(event);
-    } finally {
-      setIsBusy(false);
-    }
-  };
 
   const isSessionActive = phase === "ACTIVE";
 
@@ -72,7 +63,7 @@ export function SessionScenePanel({
 
   const startScene = async (scene: SessionSceneData) => {
     const action = buildStartAction?.(scene);
-    if (action) await runAction(action);
+    if (action) await onHostAction(action);
   };
 
   const isIllustrationVisible = (illustrationId: string) =>
@@ -203,7 +194,7 @@ export function SessionScenePanel({
                       type="button"
                       disabled={isBusy}
                       onClick={() =>
-                        runAction({
+                        onHostAction({
                           type: "scene_text_visibility",
                           visible: !activeScene?.textVisible,
                         })
@@ -218,7 +209,7 @@ export function SessionScenePanel({
                       type="button"
                       disabled={isBusy}
                       onClick={() =>
-                        runAction({
+                        onHostAction({
                           type: "scene_ended",
                           sceneKey: scene.sceneKey,
                         })
@@ -241,7 +232,7 @@ export function SessionScenePanel({
                             if (!illustration.imageUrl) {
                               return;
                             }
-                            await runAction({
+                            await onHostAction({
                               type: "scene_illustration_visibility",
                               illustrationId: illustration.id,
                               imageUrl: illustration.imageUrl,

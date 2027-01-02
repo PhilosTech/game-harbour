@@ -1,5 +1,6 @@
 "use client";
 
+import { SaveButton } from "@/ecosystems/living-chronicles/components/stages/save-button";
 import type { AddOn } from "@/ecosystems/living-chronicles/add-ons/types";
 import type { GenerationFlow } from "@/ecosystems/living-chronicles/hooks/use-generation-flow";
 import { useUnsavedEntry } from "@/ecosystems/living-chronicles/hooks/use-unsaved";
@@ -36,9 +37,13 @@ export function SettingsSection({ gameId, addOns, flow, saveLabel, onSaved }: Se
       <SettingsStep settings={flow.settings} onChange={flow.changeSettings}>
         <AddOnToggles gameId={gameId} saved={addOns} />
       </SettingsStep>
-      <button type="button" onClick={() => void save(true)} disabled={isSaving} className={buttonClass}>
-        {isSaving ? "..." : saveLabel}
-      </button>
+      <SaveButton
+        isSaving={isSaving}
+        onClick={() => void save(true)}
+        className={buttonClass}
+      >
+        {saveLabel}
+      </SaveButton>
       <SaveFeedback error={error} issues={issues} warnings={[]} isSaved={isSaved} />
       <BlockCheck problems={flow.settingsProblems} />
     </div>

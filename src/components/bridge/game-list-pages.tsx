@@ -1,3 +1,4 @@
+import { LinkLabel } from "@/components/shared/link-label";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { gameListQuery, type GameListKey, type GameListViews } from "@/lib/game-list";
@@ -49,7 +50,7 @@ export async function GameListPages({ listKey, views, page, pageCount, anchor }:
         aria-label={label}
         className={`${arrowClass} hover:border-accent hover:text-accent`}
       >
-        {icon}
+        <LinkLabel>{icon}</LinkLabel>
       </Link>
     );
   };

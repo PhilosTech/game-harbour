@@ -1,5 +1,6 @@
 "use client";
 
+import { WaitingText } from "@/components/shared/waiting-text";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -77,7 +78,9 @@ export function AccountDialog({ username, onClose }: AccountDialogProps) {
         ) : hasLoadError ? (
           <FieldStatus tone="error">{t("recoveryLoadFailed")}</FieldStatus>
         ) : (
-          <p className="text-sm text-muted">...</p>
+          <p role="status" className="text-sm text-muted">
+            <WaitingText>{t("loading")}</WaitingText>
+          </p>
         )}
         <p className="text-sm text-muted">{t("accountModalHint")}</p>
         <button

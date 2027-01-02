@@ -19,6 +19,8 @@ type UnsavedRegistry = {
   dirtyKeys: string[];
   /** Runs the action at once, or asks first when a block under `prefix` has unsaved changes. */
   guard: (action: () => void, prefix?: string) => void;
+  /** The page is fetching the game after a save. */
+  isRefreshing: boolean;
 };
 
 const UnsavedContext = createContext<UnsavedRegistry | null>(null);
@@ -39,10 +41,11 @@ export function useUnsavedEntry(key: string, entry: UnsavedEntry) {
 type UnsavedProviderProps = {
   /** Runs an action once the page shows the saved data. */
   runAfterSave: (action: () => void) => void;
+  isRefreshing: boolean;
   children: ReactNode;
 };
 
-export function UnsavedProvider({ runAfterSave, children }: UnsavedProviderProps) {
+export function UnsavedProvider({ runAfterSave, isRefreshing, children }: UnsavedProviderProps) {
   const entries = useRef(new Map<string, UnsavedEntry>());
   const [dirtyKeys, setDirtyKeys] = useState<string[]>([]);
   const [pending, setPending] = useState<{ action: () => void; keys: string[] } | null>(null);
@@ -91,8 +94,8 @@ export function UnsavedProvider({ runAfterSave, children }: UnsavedProviderProps
   };
 
   const registry = useMemo(
-    () => ({ register, unregister, dirtyKeys, guard }),
-    [register, unregister, dirtyKeys, guard],
+    () => ({ register, unregister, dirtyKeys, guard, isRefreshing }),
+    [register, unregister, dirtyKeys, guard, isRefreshing],
   );
   return (
     <UnsavedContext.Provider value={registry}>

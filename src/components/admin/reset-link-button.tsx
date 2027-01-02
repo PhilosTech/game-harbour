@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyLabel } from "@/components/shared/busy-label";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { CopyButton } from "@/components/shared/copy-button";
@@ -59,7 +60,7 @@ export function ResetLinkButton({ hostId, name }: ResetLinkButtonProps) {
         disabled={isBusy}
         className="min-h-11 w-full rounded-xl border border-border px-4 text-sm hover:border-accent disabled:opacity-60"
       >
-        {isBusy ? "..." : t("resetLink")}
+        <BusyLabel isBusy={isBusy}>{t("resetLink")}</BusyLabel>
       </button>
       {hasError ? (
         <FieldStatus tone="error">{t("resetLinkFailed")}</FieldStatus>

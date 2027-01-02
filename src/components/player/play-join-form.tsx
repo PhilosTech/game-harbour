@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyLabel } from "@/components/shared/busy-label";
 import { useTranslations } from "next-intl";
 import { type FormEvent, useId } from "react";
 import { FieldStatus } from "@/components/shared/field-status";
@@ -85,7 +86,7 @@ export function PlayJoinForm() {
         disabled={isJoining}
         className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent font-semibold text-background hover:bg-accent-hover disabled:opacity-60"
       >
-        {isJoining ? t("joining") : t("join")}
+        <BusyLabel isBusy={isJoining}>{t("join")}</BusyLabel>
       </button>
     </form>
   );

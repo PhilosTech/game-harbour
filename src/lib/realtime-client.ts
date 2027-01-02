@@ -27,3 +27,18 @@ export type ActionAck = {
   ok: boolean;
   error?: string;
 };
+
+/** `error` of an action the server did not answer in time. */
+export const NO_REPLY = "NO_REPLY";
+const REPLY_TIMEOUT_MS = 15_000;
+
+/** Always settles: without the limit a lost connection would block the button for good. */
+export function emitWithReply(event: string, payload: unknown): Promise<ActionAck> {
+  return new Promise((resolve) => {
+    getRealtimeSocket()
+      .timeout(REPLY_TIMEOUT_MS)
+      .emit(event, payload, (error: Error | null, ack: ActionAck) =>
+        resolve(error ? { ok: false, error: NO_REPLY } : ack),
+      );
+  });
+}

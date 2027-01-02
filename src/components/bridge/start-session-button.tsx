@@ -1,10 +1,11 @@
 "use client";
 
+import { BusyLabel } from "@/components/shared/busy-label";
 import { primaryActionButtonClass } from "@/components/bridge/action-button-styles";
 import { ActionIcon } from "@/components/bridge/action-icon";
 import { HintButton } from "@/components/shared/hint-button";
 import { useLocale, useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
+import { usePendingRouter } from "@/hooks/use-pending-router";
 import { useState } from "react";
 import { isSectionId } from "@/ecosystems/living-chronicles/game-check/sections";
 import { routes } from "@/lib/routes";
@@ -21,8 +22,9 @@ export function StartSessionButton({
   const t = useTranslations("bridge");
   const ts = useTranslations("stages");
   const locale = useLocale();
-  const router = useRouter();
-  const [isLoading, setIsLoading] = useState(false);
+  const router = usePendingRouter();
+  const [isSending, setIsLoading] = useState(false);
+  const isLoading = isSending || router.isPending;
   const [error, setError] = useState<string | null>(null);
   const isBlocked = sceneCount === 0;
 
@@ -67,7 +69,7 @@ export function StartSessionButton({
         className={primaryActionButtonClass}
       >
         <ActionIcon name="play" />
-        {isLoading ? "..." : t("startSession")}
+        <BusyLabel isBusy={isLoading}>{t("startSession")}</BusyLabel>
       </HintButton>
       {error ? (
         <p className="text-xs text-red-400" role="alert">

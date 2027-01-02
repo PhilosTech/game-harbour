@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyLabel } from "@/components/shared/busy-label";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import { buttonClass, primaryButtonClass } from "../generation/styles";
@@ -35,7 +36,7 @@ export function UnsavedDialog({ canSave, isSaving, onSave, onDiscard, onStay }: 
       <p className="text-sm text-muted">{t(canSave ? "hint" : "hintInvalid")}</p>
       <div className="flex flex-col gap-2">
         <button type="button" onClick={onSave} disabled={!canSave || isSaving} className={primaryButtonClass}>
-          {isSaving ? "..." : t("save")}
+          <BusyLabel isBusy={isSaving}>{t("save")}</BusyLabel>
         </button>
         <button type="button" onClick={onDiscard} disabled={isSaving} className={buttonClass}>
           {t("discard")}

@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyLabel } from "@/components/shared/busy-label";
 import { useTranslations } from "next-intl";
 
 type StartGameConfirmProps = {
@@ -58,7 +59,7 @@ export function StartGameConfirm({
             disabled={isStarting}
             className="min-h-11 flex-1 rounded-xl bg-accent px-4 text-sm font-semibold text-background disabled:opacity-50"
           >
-            {isStarting ? "..." : t("startConfirmYes")}
+            <BusyLabel isBusy={isStarting}>{t("startConfirmYes")}</BusyLabel>
           </button>
           <button
             type="button"

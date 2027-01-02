@@ -2,7 +2,8 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { BusyLabel } from "@/components/shared/busy-label";
+import { usePendingRouter } from "@/hooks/use-pending-router";
 import { CopyButton } from "@/components/shared/copy-button";
 import { entryCardClass, submitButtonClass } from "@/components/shared/form-card";
 import { routes } from "@/lib/routes";
@@ -16,7 +17,7 @@ type ResetRequestStatusProps = {
 export function ResetRequestStatus({ state, url }: ResetRequestStatusProps) {
   const t = useTranslations("recovery");
   const locale = useLocale();
-  const router = useRouter();
+  const router = usePendingRouter();
 
   return (
     <div className={entryCardClass}>
@@ -26,9 +27,10 @@ export function ResetRequestStatus({ state, url }: ResetRequestStatusProps) {
           <button
             type="button"
             onClick={() => router.refresh()}
+            disabled={router.isPending}
             className={submitButtonClass}
           >
-            {t("checkAgain")}
+            <BusyLabel isBusy={router.isPending}>{t("checkAgain")}</BusyLabel>
           </button>
           <div className="grid">
             <CopyButton text={url} label={t("copyLink")} />

@@ -1,3 +1,4 @@
+import { LinkLabel } from "@/components/shared/link-label";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { actionButtonClass } from "@/components/bridge/action-button-styles";
@@ -30,7 +31,7 @@ export async function OwnGameActions({
           className={actionButtonClass}
         >
           <ActionIcon name="edit" />
-          {t("edit")}
+          <LinkLabel>{t("edit")}</LinkLabel>
         </Link>
       ) : null}
       <DuplicateGameButton gameId={game.id} />

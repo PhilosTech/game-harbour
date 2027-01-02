@@ -1,17 +1,19 @@
 "use client";
 
+import { BusyLabel } from "@/components/shared/busy-label";
 import { GameVisibility } from "@prisma/client";
 import { useLocale, useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
+import { usePendingRouter } from "@/hooks/use-pending-router";
 import { FormEvent, useState } from "react";
 import { routes } from "@/lib/routes";
 
 export function CreateGameForm() {
   const t = useTranslations("bridge");
   const locale = useLocale();
-  const router = useRouter();
+  const router = usePendingRouter();
   const [error, setError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isSending, setIsLoading] = useState(false);
+  const isLoading = isSending || router.isPending;
   const [visibility, setVisibility] = useState<GameVisibility>(
     GameVisibility.PRIVATE,
   );
@@ -63,14 +65,14 @@ export function CreateGameForm() {
         descriptionEn,
         visibility,
       }),
-    });
+    }).catch(() => null);
 
-    if (!response.ok) {
-      const data = (await response.json()) as { error?: string; code?: string };
+    if (!response?.ok) {
+      const data = (await response?.json().catch(() => null)) as { error?: string; code?: string } | null | undefined;
       setError(
-        data.code
+        data?.code
           ? t(`gameErrors.${data.code}`)
-          : (data.error ?? t("createFailed")),
+          : (data?.error ?? t("createFailed")),
       );
       setIsLoading(false);
       return;
@@ -213,7 +215,7 @@ export function CreateGameForm() {
         disabled={isLoading}
         className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-accent text-sm font-semibold text-background disabled:opacity-60"
       >
-        {isLoading ? "..." : t("saveGame")}
+        <BusyLabel isBusy={isLoading}>{t("saveGame")}</BusyLabel>
       </button>
       {error ? (
         <p className="text-sm text-red-400" role="alert">

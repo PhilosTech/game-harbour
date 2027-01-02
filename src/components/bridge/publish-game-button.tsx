@@ -1,10 +1,11 @@
 "use client";
 
+import { BusyLabel } from "@/components/shared/busy-label";
 import { actionButtonClass } from "@/components/bridge/action-button-styles";
 import { ActionIcon } from "@/components/bridge/action-icon";
 import { HintButton } from "@/components/shared/hint-button";
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
+import { usePendingRouter } from "@/hooks/use-pending-router";
 import { useState } from "react";
 
 type PublishGameButtonProps = {
@@ -17,8 +18,9 @@ export function PublishGameButton({
   sceneCount,
 }: PublishGameButtonProps) {
   const t = useTranslations("bridge");
-  const router = useRouter();
-  const [isLoading, setIsLoading] = useState(false);
+  const router = usePendingRouter();
+  const [isSending, setIsLoading] = useState(false);
+  const isLoading = isSending || router.isPending;
   const [error, setError] = useState<string | null>(null);
   const isBlocked = sceneCount === 0;
 
@@ -64,7 +66,7 @@ export function PublishGameButton({
         className={actionButtonClass}
       >
         <ActionIcon name="publish" />
-        {isLoading ? "..." : t("makePublic")}
+        <BusyLabel isBusy={isLoading}>{t("makePublic")}</BusyLabel>
       </HintButton>
       {error ? (
         <p className="text-xs text-red-400" role="alert">

@@ -2,7 +2,11 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { BusyLabel } from "@/components/shared/busy-label";
+import { LinkLabel } from "@/components/shared/link-label";
+import { usePendingRouter } from "@/hooks/use-pending-router";
 import { routes } from "@/lib/routes";
 import { sendJson } from "@/lib/send-json";
 
@@ -15,10 +19,14 @@ export function AdminNav({ pendingCount }: { pendingCount: number }) {
   const t = useTranslations("admin");
   const locale = useLocale();
   const pathname = usePathname();
-  const router = useRouter();
+  const router = usePendingRouter();
+  const [isSending, setIsSending] = useState(false);
+  const isBusy = isSending || router.isPending;
 
   const signOut = async () => {
+    setIsSending(true);
     await sendJson("/api/admin/session", "DELETE");
+    setIsSending(false);
     router.replace(routes.admin.login(locale));
     router.refresh();
   };
@@ -43,7 +51,7 @@ export function AdminNav({ pendingCount }: { pendingCount: number }) {
                 : "text-muted hover:text-foreground"
             }`}
           >
-            {t(`nav.${section}`)}
+            <LinkLabel>{t(`nav.${section}`)}</LinkLabel>
             {section === "requests" && pendingCount > 0 ? (
               <span className="rounded-full bg-red-900 px-2 py-0.5 text-xs font-semibold text-white">
                 {pendingCount}
@@ -55,9 +63,10 @@ export function AdminNav({ pendingCount }: { pendingCount: number }) {
       <button
         type="button"
         onClick={signOut}
+        disabled={isBusy}
         className={`${itemClass} text-muted hover:text-foreground`}
       >
-        {t("signOut")}
+        <BusyLabel isBusy={isBusy}>{t("signOut")}</BusyLabel>
       </button>
     </nav>
   );

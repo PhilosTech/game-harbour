@@ -11,9 +11,10 @@ type SessionLifecycleControlsProps = {
   phase: SessionPhase;
   players: PlayerSnapshot[];
   run: RunHostActions;
+  isBusy: boolean;
 };
 
-export function SessionLifecycleControls({ phase, players, run }: SessionLifecycleControlsProps) {
+export function SessionLifecycleControls({ phase, players, run, isBusy }: SessionLifecycleControlsProps) {
   const t = useTranslations("session");
   const [showStartConfirm, setShowStartConfirm] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
@@ -40,6 +41,7 @@ export function SessionLifecycleControls({ phase, players, run }: SessionLifecyc
         {phase === "LOBBY" ? (
           <HintButton
             onClick={() => setShowStartConfirm(true)}
+            isBusy={isBusy}
             blockedHint={playerCount === 0 ? t("needPlayersToStart") : null}
             className="min-h-11 rounded-xl bg-accent px-4 text-sm font-semibold text-background"
           >
@@ -49,7 +51,8 @@ export function SessionLifecycleControls({ phase, players, run }: SessionLifecyc
         <button
           type="button"
           onClick={onEnd}
-          className="min-h-11 rounded-xl border border-border px-4 text-sm hover:border-accent"
+          disabled={isBusy}
+          className="min-h-11 rounded-xl border border-border px-4 text-sm hover:border-accent disabled:opacity-60"
         >
           {phase === "LOBBY" ? t("closeRoom") : t("endSession")}
         </button>

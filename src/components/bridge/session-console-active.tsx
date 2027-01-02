@@ -17,7 +17,6 @@ import type { RunHostActions } from "@/ecosystems/living-chronicles/hooks/use-ho
 import { hasAddOn, isSceneOpen, listEchoes } from "@/session-engine/room-add-ons";
 import { findSceneGameData } from "@/session-engine/room-game";
 import type { RoomState } from "@/session-engine/room-events";
-import type { HostAction } from "@/session-engine/room-host-action-schema";
 import type { SessionSceneData } from "@/types/session-scene";
 import { useLocale } from "next-intl";
 import { useMemo } from "react";
@@ -27,7 +26,6 @@ type SessionConsoleActiveProps = {
   scenes: SessionSceneData[];
   run: RunHostActions;
   isBusy: boolean;
-  onHostAction: (event: HostAction) => Promise<unknown>;
   /** Dice without any effect on the game. */
   bottomTabs: ConsoleTab[];
 };
@@ -41,7 +39,6 @@ export function SessionConsoleActive({
   scenes,
   run,
   isBusy,
-  onHostAction,
   bottomTabs,
 }: SessionConsoleActiveProps) {
   const locale = useLocale();
@@ -76,7 +73,8 @@ export function SessionConsoleActive({
               scenes={scenes}
               phase={room.phase}
               activeScene={room.activeScene}
-              onHostAction={onHostAction}
+              onHostAction={run}
+              isBusy={isBusy}
               buildStartAction={(target) => buildSceneStartedAction(target, locale, listEchoes(room, target.sceneKey))}
               isSceneClosed={(target) => !room.completedSceneKeys.includes(target.sceneKey) && !isSceneOpen(room, target.sceneKey)}
               addsText={(target) =>

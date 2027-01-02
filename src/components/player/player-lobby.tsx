@@ -1,9 +1,11 @@
 "use client";
 
+import { BusyLabel } from "@/components/shared/busy-label";
+import { BusyDots } from "@/components/shared/busy-dots";
 import { CharacterCard } from "@/components/player/character-card";
 import { HintButton } from "@/components/shared/hint-button";
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
-import type { ActionAck } from "@/lib/realtime-client";
+import { NO_REPLY, type ActionAck } from "@/lib/realtime-client";
 import type { RoomState } from "@/session-engine/room-events";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
@@ -28,7 +30,9 @@ export function PlayerLobby({
   const t = useTranslations("play");
   const locale = useLocale();
   const [actionError, setActionError] = useState<string | null>(null);
-  const [isBusy, setIsBusy] = useState(false);
+  /** Slot id or action that waits for the server. */
+  const [busyKey, setBusyKey] = useState<string | null>(null);
+  const isBusy = busyKey !== null;
 
   const self = roomState.players.find((player) => player.id === playerId);
   const character = self?.character;
@@ -40,7 +44,7 @@ export function PlayerLobby({
     heroSlotId?: string,
   ) => {
     setActionError(null);
-    setIsBusy(true);
+    setBusyKey(heroSlotId ?? action);
     try {
       const result = await submitLobbyAction(action, heroSlotId);
       if (!result.ok) {
@@ -49,7 +53,7 @@ export function PlayerLobby({
     } catch {
       setActionError(t("lobbyErrors.UNKNOWN"));
     } finally {
-      setIsBusy(false);
+      setBusyKey(null);
     }
   };
 
@@ -102,7 +106,10 @@ export function PlayerLobby({
                   onClick={() => runAction("claim_slot", slot.id)}
                   className="w-full rounded-xl border border-border bg-white/6 px-4 py-3 text-left hover:border-accent active:border-accent active:bg-white/12 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  <p className="font-medium">{label}</p>
+                  <p className="flex items-center justify-between gap-3 font-medium">
+                    {label}
+                    {busyKey === slot.id ? <BusyDots className="text-accent" /> : null}
+                  </p>
                   <p className="mt-1 text-xs text-muted">
                     {t("heroStrength")}: {strength} ({slot.strengthValue}) ·{" "}
                     {t("heroWeakness")}: {weakness} ({slot.weaknessValue})
@@ -175,7 +182,9 @@ export function PlayerLobby({
                 : PRIMARY_BUTTON_CLASS
             }
           >
-            {hasRolled ? t("rerollTraits") : t("generateTraits")}
+            <BusyLabel isBusy={busyKey === "reroll_traits"}>
+              {hasRolled ? t("rerollTraits") : t("generateTraits")}
+            </BusyLabel>
           </button>
         </div>
 
@@ -195,7 +204,7 @@ export function PlayerLobby({
               : "min-h-12 w-full rounded-xl border border-border px-4 text-base font-medium"
           }
         >
-          {t("markReady")}
+          <BusyLabel isBusy={busyKey === "mark_ready"}>{t("markReady")}</BusyLabel>
         </HintButton>
       </section>
     );
@@ -215,6 +224,9 @@ function mapLobbyError(
 ): string {
   if (!error) {
     return t("lobbyErrors.UNKNOWN");
+  }
+  if (error === NO_REPLY) {
+    return t("lobbyErrors.NO_REPLY");
   }
   if (error.includes("already taken")) {
     return t("lobbyErrors.SLOT_TAKEN");

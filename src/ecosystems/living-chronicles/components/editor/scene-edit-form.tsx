@@ -1,5 +1,6 @@
 "use client";
 
+import { SaveButton } from "@/ecosystems/living-chronicles/components/stages/save-button";
 import { ImageUploadField } from "@/components/bridge/image-upload-field";
 import { useSceneEditForm } from "@/ecosystems/living-chronicles/hooks/use-scene-edit-form";
 import { useUnsavedEntry } from "@/ecosystems/living-chronicles/hooks/use-unsaved";
@@ -114,13 +115,12 @@ export function SceneEditForm({ gameId, scene, context, onSaved }: SceneEditForm
         languages={form.languages}
         onChange={form.setOutcomes}
       />
-      <button
-        type="submit"
-        disabled={form.isSaving}
+      <SaveButton
+        isSaving={form.isSaving}
         className="inline-flex min-h-11 items-center justify-center rounded-xl bg-accent px-5 text-sm font-semibold text-background disabled:opacity-60"
       >
-        {form.isSaving ? "..." : t("saveScene")}
-      </button>
+        {t("saveScene")}
+      </SaveButton>
       <SaveFeedback error={form.error} issues={form.issues} warnings={form.warnings} isSaved={form.isSaved} />
     </form>
   );

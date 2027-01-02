@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyScreen } from "@/components/shared/busy-screen";
 import { MyCharacterModal } from "@/components/player/my-character-modal";
 import { PlayerLobby } from "@/components/player/player-lobby";
 import { PlayerSceneStage } from "@/components/player/player-scene-stage";
@@ -206,6 +207,8 @@ export function SessionRoom({
           {error}
         </p>
       ) : null}
+
+      {!roomState && !error ? <BusyScreen>{t("connecting")}</BusyScreen> : null}
 
       {roomState?.phase === "LOBBY" && roomState ? (
         <PlayerLobby

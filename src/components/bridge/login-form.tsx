@@ -1,19 +1,22 @@
 "use client";
 
+import { usePendingRouter } from "@/hooks/use-pending-router";
+import { BusyLabel } from "@/components/shared/busy-label";
 import { signIn } from "next-auth/react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { routes } from "@/lib/routes";
 
 export function LoginForm() {
   const t = useTranslations("bridge");
   const locale = useLocale();
-  const router = useRouter();
+  const router = usePendingRouter();
   const searchParams = useSearchParams();
   const [error, setError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isSending, setIsLoading] = useState(false);
+  const isLoading = isSending || router.isPending;
   const resetSuccess = searchParams.get("reset") === "1";
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -25,11 +28,12 @@ export function LoginForm() {
     const username = String(formData.get("username") ?? "");
     const password = String(formData.get("password") ?? "");
 
+    // A lost connection throws; the button must come back to life then too.
     const result = await signIn("credentials", {
       username,
       password,
       redirect: false,
-    });
+    }).catch(() => ({ error: "NETWORK" }));
 
     setIsLoading(false);
 
@@ -86,7 +90,7 @@ export function LoginForm() {
         disabled={isLoading}
         className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-accent text-sm font-semibold text-background hover:bg-accent-hover disabled:opacity-60"
       >
-        {isLoading ? "..." : t("signIn")}
+        <BusyLabel isBusy={isLoading}>{t("signIn")}</BusyLabel>
       </button>
       <div className="space-y-2 text-center text-sm text-muted">
         <p>

@@ -1,3 +1,4 @@
+import { LinkLabel } from "@/components/shared/link-label";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { GameSortSelect } from "@/components/bridge/game-sort-select";
@@ -40,7 +41,7 @@ export async function GameListToolbar({ listKey, views }: GameListToolbarProps) 
               item === filter ? "bg-white/10 font-medium text-foreground" : "text-muted hover:text-foreground"
             }`}
           >
-            {t(`filters.${item}`)}
+            <LinkLabel>{t(`filters.${item}`)}</LinkLabel>
           </Link>
         ))}
       </nav>
@@ -74,7 +75,7 @@ export async function GameListToolbar({ listKey, views }: GameListToolbarProps) 
           >
             <path d="M12 5v14M6 13l6 6 6-6" />
           </svg>
-          {direction}
+          <LinkLabel>{direction}</LinkLabel>
           <span className="sr-only">. {t("reverse")}</span>
         </Link>
       </div>

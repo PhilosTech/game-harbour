@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyLabel } from "@/components/shared/busy-label";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 
@@ -123,7 +124,7 @@ export function ImageUploadField({
               disabled={isUploading}
               className="min-h-8 rounded-lg border border-border px-2.5 text-xs hover:border-accent disabled:opacity-50"
             >
-              {isUploading ? "..." : t("imageUploadReplace")}
+              <BusyLabel isBusy={isUploading}>{t("imageUploadReplace")}</BusyLabel>
             </button>
             <button
               type="button"
@@ -142,7 +143,7 @@ export function ImageUploadField({
           disabled={isUploading}
           className="min-h-10 w-full rounded-xl border border-dashed border-border px-3 text-xs hover:border-accent disabled:opacity-50"
         >
-          {isUploading ? "..." : t("imageUpload")}
+          <BusyLabel isBusy={isUploading}>{t("imageUpload")}</BusyLabel>
         </button>
       )}
 

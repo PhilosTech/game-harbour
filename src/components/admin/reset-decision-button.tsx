@@ -1,7 +1,8 @@
 "use client";
 
+import { BusyLabel } from "@/components/shared/busy-label";
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
+import { usePendingRouter } from "@/hooks/use-pending-router";
 import { useState } from "react";
 import { FieldStatus } from "@/components/shared/field-status";
 import { sendJson } from "@/lib/send-json";
@@ -21,9 +22,10 @@ export function ResetDecisionButton({
   confirmText,
 }: ResetDecisionButtonProps) {
   const t = useTranslations("admin.requests");
-  const router = useRouter();
+  const router = usePendingRouter();
   const [hasError, setHasError] = useState(false);
-  const [isBusy, setIsBusy] = useState(false);
+  const [isSending, setIsBusy] = useState(false);
+  const isBusy = isSending || router.isPending;
 
   const decide = async () => {
     if (!window.confirm(confirmText)) return;
@@ -50,7 +52,7 @@ export function ResetDecisionButton({
             : "border border-red-900/50 text-red-300 hover:border-red-500"
         }`}
       >
-        {isBusy ? "..." : label}
+        <BusyLabel isBusy={isBusy}>{label}</BusyLabel>
       </button>
       {hasError ? <FieldStatus tone="error">{t("failed")}</FieldStatus> : null}
     </div>

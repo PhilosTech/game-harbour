@@ -1,5 +1,6 @@
 "use client";
 
+import { SaveButton } from "@/ecosystems/living-chronicles/components/stages/save-button";
 import type { Languages } from "@/ecosystems/living-chronicles/lib/editor-rows";
 import { useGameStateEditor } from "@/ecosystems/living-chronicles/hooks/use-game-state-editor";
 import { useUnsavedEntry } from "@/ecosystems/living-chronicles/hooks/use-unsaved";
@@ -40,14 +41,13 @@ export function GameStateEditor({ game, languages, problems, onSaved }: GameStat
         languages={languages}
         onChange={editor.setEndings}
       />
-      <button
-        type="button"
+      <SaveButton
+        isSaving={editor.isSaving}
         onClick={() => void save()}
-        disabled={editor.isSaving}
         className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border px-5 text-sm font-medium hover:border-accent disabled:opacity-60"
       >
-        {editor.isSaving ? "..." : t("saveState")}
-      </button>
+        {t("saveState")}
+      </SaveButton>
       <SaveFeedback error={editor.error} issues={editor.issues} warnings={editor.warnings} isSaved={editor.isSaved} />
       <ProblemList problems={problems} sceneKeys={[]} />
     </section>

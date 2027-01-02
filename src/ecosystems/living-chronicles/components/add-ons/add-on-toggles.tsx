@@ -3,7 +3,7 @@
 import { ADD_ONS, type AddOn } from "@/ecosystems/living-chronicles/add-ons/types";
 import { sendEditorRequest } from "@/ecosystems/living-chronicles/hooks/editor-request";
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
+import { usePendingRouter } from "@/hooks/use-pending-router";
 import { useState } from "react";
 
 type AddOnTogglesProps = {
@@ -14,9 +14,10 @@ type AddOnTogglesProps = {
 /** Optional mechanics of the game; each change is saved at once. */
 export function AddOnToggles({ gameId, saved }: AddOnTogglesProps) {
   const t = useTranslations("addOns");
-  const router = useRouter();
+  const router = usePendingRouter();
   const [selected, setSelected] = useState(saved);
-  const [isSaving, setIsSaving] = useState(false);
+  const [isSending, setIsSaving] = useState(false);
+  const isSaving = isSending || router.isPending;
   const [hasFailed, setHasFailed] = useState(false);
 
   const toggle = async (addOn: AddOn) => {

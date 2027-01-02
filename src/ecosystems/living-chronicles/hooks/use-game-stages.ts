@@ -76,7 +76,7 @@ export function useGameStages(game: EditorGame) {
     open("scenes");
   };
 
-  return { problems, states, openId, open, broken, onSaved, runAfterSave, skipAi, isBuilt: isGameBuilt(game) };
+  return { problems, states, openId, open, broken, onSaved, runAfterSave, isRefreshing, skipAi, isBuilt: isGameBuilt(game) };
 }
 
 export type GameStages = ReturnType<typeof useGameStages>;

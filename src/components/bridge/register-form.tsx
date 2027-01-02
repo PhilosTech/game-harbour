@@ -1,11 +1,13 @@
 "use client";
 
+import { WaitingText } from "@/components/shared/waiting-text";
+import { BusyLabel } from "@/components/shared/busy-label";
 import { FieldStatus } from "@/components/shared/field-status";
 import { TextField } from "@/components/shared/text-field";
 import { signIn } from "next-auth/react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePendingRouter } from "@/hooks/use-pending-router";
 import { FormEvent, useState } from "react";
 import { routes } from "@/lib/routes";
 
@@ -19,9 +21,10 @@ type UsernameCheckState =
 export function RegisterForm() {
   const t = useTranslations("bridge");
   const locale = useLocale();
-  const router = useRouter();
+  const router = usePendingRouter();
   const [error, setError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isSending, setIsLoading] = useState(false);
+  const isLoading = isSending || router.isPending;
   const [usernameCheck, setUsernameCheck] =
     useState<UsernameCheckState>("idle");
 
@@ -34,13 +37,16 @@ export function RegisterForm() {
 
     setUsernameCheck("checking");
 
-    const response = await fetch(
+    const data = await fetch(
       `/api/auth/username-available?username=${encodeURIComponent(trimmed)}`,
-    );
-    const data = (await response.json()) as {
-      available: boolean;
-      valid: boolean;
-    };
+    )
+      .then((response) => response.json() as Promise<{ available: boolean; valid: boolean }>)
+      .catch(() => null);
+    // The server checks the name again on submit.
+    if (!data) {
+      setUsernameCheck("idle");
+      return;
+    }
 
     if (!data.valid) {
       setUsernameCheck("invalid");
@@ -75,11 +81,11 @@ export function RegisterForm() {
         displayName: displayName || undefined,
         recoveryWord,
       }),
-    });
+    }).catch(() => null);
 
-    if (!registerResponse.ok) {
-      const data = await registerResponse.json();
-      setError(data.error ?? t("registerFailed"));
+    if (!registerResponse?.ok) {
+      const data = (await registerResponse?.json().catch(() => null)) as { error?: string } | null | undefined;
+      setError(data?.error ?? t("registerFailed"));
       setIsLoading(false);
       return;
     }
@@ -88,7 +94,7 @@ export function RegisterForm() {
       username,
       password,
       redirect: false,
-    });
+    }).catch(() => ({ error: "NETWORK" }));
 
     setIsLoading(false);
 
@@ -123,7 +129,9 @@ export function RegisterForm() {
           className="min-h-11 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-accent"
         />
         {usernameCheck === "checking" ? (
-          <FieldStatus tone="muted">{t("usernameChecking")}</FieldStatus>
+          <FieldStatus tone="muted">
+            <WaitingText>{t("usernameChecking")}</WaitingText>
+          </FieldStatus>
         ) : null}
         {usernameCheck === "available" ? (
           <FieldStatus tone="success">{t("usernameAvailable")}</FieldStatus>
@@ -177,7 +185,7 @@ export function RegisterForm() {
         }
         className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-accent text-sm font-semibold text-background hover:bg-accent-hover disabled:opacity-60"
       >
-        {isLoading ? "..." : t("register")}
+        <BusyLabel isBusy={isLoading}>{t("register")}</BusyLabel>
       </button>
       <p className="text-center text-sm text-muted">
         <Link

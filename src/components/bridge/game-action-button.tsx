@@ -1,9 +1,10 @@
 "use client";
 
+import { BusyLabel } from "@/components/shared/busy-label";
 import { actionButtonClass, dangerActionButtonClass } from "@/components/bridge/action-button-styles";
 import { ActionIcon, type ActionIconName } from "@/components/bridge/action-icon";
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
+import { usePendingRouter } from "@/hooks/use-pending-router";
 import { useState } from "react";
 
 type GameActionButtonProps = {
@@ -18,8 +19,9 @@ type GameActionButtonProps = {
 
 export function GameActionButton({ path, method, label, icon, confirmText, isDanger = false }: GameActionButtonProps) {
   const t = useTranslations("bridge");
-  const router = useRouter();
-  const [isLoading, setIsLoading] = useState(false);
+  const router = usePendingRouter();
+  const [isSending, setIsLoading] = useState(false);
+  const isLoading = isSending || router.isPending;
   const [error, setError] = useState<string | null>(null);
 
   const run = async () => {
@@ -50,7 +52,7 @@ export function GameActionButton({ path, method, label, icon, confirmText, isDan
         className={isDanger ? dangerActionButtonClass : actionButtonClass}
       >
         <ActionIcon name={icon} />
-        {isLoading ? "..." : label}
+        <BusyLabel isBusy={isLoading}>{label}</BusyLabel>
       </button>
       {error ? (
         <span className="max-w-xs text-xs text-red-400" role="alert">

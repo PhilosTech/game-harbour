@@ -1,5 +1,7 @@
 "use client";
 
+import { BusyDots } from "@/components/shared/busy-dots";
+import { NO_REPLY } from "@/lib/realtime-client";
 import { RoomCodeCopy } from "@/components/bridge/room-code-copy";
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
 import type { RoomState } from "@/session-engine/room-events";
@@ -10,6 +12,8 @@ type SessionConsoleHeaderProps = {
   roomState: RoomState | null;
   isConnected: boolean;
   connectionError: string | null;
+  /** A host action is on its way to the server. */
+  isBusy: boolean;
   actionError: string | null;
   onDismissActionError: () => void;
 };
@@ -19,6 +23,7 @@ export function SessionConsoleHeader({
   roomState,
   isConnected,
   connectionError,
+  isBusy,
   actionError,
   onDismissActionError,
 }: SessionConsoleHeaderProps) {
@@ -45,6 +50,7 @@ export function SessionConsoleHeader({
             {pickLocalizedGameText(locale, roomState.gameTitleRu, roomState.gameTitleEn)}
           </span>
         ) : null}
+        {isBusy ? <BusyDots className="busy-show text-lg text-accent" /> : null}
       </div>
       {connectionError ? (
         <p className="text-sm text-red-400" role="alert">
@@ -56,7 +62,7 @@ export function SessionConsoleHeader({
           role="alert"
           className="fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md items-center gap-3 rounded-xl border border-red-500/60 bg-red-950/95 p-3 text-sm text-red-100 shadow-lg"
         >
-          <p className="min-w-0 flex-1">{tc("actionFailed", { reason: actionError })}</p>
+          <p className="min-w-0 flex-1">{actionError === NO_REPLY ? tc("noReply") : tc("actionFailed", { reason: actionError })}</p>
           <button
             type="button"
             onClick={onDismissActionError}

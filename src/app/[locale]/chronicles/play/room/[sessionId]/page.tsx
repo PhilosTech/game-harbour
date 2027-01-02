@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyScreen } from "@/components/shared/busy-screen";
 import { getStoredPlayerSession } from "@/lib/player-session-storage";
 import { PlayJoinForm } from "@/components/player/play-join-form";
 import { SessionRoom } from "@/components/player/session-room";
@@ -14,6 +15,7 @@ export default function PlayRoomPage() {
   const params = useParams<{ locale: string; sessionId: string }>();
   const router = useRouter();
   const t = useTranslations("play");
+  const tSession = useTranslations("session");
   const [stored, setStored] = useState<StoredPlayerSession | null | undefined>(
     undefined,
   );
@@ -25,7 +27,7 @@ export default function PlayRoomPage() {
   if (stored === undefined) {
     return (
       <main className="mx-auto flex min-h-page max-w-md items-center justify-center px-4">
-        <p className="text-muted">...</p>
+        <BusyScreen>{tSession("connecting")}</BusyScreen>
       </main>
     );
   }

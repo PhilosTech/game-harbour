@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyLabel } from "@/components/shared/busy-label";
 import type { EditorSceneDto, SceneEditorContext } from "@/ecosystems/living-chronicles/types/game-state-dto";
 import { useUnsaved } from "@/ecosystems/living-chronicles/hooks/use-unsaved";
 import { countSceneImages } from "@/ecosystems/living-chronicles/lib/editor-rows";
@@ -32,17 +33,17 @@ export function SceneCard({ gameId, scene, context, onUpdated, onDeleted }: Scen
     setError(null);
     try {
       const response = await fetch(`/api/games/${gameId}/scenes/${scene.id}`, { method: "DELETE" });
-      if (!response.ok) {
-        const data = (await response.json()) as { code?: string; error?: string };
-        setError(data.code ? t(`gameErrors.${data.code}`) : (data.error ?? t("deleteFailed")));
+      if (response.ok) {
+        // Stays busy: the refreshed page no longer has this card.
+        onDeleted(scene.id);
         return;
       }
-      onDeleted(scene.id);
+      const data = (await response.json()) as { code?: string; error?: string };
+      setError(data.code ? t(`gameErrors.${data.code}`) : (data.error ?? t("deleteFailed")));
     } catch {
       setError(t("deleteFailed"));
-    } finally {
-      setIsDeleting(false);
     }
+    setIsDeleting(false);
   };
 
   return (
@@ -68,7 +69,7 @@ export function SceneCard({ gameId, scene, context, onUpdated, onDeleted }: Scen
             disabled={isDeleting}
             className="min-h-11 rounded-xl border border-red-900/50 px-4 text-sm text-red-300 hover:border-red-500 disabled:opacity-60"
           >
-            {isDeleting ? "..." : t("delete")}
+            <BusyLabel isBusy={isDeleting}>{t("delete")}</BusyLabel>
           </button>
         </div>
       </div>

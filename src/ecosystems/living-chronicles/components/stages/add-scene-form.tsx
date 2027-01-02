@@ -1,5 +1,6 @@
 "use client";
 
+import { SaveButton } from "@/ecosystems/living-chronicles/components/stages/save-button";
 import { gameLanguages } from "@/ecosystems/living-chronicles/add-ons/story";
 import { useUnsavedEntry } from "@/ecosystems/living-chronicles/hooks/use-unsaved";
 import { uniqueKey } from "@/ecosystems/living-chronicles/lib/editor-rows";
@@ -72,9 +73,14 @@ export function AddSceneForm({ game, onSaved }: { game: EditorGame; onSaved: () 
             />
           </label>
         ))}
-        <button type="button" onClick={() => void save()} disabled={!isFilled || isSaving} className={buttonClass}>
-          {isSaving ? "..." : t("addScene")}
-        </button>
+        <SaveButton
+          isSaving={isSaving}
+          onClick={() => void save()}
+          isDisabled={!isFilled}
+          className={buttonClass}
+        >
+          {t("addScene")}
+        </SaveButton>
         {error ? (
           <p role="alert" className="text-sm text-red-400">
             {error}

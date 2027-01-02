@@ -1,3 +1,4 @@
+import { BusyLabel } from "@/components/shared/busy-label";
 import type { FormEventHandler, ReactNode } from "react";
 
 export const submitButtonClass =
@@ -33,7 +34,7 @@ export function FormCard({
         </p>
       ) : null}
       <button type="submit" disabled={isBusy} className={submitButtonClass}>
-        {isBusy ? "..." : submitLabel}
+        <BusyLabel isBusy={isBusy}>{submitLabel}</BusyLabel>
       </button>
       {footer}
     </form>

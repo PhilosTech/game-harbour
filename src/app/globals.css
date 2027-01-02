@@ -55,3 +55,58 @@ select,
 textarea {
   font-size: max(16px, 1em);
 }
+
+/* The short delay keeps quick answers from flashing the dots. */
+.busy-hide {
+  animation: busy-hide 100ms 100ms both;
+}
+
+.busy-show {
+  animation: busy-show 100ms 100ms both;
+}
+
+.busy-dot {
+  animation: busy-jump 900ms ease-in-out infinite;
+}
+
+@keyframes busy-hide {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes busy-show {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes busy-jump {
+  0%,
+  60%,
+  100% {
+    transform: none;
+    opacity: 0.55;
+  }
+  30% {
+    transform: translateY(-0.45em);
+    opacity: 1;
+  }
+}
+
+@keyframes busy-fade {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .busy-dot {
+    animation-name: busy-fade;
+  }
+}

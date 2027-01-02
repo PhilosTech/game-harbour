@@ -1,5 +1,6 @@
 "use client";
 
+import { SaveButton } from "@/ecosystems/living-chronicles/components/stages/save-button";
 import type { AddOnStory } from "@/ecosystems/living-chronicles/add-ons/check";
 import type { GameAddOnsDto } from "@/ecosystems/living-chronicles/add-ons/types";
 import type { GenerationGameData, GenerationParams } from "@/ecosystems/living-chronicles/generation/types";
@@ -45,9 +46,9 @@ export function AddOnsPanel({ gameId, saved, story, gameData, params, onSaved }:
         languages={{ ru: story.languages.includes("ru"), en: story.languages.includes("en") }}
         onChange={editor.change}
       />
-      <button type="button" className={primaryButtonClass} disabled={!editor.canSave} onClick={() => void save()}>
-        {editor.status === "saving" ? t("editor.saving") : t("editor.save")}
-      </button>
+      <SaveButton isSaving={editor.status === "saving"} isDisabled={!editor.canSave} onClick={() => void save()} className={primaryButtonClass}>
+        {t("editor.save")}
+      </SaveButton>
       {editor.status === "failed" ? (
         <p role="alert" className="text-sm text-red-400">
           {t("saveFailed")}
