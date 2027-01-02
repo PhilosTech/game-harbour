@@ -19,7 +19,7 @@ export function AccountButton({ username }: AccountButtonProps) {
         type="button"
         onClick={() => setIsOpen(true)}
         aria-label={t("account")}
-        className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-xl border border-border bg-background/80 hover:border-accent"
+        className="inline-flex h-[2.875rem] w-[2.875rem] shrink-0 items-center justify-center rounded-xl border border-border bg-card/95 shadow-sm backdrop-blur-sm hover:border-accent"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"

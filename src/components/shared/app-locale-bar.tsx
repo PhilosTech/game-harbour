@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { AdminEntryLink } from "@/components/admin/admin-entry-link";
+import type { ReactNode } from "react";
 import { EcosystemCrumb } from "@/components/shared/ecosystem-crumb";
 import { HarbourMark } from "@/components/shared/harbour-mark";
 import { LocaleSwitcher } from "@/components/shared/locale-switcher";
@@ -9,9 +9,11 @@ import { routes } from "@/lib/routes";
 
 type AppLocaleBarProps = {
   locale: string;
+  /** Buttons of the current page, from the @headerActions slot. */
+  actions: ReactNode;
 };
 
-export async function AppLocaleBar({ locale }: AppLocaleBarProps) {
+export async function AppLocaleBar({ locale, actions }: AppLocaleBarProps) {
   const t = await getTranslations("common");
 
   return (
@@ -34,7 +36,7 @@ export async function AppLocaleBar({ locale }: AppLocaleBarProps) {
         <EcosystemCrumb />
       </nav>
       <div className="flex shrink-0 items-center gap-2">
-        <AdminEntryLink locale={locale} />
+        {actions}
         <LocaleSwitcher />
       </div>
     </StickyHeader>

@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { RecoveryWordEditor } from "@/components/bridge/recovery-word-editor";
+import { SignOutButton } from "@/components/bridge/sign-out-button";
 import { FieldStatus } from "@/components/shared/field-status";
 import { useHostRecovery } from "@/hooks/use-host-recovery";
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
@@ -86,6 +87,10 @@ export function AccountDialog({ username, onClose }: AccountDialogProps) {
         >
           {t("close")}
         </button>
+        {/* Wider screens have it in the header. */}
+        <div className="md:hidden">
+          <SignOutButton />
+        </div>
       </div>
     </div>
   );

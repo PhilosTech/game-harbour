@@ -8,6 +8,7 @@ import { routing } from "@/i18n/routing";
 
 type Props = {
   children: React.ReactNode;
+  headerActions: React.ReactNode;
   params: Promise<{ locale: string }>;
 };
 
@@ -15,7 +16,11 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-export default async function LocaleLayout({ children, params }: Props) {
+export default async function LocaleLayout({
+  children,
+  headerActions,
+  params,
+}: Props) {
   const { locale } = await params;
 
   if (!routing.locales.includes(locale as "ru" | "en")) {
@@ -29,7 +34,7 @@ export default async function LocaleLayout({ children, params }: Props) {
     <NextIntlClientProvider messages={messages}>
       <LocaleHtmlLang />
       <ScrollToTop />
-      <AppLocaleBar locale={locale} />
+      <AppLocaleBar locale={locale} actions={headerActions} />
       {children}
     </NextIntlClientProvider>
   );

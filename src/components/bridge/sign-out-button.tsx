@@ -11,8 +11,9 @@ export function SignOutButton() {
   return (
     <button
       type="button"
+      data-leaves-page=""
       onClick={() => signOut({ callbackUrl: routes.account.login(locale) })}
-      className="min-h-12 rounded-xl border border-border bg-background/80 px-4 text-sm hover:border-accent"
+      className="min-h-[2.875rem] w-full rounded-xl border border-border bg-card/95 px-4 text-sm whitespace-nowrap hover:border-accent"
     >
       {t("signOut")}
     </button>

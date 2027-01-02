@@ -16,7 +16,8 @@ export function LocaleSwitcher() {
       return;
     }
 
-    router.replace(pathname, { locale: nextLocale });
+    // The query holds the sorting and page of the lists.
+    router.replace(`${pathname}${window.location.search}`, { locale: nextLocale });
   };
 
   return (

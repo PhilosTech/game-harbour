@@ -1,14 +1,12 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AccountButton } from "@/components/bridge/account-button";
 import { ActiveSessions } from "@/components/bridge/active-sessions";
 import { ArchivedGames } from "@/components/bridge/archived-games";
 import { DuplicateGameButton } from "@/components/bridge/duplicate-game-button";
 import { GameCard } from "@/components/bridge/game-card";
 import { GameSection } from "@/components/bridge/game-section";
 import { OwnGameActions } from "@/components/bridge/own-game-actions";
-import { SignOutButton } from "@/components/bridge/sign-out-button";
 import { FieldStatus } from "@/components/shared/field-status";
 import { PageBackdrop } from "@/components/shared/page-backdrop";
 import { auth } from "@/lib/auth";
@@ -69,8 +67,6 @@ export default async function BridgePage({ params }: Props) {
           >
             {t("createGame")}
           </Link>
-          <AccountButton username={session.user.username ?? hostLabel} />
-          <SignOutButton />
         </div>
         {recovery.recoveryWord ? null : (
           <div className="max-w-lg">
