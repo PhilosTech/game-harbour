@@ -1,7 +1,6 @@
 "use client";
 
 import { BusyLabel } from "@/components/shared/busy-label";
-import { GameVisibility } from "@prisma/client";
 import { useLocale, useTranslations } from "next-intl";
 import { usePendingRouter } from "@/hooks/use-pending-router";
 import { FormEvent, useState } from "react";
@@ -14,9 +13,6 @@ export function CreateGameForm() {
   const [error, setError] = useState<string | null>(null);
   const [isSending, setIsLoading] = useState(false);
   const isLoading = isSending || router.isPending;
-  const [visibility, setVisibility] = useState<GameVisibility>(
-    GameVisibility.PRIVATE,
-  );
   const [useEnglish, setUseEnglish] = useState(locale === "en");
   const [useRussian, setUseRussian] = useState(locale === "ru");
 
@@ -63,7 +59,6 @@ export function CreateGameForm() {
         titleEn,
         descriptionRu,
         descriptionEn,
-        visibility,
       }),
     }).catch(() => null);
 
@@ -171,45 +166,6 @@ export function CreateGameForm() {
         ) : null}
       </section>
 
-      <fieldset className="space-y-3">
-        <legend className="text-sm text-muted">{t("visibilityLabel")}</legend>
-        <label className="flex cursor-pointer gap-3 rounded-xl border border-border p-3 has-[:checked]:border-accent has-[:checked]:bg-accent/5">
-          <input
-            type="radio"
-            name="visibility"
-            value={GameVisibility.PRIVATE}
-            checked={visibility === GameVisibility.PRIVATE}
-            onChange={() => setVisibility(GameVisibility.PRIVATE)}
-            className="mt-1"
-          />
-          <span className="space-y-1">
-            <span className="block text-sm font-medium">
-              {t("visibilityPrivate")}
-            </span>
-            <span className="block text-xs text-muted">
-              {t("visibilityPrivateHint")}
-            </span>
-          </span>
-        </label>
-        <label className="flex cursor-pointer gap-3 rounded-xl border border-border p-3 has-[:checked]:border-accent has-[:checked]:bg-accent/5">
-          <input
-            type="radio"
-            name="visibility"
-            value={GameVisibility.PUBLIC}
-            checked={visibility === GameVisibility.PUBLIC}
-            onChange={() => setVisibility(GameVisibility.PUBLIC)}
-            className="mt-1"
-          />
-          <span className="space-y-1">
-            <span className="block text-sm font-medium">
-              {t("visibilityPublic")}
-            </span>
-            <span className="block text-xs text-muted">
-              {t("visibilityPublicHint")}
-            </span>
-          </span>
-        </label>
-      </fieldset>
       <button
         type="submit"
         disabled={isLoading}

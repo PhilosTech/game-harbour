@@ -51,7 +51,7 @@
     "dashboardTitle": "{name}'s dashboard",
     "defaultHostName": "Host",
     "myGames": "My games",
-    "myGamesHint": "A public game is a separate copy: it cannot be edited, only deleted. Change the private one and publish again.",
+    "myGamesHint": "Only you can see these: edit and run them as you like. “Publish a copy” adds a copy of the game to the public ones, where every host sees it.",
     "noGamesYet": "No games yet. Create one or copy a template below.",
     "duplicateGame": "Duplicate",
     "duplicateGameFailed": "Could not duplicate the game",
@@ -93,11 +93,6 @@
     "descriptionRu": "Description (RU)",
     "descriptionEn": "Description (EN)",
     "saveGame": "Save game",
-    "visibilityLabel": "Who can see this game",
-    "visibilityPrivate": "Private",
-    "visibilityPrivateHint": "Only visible in your My games section.",
-    "visibilityPublic": "Public",
-    "visibilityPublicHint": "Other hosts can see it and run sessions with it.",
     "archive": "Archive",
     "archiveHint": "Archived games are hidden from everyone and cannot be run, edited or duplicated. Restore a game to use it again.",
     "deletePublicGame": "Delete",
@@ -108,8 +103,6 @@
     "deleteGame": "Delete for good",
     "deleteGameConfirm": "Delete “{title}” for good? Scenes: {scenes}, pictures: {images}, sessions in history: {sessions}. All of it will be deleted and cannot be restored.",
     "gameActionFailed": "That did not work. Please try again.",
-    "communityGames": "Community games",
-    "communityGamesHint": "Public games from other hosts. Open a room to run one, or duplicate a private copy to customise.",
     "makePublic": "Publish a copy",
     "publishFailed": "Could not publish game",
     "startSessionFailed": "Could not open the room",
@@ -143,7 +136,6 @@
       "GAME_HAS_ERRORS": "This game cannot be started or published yet: it has errors.",
       "HEROES_MIN": "At least two heroes are needed, or a game without roles."
     },
-    "noCommunityGames": "No public games from other hosts yet.",
     "sharedBy": "By {name}",
     "unknownHost": "Host",
     "createFailed": "Could not create game",
@@ -262,8 +254,6 @@
       "filterLabel": "Which games to show",
       "filters": {
         "all": "All",
-        "private": "Private",
-        "public": "Public",
         "ru": "In Russian",
         "en": "In English"
       },
@@ -299,7 +289,11 @@
       "previousPage": "Previous page",
       "nextPage": "Next page"
     },
-    "loading": "Loading"
+    "loading": "Loading",
+    "publicGames": "Public games",
+    "publicGamesHint": "Every host can see these: run one, or duplicate it to change your own copy. Your own publication cannot be edited: delete it, change the private game and publish again.",
+    "noPublicGames": "No public games yet.",
+    "sharedByYou": "Published by you"
   },
   "play": {
     "title": "Join a game",

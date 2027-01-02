@@ -81,9 +81,7 @@ export class GameBrokenError extends GameError {
   }
 }
 
-export const createGameSchema = bilingualGameContentSchema.extend({
-  visibility: z.nativeEnum(GameVisibility).default(GameVisibility.PRIVATE),
-});
+export const createGameSchema = bilingualGameContentSchema;
 
 export { sceneKeySchema } from "@/lib/scene-key";
 
@@ -141,7 +139,7 @@ export async function createHostGame(
       descriptionRu: data.descriptionRu,
       descriptionEn: data.descriptionEn,
       status: GameStatus.DRAFT,
-      visibility: data.visibility,
+      visibility: GameVisibility.PRIVATE,
     },
   });
 }

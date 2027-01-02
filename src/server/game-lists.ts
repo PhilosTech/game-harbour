@@ -20,7 +20,6 @@ async function listGames(where: Prisma.GameTemplateWhereInput, view: GameListVie
       id: true,
       titleRu: true,
       titleEn: true,
-      visibility: true,
       createdAt: true,
       updatedAt: true,
       // A room closed before the game began does not count as played.
@@ -46,13 +45,14 @@ async function listGames(where: Prisma.GameTemplateWhereInput, view: GameListVie
 
 export type GameListPage = Awaited<ReturnType<typeof listGames>>;
 
+/** What the host edits; published copies are in the public list. */
 export function listHostGames(hostId: string, view: GameListView, locale: string) {
-  return listGames({ hostId, archivedAt: null }, view, locale);
+  return listGames({ hostId, visibility: GameVisibility.PRIVATE, archivedAt: null }, view, locale);
 }
 
-export function listCommunityGames(excludeHostId: string, view: GameListView, locale: string) {
+export function listPublicGames(view: GameListView, locale: string) {
   return listGames(
-    { hostId: { not: null, notIn: [excludeHostId] }, visibility: GameVisibility.PUBLIC, archivedAt: null },
+    { hostId: { not: null }, visibility: GameVisibility.PUBLIC, archivedAt: null },
     view,
     locale,
   );

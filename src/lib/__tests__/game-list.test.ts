@@ -15,7 +15,6 @@ const game = (id: string, fields: Partial<SortableGame>): SortableGame => ({
   id,
   titleRu: "",
   titleEn: "",
-  visibility: "PRIVATE",
   createdAt: new Date(0),
   updatedAt: new Date(0),
   sessionCount: 0,
@@ -60,11 +59,10 @@ describe("sortGames", () => {
 });
 
 describe("filterGames", () => {
-  it("picks by visibility and by language", () => {
-    const games = [...GAMES, game("e", { titleRu: "Сад", visibility: "PUBLIC" })];
+  it("picks by language", () => {
+    const games = [...GAMES, game("e", { titleRu: "Сад" })];
     const ids = (filter: GameFilter) => filterGames(games, filter).map(({ id }) => id).join("");
-    expect([ids("all"), ids("private"), ids("public")]).toEqual(["abcde", "abcd", "e"]);
-    expect([ids("ru"), ids("en")]).toEqual(["abde", "abcd"]);
+    expect([ids("all"), ids("ru"), ids("en")]).toEqual(["abcde", "abde", "abcd"]);
   });
 });
 
@@ -86,19 +84,19 @@ describe("list parameters", () => {
   it("ignores values it does not know", () => {
     const expected = { sort: "updated", isReversed: false, filter: "all", page: 1 };
     expect(readGameListViews({})).toEqual({ my: expected, community: expected });
-    expect(readGameListViews({ mySort: "price", myPage: "-2", myFilter: "ru", communityPage: ["0", "3"] })).toEqual({
+    expect(readGameListViews({ mySort: "price", myPage: "-2", myFilter: "public", communityPage: ["0", "3"] })).toEqual({
       my: expected,
       community: expected,
     });
   });
 
   it("changes one list and keeps the other", () => {
-    const views = readGameListViews({ mySort: "title", myReverse: "1", myFilter: "public", myPage: "2", communitySort: "played" });
+    const views = readGameListViews({ mySort: "title", myReverse: "1", myFilter: "ru", myPage: "2", communityFilter: "en", communitySort: "played" });
     const query = gameListQuery(views, "community", { page: 3 });
-    expect(query).toBe("myFilter=public&mySort=title&myReverse=1&myPage=2&communitySort=played&communityPage=3");
+    expect(query).toBe("myFilter=ru&mySort=title&myReverse=1&myPage=2&communityFilter=en&communitySort=played&communityPage=3");
     expect(readGameListViews(Object.fromEntries(new URLSearchParams(query)))).toEqual({
-      my: { sort: "title", isReversed: true, filter: "public", page: 2 },
-      community: { sort: "played", isReversed: false, filter: "all", page: 3 },
+      my: { sort: "title", isReversed: true, filter: "ru", page: 2 },
+      community: { sort: "played", isReversed: false, filter: "en", page: 3 },
     });
   });
 

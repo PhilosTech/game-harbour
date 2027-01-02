@@ -8,12 +8,9 @@ export type GameSort = (typeof GAME_SORTS)[number];
 /** The two lists of the dashboard; the name is also the prefix of their URL parameters. */
 export type GameListKey = "my" | "community";
 
-/** The first filter of each list shows everything. */
-export const GAME_FILTERS = {
-  my: ["all", "private", "public"],
-  community: ["all", "ru", "en"],
-} as const satisfies Record<GameListKey, readonly string[]>;
-export type GameFilter = (typeof GAME_FILTERS)[GameListKey][number];
+/** By the languages a game is written in. */
+export const GAME_FILTERS = ["all", "ru", "en"] as const;
+export type GameFilter = (typeof GAME_FILTERS)[number];
 
 export type GameListView = {
   sort: GameSort;
@@ -30,7 +27,6 @@ export type SortableGame = {
   id: string;
   titleRu: string;
   titleEn: string;
-  visibility: "PRIVATE" | "PUBLIC";
   createdAt: Date;
   updatedAt: Date;
   sessionCount: number;
@@ -48,7 +44,7 @@ function readView(params: SearchParams, key: GameListKey): GameListView {
   return {
     sort: GAME_SORTS.find((item) => item === sort) ?? DEFAULT_VIEW.sort,
     isReversed: first(params[`${key}Reverse`]) === "1",
-    filter: GAME_FILTERS[key].find((item) => item === filter) ?? DEFAULT_VIEW.filter,
+    filter: GAME_FILTERS.find((item) => item === filter) ?? DEFAULT_VIEW.filter,
     page: /^[1-9]\d{0,5}$/.test(page) ? Number(page) : DEFAULT_VIEW.page,
   };
 }
@@ -74,8 +70,6 @@ export function gameListQuery(views: GameListViews, key: GameListKey, change: Pa
 export function filterGames<T extends SortableGame>(games: T[], filter: GameFilter): T[] {
   const isShown: Record<GameFilter, (game: T) => boolean> = {
     all: () => true,
-    private: (game) => game.visibility === "PRIVATE",
-    public: (game) => game.visibility === "PUBLIC",
     ru: (game) => game.titleRu.trim() !== "",
     en: (game) => game.titleEn.trim() !== "",
   };

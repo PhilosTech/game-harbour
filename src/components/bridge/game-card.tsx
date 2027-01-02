@@ -15,8 +15,8 @@ import type { GameListItem } from "@/server/game-lists";
 
 type GameCardProps = {
   game: GameListItem;
-  /** Visibility or author. */
-  badge: string;
+  /** Author of a public game. */
+  badge?: string;
   activeSessionId?: string;
   /** Actions after the main one. */
   children: ReactNode;
@@ -45,9 +45,11 @@ export async function GameCard({
           decoding="async"
           className="h-full w-full object-cover"
         />
-        <span className="absolute top-3 left-3 rounded-lg bg-background/85 px-2.5 py-1 text-xs">
-          {badge}
-        </span>
+        {badge ? (
+          <span className="absolute top-3 left-3 rounded-lg bg-background/85 px-2.5 py-1 text-xs">
+            {badge}
+          </span>
+        ) : null}
       </div>
       <div className="flex flex-1 flex-col p-5">
         <h3 className="font-display text-xl leading-tight text-balance">

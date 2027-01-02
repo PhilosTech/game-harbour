@@ -15,7 +15,7 @@ import { readGameListViews, type SearchParams } from "@/lib/game-list";
 import { routes } from "@/lib/routes";
 import { getHostRecovery } from "@/server/host-recovery";
 import { getHostArchivedGames } from "@/server/game-lifecycle";
-import { listCommunityGames, listHostGames } from "@/server/game-lists";
+import { listHostGames, listPublicGames } from "@/server/game-lists";
 import { getHostActiveLiveSessions } from "@/server/sessions";
 
 type Props = {
@@ -34,11 +34,11 @@ export default async function BridgePage({ params, searchParams }: Props) {
   }
 
   const hostId = session.user.id;
-  const [myGames, archivedGames, communityGames, activeSessions, recovery] =
+  const [myGames, archivedGames, publicGames, activeSessions, recovery] =
     await Promise.all([
       listHostGames(hostId, views.my, locale),
       getHostArchivedGames(hostId),
-      listCommunityGames(hostId, views.community, locale),
+      listPublicGames(views.community, locale),
       getHostActiveLiveSessions(hostId),
       getHostRecovery(hostId),
     ]);
@@ -95,11 +95,6 @@ export default async function BridgePage({ params, searchParams }: Props) {
           <GameCard
             key={game.id}
             game={game}
-            badge={
-              game.visibility === "PUBLIC"
-                ? t("visibilityPublic")
-                : t("visibilityPrivate")
-            }
             activeSessionId={activeSessionIds.get(game.id)}
           >
             <OwnGameActions
@@ -112,26 +107,37 @@ export default async function BridgePage({ params, searchParams }: Props) {
 
       <GameSection
         listKey="community"
-        list={communityGames}
+        list={publicGames}
         views={views}
-        title={t("communityGames")}
-        hint={t("communityGamesHint")}
-        emptyText={t("noCommunityGames")}
+        title={t("publicGames")}
+        hint={t("publicGamesHint")}
+        emptyText={t("noPublicGames")}
         filteredOutText={t("list.filteredOut")}
       >
-        {communityGames.games.map((game) => (
+        {publicGames.games.map((game) => (
           <GameCard
             key={game.id}
             game={game}
-            badge={t("sharedBy", {
-              name:
-                game.host?.displayName ??
-                game.host?.username ??
-                t("unknownHost"),
-            })}
+            badge={
+              game.hostId === hostId
+                ? t("sharedByYou")
+                : t("sharedBy", {
+                    name:
+                      game.host?.displayName ??
+                      game.host?.username ??
+                      t("unknownHost"),
+                  })
+            }
             activeSessionId={activeSessionIds.get(game.id)}
           >
-            <DuplicateGameButton gameId={game.id} />
+            {game.hostId === hostId ? (
+              <OwnGameActions
+                game={game}
+                hasActiveSession={activeSessionIds.has(game.id)}
+              />
+            ) : (
+              <DuplicateGameButton gameId={game.id} />
+            )}
           </GameCard>
         ))}
       </GameSection>

@@ -31,7 +31,7 @@ export async function GameListToolbar({ listKey, views }: GameListToolbarProps) 
         aria-label={t("filterLabel")}
         className="flex rounded-xl border border-border bg-card/95 p-1 sm:inline-flex"
       >
-        {GAME_FILTERS[listKey].map((item) => (
+        {GAME_FILTERS.map((item) => (
           <Link
             key={item}
             href={href({ filter: item })}
