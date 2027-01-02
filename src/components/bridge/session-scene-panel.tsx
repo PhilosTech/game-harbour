@@ -16,13 +16,19 @@ type SessionScenePanelProps = {
   phase: "LOBBY" | "ACTIVE" | "ENDED";
   activeScene: ActiveSceneState | null;
   onHostAction: (event: HostAction) => Promise<unknown>;
-  /** null = nothing to show to players. */
-  buildStartAction: (scene: SessionSceneData) => HostAction | null;
+  /** Needed only in a running game; null = nothing to show to players. */
+  buildStartAction?: (scene: SessionSceneData) => HostAction | null;
   /** The alternative scene the group's decision did not open. */
   isSceneClosed?: (scene: SessionSceneData) => boolean;
   /** True when the text players see may be longer than the scene's own. */
   addsText?: (scene: SessionSceneData) => boolean;
 };
+
+const SCENES_HINT = {
+  LOBBY: "scenesLobbyHint",
+  ACTIVE: "scenesActiveHint",
+  ENDED: "scenesEndedHint",
+} as const;
 
 export function SessionScenePanel({
   scenes,
@@ -65,7 +71,7 @@ export function SessionScenePanel({
     );
 
   const startScene = async (scene: SessionSceneData) => {
-    const action = buildStartAction(scene);
+    const action = buildStartAction?.(scene);
     if (action) await runAction(action);
   };
 
@@ -79,7 +85,7 @@ export function SessionScenePanel({
       <div className="space-y-1">
         <h2 className="font-semibold">{t("scenes")}</h2>
         <p className="text-sm text-muted">
-          {isSessionActive ? t("scenesActiveHint") : t("scenesLobbyHint")}
+          {t(SCENES_HINT[phase])}
         </p>
       </div>
 
@@ -166,12 +172,11 @@ export function SessionScenePanel({
                     </>
                   ) : null}
                 </div>
-                {!isNote && !active ? (
+                {isSessionActive && !isNote && !active ? (
                   <button
                     type="button"
                     onClick={() => startScene(scene)}
                     disabled={
-                      !isSessionActive ||
                       isBusy ||
                       (!preview.trim() &&
                         !scene.imageUrl &&

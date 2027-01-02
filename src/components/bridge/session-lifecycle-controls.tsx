@@ -29,6 +29,11 @@ export function SessionLifecycleControls({ phase, players, run }: SessionLifecyc
     }
   };
 
+  const onEnd = () => {
+    const question = phase === "LOBBY" ? t("closeRoomConfirm") : t("endSessionConfirm");
+    if (window.confirm(question)) void run({ type: "session_ended" });
+  };
+
   return (
     <section className="space-y-2">
       <div className="flex flex-wrap gap-3">
@@ -43,11 +48,10 @@ export function SessionLifecycleControls({ phase, players, run }: SessionLifecyc
         ) : null}
         <button
           type="button"
-          onClick={() => void run({ type: "session_ended" })}
-          disabled={phase === "ENDED"}
-          className="min-h-11 rounded-xl border border-border px-4 text-sm disabled:opacity-50"
+          onClick={onEnd}
+          className="min-h-11 rounded-xl border border-border px-4 text-sm hover:border-accent"
         >
-          {t("endSession")}
+          {phase === "LOBBY" ? t("closeRoom") : t("endSession")}
         </button>
       </div>
       <StartGameConfirm

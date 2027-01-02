@@ -37,7 +37,7 @@ export function SessionConsoleHeader({
         </span>
         {roomState ? (
           <span className="text-muted">
-            {t("phase")}: {roomState.phase.toLowerCase()}
+            {t(`phases.${roomState.phase}`)}
           </span>
         ) : null}
         {roomState ? (

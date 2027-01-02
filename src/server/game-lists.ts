@@ -23,7 +23,8 @@ async function listGames(where: Prisma.GameTemplateWhereInput, view: GameListVie
       visibility: true,
       createdAt: true,
       updatedAt: true,
-      _count: { select: { liveSessions: true } },
+      // A room closed before the game began does not count as played.
+      _count: { select: { liveSessions: { where: { startedAt: { not: null } } } } },
     },
   });
   const sortable = rows.map(({ _count, ...row }) => ({ ...row, sessionCount: _count.liveSessions }));

@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { PageBackdrop } from "@/components/shared/page-backdrop";
 import { HostEntryCard } from "@/ecosystems/living-chronicles/components/landing/host-entry-card";
+import { HowItWorks } from "@/ecosystems/living-chronicles/components/landing/how-it-works";
 import { PlayerEntryCard } from "@/ecosystems/living-chronicles/components/landing/player-entry-card";
 
 type Props = {
@@ -31,6 +32,7 @@ export default async function ChroniclesLandingPage({ params }: Props) {
         <PlayerEntryCard />
         <HostEntryCard locale={locale} />
       </div>
+      <HowItWorks />
     </main>
   );
 }

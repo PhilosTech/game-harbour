@@ -3,16 +3,16 @@
 import { SceneProgressTable } from "@/components/bridge/scene-progress-table";
 import { SessionConsoleActive } from "@/components/bridge/session-console-active";
 import { SessionConsoleHeader } from "@/components/bridge/session-console-header";
+import { SessionLobbySteps } from "@/components/bridge/session-lobby-steps";
 import { SessionPlayersList } from "@/components/bridge/session-players-list";
 import { SessionLifecycleControls } from "@/components/bridge/session-lifecycle-controls";
 import { SessionScenePanel } from "@/components/bridge/session-scene-panel";
 import { JournalPanel } from "@/ecosystems/living-chronicles/components/console/journal-panel";
-import { buildSceneStartedAction } from "@/ecosystems/living-chronicles/lib/console/console-actions";
 import { useHostActionRunner } from "@/ecosystems/living-chronicles/hooks/use-host-action-runner";
 import { useHostPlayerNotes, type HostPlayerNotesState } from "@/hooks/use-host-player-notes";
 import { useRoomSocket } from "@/hooks/use-room-socket";
 import type { SessionSceneData } from "@/types/session-scene";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useCallback, useMemo } from "react";
 
 type SessionConsoleProps = {
@@ -28,7 +28,6 @@ const panelClass = "rounded-2xl border border-border bg-card p-5";
 export function SessionConsole({ sessionId, hostId, roomCode, scenes, masterNotes }: SessionConsoleProps) {
   const t = useTranslations("session");
   const tc = useTranslations("hostConsole.tabs");
-  const locale = useLocale();
   const { roomState, isConnected, error, emitHostAction } = useRoomSocket({
     role: "host",
     sessionId,
@@ -107,13 +106,24 @@ export function SessionConsole({ sessionId, hostId, roomCode, scenes, masterNote
           {lifecycleControls}
         </>
       ) : (
-        <div className="grid items-start gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
           <div className="flex min-w-0 flex-col gap-4">
-            <section className={panelClass}>
-              <h2 className="mb-3 font-semibold">{t("players")}</h2>
-              <SessionPlayersList players={players} />
-            </section>
-            {lifecycleControls}
+            {phase === "LOBBY" ? (
+              <>
+                <SessionLobbySteps
+                  roomCode={roomCode}
+                  playerCount={players.length}
+                  readyCount={players.filter((player) => player.character?.isReady).length}
+                />
+                <section className={panelClass}>
+                  <h2 className="mb-3 font-semibold">{t("players")}</h2>
+                  <SessionPlayersList players={players} />
+                </section>
+                {lifecycleControls}
+              </>
+            ) : (
+              <p className={panelClass}>{t("endedHint")}</p>
+            )}
             {masterNotes ? (
               <section className={panelClass}>
                 <h2 className="mb-2 text-sm font-semibold text-accent">{t("masterNotes")}</h2>
@@ -121,10 +131,9 @@ export function SessionConsole({ sessionId, hostId, roomCode, scenes, masterNote
               </section>
             ) : null}
           </div>
-          <SessionScenePanel scenes={scenes} phase={phase} activeScene={null} onHostAction={emitHostAction} buildStartAction={(scene) => buildSceneStartedAction(scene, locale)} />
+          <SessionScenePanel scenes={scenes} phase={phase} activeScene={null} onHostAction={emitHostAction} />
         </div>
       )}
-
     </div>
   );
 }

@@ -18,13 +18,13 @@ export async function HostEntryCard({ locale }: HostEntryCardProps) {
       <div className="flex flex-col gap-3">
         <Link
           href={routes.chronicles.bridge(locale)}
-          className="inline-flex min-h-12 items-center justify-center rounded-xl bg-accent px-5 font-semibold text-background hover:bg-accent-hover"
+          className="inline-flex min-h-12 items-center justify-center rounded-xl border border-accent px-5 font-semibold text-accent hover:bg-accent/10"
         >
           {t("hostLogin")}
         </Link>
         <Link
           href={routes.account.register(locale)}
-          className="inline-flex min-h-12 items-center justify-center rounded-xl border border-border px-5 text-sm text-muted hover:border-accent hover:text-foreground"
+          className="inline-flex min-h-12 items-center justify-center rounded-xl px-5 text-sm text-muted underline underline-offset-4 hover:text-foreground"
         >
           {t("hostRegister")}
         </Link>

@@ -196,6 +196,11 @@ io.on("connection", (socket: Socket) => {
 
         ack?.({ ok: true, state: clientState });
         socket.emit("room:state", clientState);
+
+        // Joining goes through the API, so the waiting host learns about the player here.
+        if (payload.role !== "host" && state?.phase === "LOBBY") {
+          await emitRoomState(session.id, { hostOnly: true });
+        }
       } catch {
         ack?.({ ok: false, error: "Join failed" });
       }
