@@ -9,5 +9,10 @@ const SerwistProvider = dynamic(
 );
 
 export function PwaProvider({ children }: { children: ReactNode }) {
-  return <SerwistProvider swUrl="/sw.js">{children}</SerwistProvider>;
+  // A worker left in public/ by a local build would serve its stale chunks to the dev server.
+  return (
+    <SerwistProvider swUrl="/sw.js" disable={process.env.NODE_ENV === "development"}>
+      {children}
+    </SerwistProvider>
+  );
 }
