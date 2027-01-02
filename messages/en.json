@@ -758,7 +758,26 @@
       "failure": "failure",
       "freeHint": "A roll for something the script does not have. Choose who rolls and how hard it is. The result changes nothing by itself: you decide what follows.",
       "chance": "{value}% chance",
-      "chose": "{player}: “{way}”"
+      "chose": "{player}: “{way}”",
+      "passed": "Success",
+      "failed": "Failure",
+      "rolled": "Rolled",
+      "needed": "{total}, needs {dc} or more",
+      "naturalBest": "A natural 20: always a success",
+      "naturalWorst": "A natural 1: always a failure",
+      "sum": "Total",
+      "rolledBy": "Roll: {player}",
+      "rolling": "The dice are rolling...",
+      "window": "Dice roll",
+      "closeWindow": "Close",
+      "parts": {
+        "main": "Main die d{sides}",
+        "bonus": "Bonus die d{sides}: {reasons}",
+        "hindrance": "Hindrance die d{sides}: {reasons}",
+        "help": "Help",
+        "standIn": "Standing in for a hero",
+        "weakness": "Weakness"
+      }
     },
     "outcomes": {
       "suggested": "suggested",

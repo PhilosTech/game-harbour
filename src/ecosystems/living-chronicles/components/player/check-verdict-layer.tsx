@@ -1,18 +1,9 @@
 "use client";
 
 import type { CheckVerdict } from "@/ecosystems/living-chronicles/game-state";
-import { buildMixedDiceNotation } from "@/lib/dice-notation";
+import { VerdictDice } from "@/ecosystems/living-chronicles/components/verdict-dice";
+import { useCheckVerdict } from "@/ecosystems/living-chronicles/hooks/use-check-verdict";
 import { useTranslations } from "next-intl";
-import dynamic from "next/dynamic";
-import { useCheckVerdict } from "./use-check-verdict";
-
-const DiceRollSceneClient = dynamic(
-  () =>
-    import("@/components/shared/dice-roll-scene").then(
-      (mod) => mod.DiceRollScene,
-    ),
-  { ssr: false },
-);
 
 type CheckVerdictLayerProps = {
   verdict: CheckVerdict | null;
@@ -20,15 +11,6 @@ type CheckVerdictLayerProps = {
 };
 
 const DIE_SIGN = { bonus: "+", hindrance: "-" } as const;
-
-/** Modifier dice are thrown first and the main die after them. */
-function toDiceThrows(dice: CheckVerdict["dice"]) {
-  const modifiers = dice.filter((die) => die.role);
-  const main = buildMixedDiceNotation(dice.filter((die) => !die.role));
-  return modifiers.length > 0
-    ? { notation: buildMixedDiceNotation(modifiers), followUpNotation: main }
-    : { notation: main, followUpNotation: null };
-}
 
 /** 3D dice above everything, then a short verdict plaque: dice faces and success only. */
 export function CheckVerdictLayer({
@@ -66,11 +48,7 @@ export function CheckVerdictLayer({
           </p>
           <div className="relative flex min-h-0 flex-1 items-center justify-center">
             <div className="h-full max-h-[600px] w-full max-w-[600px]">
-              <DiceRollSceneClient
-                rollId={verdict?.requestId ?? null}
-                {...(verdict ? toDiceThrows(verdict.dice) : { notation: null })}
-                onComplete={finishRoll}
-              />
+              <VerdictDice verdict={verdict} onComplete={finishRoll} />
             </div>
           </div>
         </div>

@@ -8,7 +8,7 @@ import { pickLocalizedGameText } from "@/lib/game-content-i18n";
 import { AppliedOutcomeCard } from "./applied-outcome-card";
 import { useHostConsole } from "./console-context";
 import { buttonClass, primaryButtonClass } from "./console-styles";
-import { useRollBreakdown } from "./roll-result";
+import { RollSummary } from "./roll-summary";
 import { TaskCardHeader } from "./task-card-header";
 import { TaskOutcomes } from "./task-outcomes";
 import { TaskPlan } from "./task-plan";
@@ -25,10 +25,11 @@ type TaskCardProps = {
 export function TaskCard({ item, standInId, isOpen, onToggle }: TaskCardProps) {
   const bodyId = useId();
   const t = useTranslations("hostConsole.tasks");
+  const tRoll = useTranslations("hostConsole.roll");
   const tAddOns = useTranslations("addOns.console");
-  const { room, locale, run, isBusy, skippedGroups, setGroupsSkipped } = useHostConsole();
-  const breakdown = useRollBreakdown();
+  const { room, locale, run, isBusy, skippedGroups, setGroupsSkipped, unseenRollIds } = useHostConsole();
   const { task, settled, lastRoll } = item;
+  const isRolling = lastRoll !== null && unseenRollIds.includes(lastRoll.check.requestId);
   const groups = taskGroupKeys(item);
   const isSkipped = settled === null && groups.length > 0 && isTaskDone(item, skippedGroups);
   const visibleTask = room.activeScene?.visibleTasks.find((visible) => visible.id === task?.id);
@@ -49,7 +50,7 @@ export function TaskCard({ item, standInId, isOpen, onToggle }: TaskCardProps) {
         {isSkipped ? t("unskip") : t("skip")}
       </button>
     );
-  const tone = settled ? "border-emerald-500/50" : isSkipped ? "border-border opacity-70" : "border-border";
+  const tone = isSkipped ? "border-border opacity-70" : "border-border";
 
   return (
     <li className={`space-y-3 rounded-xl border px-3 pb-3 pt-1 ${tone}`}>
@@ -60,8 +61,14 @@ export function TaskCard({ item, standInId, isOpen, onToggle }: TaskCardProps) {
       </div>
 
       <div id={bodyId} hidden={!isOpen} className="space-y-3">
-        {lastRoll ? <p className="text-sm font-semibold">{breakdown(lastRoll.check)}</p> : null}
-        {isSkipped ? (
+        {isRolling ? (
+          <p role="status" className="rounded-xl border border-accent/60 p-3 text-sm">
+            {tRoll("rolling")}
+          </p>
+        ) : lastRoll ? (
+          <RollSummary check={lastRoll.check} />
+        ) : null}
+        {isRolling ? null : isSkipped ? (
           <>
             <p className="text-sm text-muted">{t("skipped")}</p>
             <div className="flex flex-wrap gap-2">{skipButton}</div>

@@ -48,7 +48,17 @@ export function useCheckVerdict(incoming: CheckVerdict | null) {
     return () => window.clearTimeout(timer);
   }, [phase, verdict?.requestId, hasNext]);
 
+  const close = useCallback(() => setTracked((current) => ({ ...current, phase: "idle" })), []);
+
+  /** Rolls whose dice have not settled yet: showing their result would spoil the throw. */
+  const unseenIds = [
+    ...(phase === "rolling" && verdict ? [verdict.requestId] : []),
+    ...(hasNext ? [incoming.requestId] : []),
+  ];
+
   return {
+    close,
+    unseenIds,
     /** The one on screen; a newer verdict waits for it to finish. */
     verdict,
     phase,

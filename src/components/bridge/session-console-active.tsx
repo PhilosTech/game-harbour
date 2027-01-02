@@ -10,11 +10,13 @@ import { FinalePanel } from "@/ecosystems/living-chronicles/components/console/f
 import { ForecastPanel } from "@/ecosystems/living-chronicles/components/console/forecast-panel";
 import { NowCard } from "@/ecosystems/living-chronicles/components/console/now-card";
 import { RollHelper } from "@/ecosystems/living-chronicles/components/console/roll-helper";
+import { RollWindow } from "@/ecosystems/living-chronicles/components/console/roll-window";
 import { StatePanel } from "@/ecosystems/living-chronicles/components/console/state-panel";
 import { StateStrip } from "@/ecosystems/living-chronicles/components/console/state-strip";
 import { TaskCards } from "@/ecosystems/living-chronicles/components/console/task-cards";
 import { buildSceneStartedAction } from "@/ecosystems/living-chronicles/lib/console/console-actions";
 import { buildConsoleScene } from "@/ecosystems/living-chronicles/lib/console/console-scene";
+import { useCheckVerdict } from "@/ecosystems/living-chronicles/hooks/use-check-verdict";
 import type { RunHostActions } from "@/ecosystems/living-chronicles/hooks/use-host-action-runner";
 import { hasAddOn, isSceneOpen, listEchoes } from "@/session-engine/room-add-ons";
 import { findSceneGameData } from "@/session-engine/room-game";
@@ -45,6 +47,8 @@ export function SessionConsoleActive({
   const sceneKey = scene?.scene.sceneKey ?? null;
   const skippedGroups = useMemo(() => new Set(room.skippedGroups), [room.skippedGroups]);
 
+  const dice = useCheckVerdict(room.lastVerdict);
+
   const value: HostConsoleValue = {
     room,
     scenes,
@@ -53,6 +57,7 @@ export function SessionConsoleActive({
     run,
     isBusy,
     skippedGroups,
+    unseenRollIds: dice.unseenIds,
     setGroupsSkipped: (groups, skipped) => {
       if (!sceneKey) return;
       void run(...groups.map((group) => ({ type: "group_skipped" as const, sceneKey, group, skipped })));
@@ -98,6 +103,7 @@ export function SessionConsoleActive({
         </div>
         <ConsoleBottomTabs tabs={[stateTab, ...bottomTabs]} />
       </div>
+      <RollWindow dice={dice} />
     </HostConsoleProvider>
   );
 }

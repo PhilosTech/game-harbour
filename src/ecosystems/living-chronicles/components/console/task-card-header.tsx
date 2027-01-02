@@ -17,13 +17,16 @@ type TaskCardHeaderProps = {
 /** The line that stays when the card is closed: which task, whose, how it stands. */
 export function TaskCardHeader({ item, bodyId, isOpen, onToggle }: TaskCardHeaderProps) {
   const t = useTranslations("hostConsole.tasks");
-  const { room, scene, locale, skippedGroups } = useHostConsole();
-  const { task, settled } = item;
+  const { room, scene, locale, skippedGroups, unseenRollIds } = useHostConsole();
+  const { task, settled, lastRoll } = item;
   const number = (scene?.scene.tasks.findIndex((other) => other.id === task?.id) ?? -1) + 1;
   const heroLabel = heroSlotLabel(task?.heroSlotId ?? null, room.lobby, locale);
   const phase = taskPhase(item, room, skippedGroups);
   const isOnPhones = room.activeScene?.visibleTasks.some((visible) => visible.id === task?.id) ?? false;
   const applied = settled?.outcomes.find((outcome) => outcome.id === settled.applied?.outcomeId);
+  const isRolling = lastRoll !== null && unseenRollIds.includes(lastRoll.check.requestId);
+  // Another outcome applied by hand, or a success bought at a price, is not a failure any more.
+  const isFailed = lastRoll?.check.success === false && lastRoll.check.suggestedOutcomeId === applied?.id;
 
   return (
     <button
@@ -39,9 +42,11 @@ export function TaskCardHeader({ item, bodyId, isOpen, onToggle }: TaskCardHeade
           {heroLabel ? t("forHero", { hero: heroLabel }) : item.ways.length > 0 ? t("forAnyone") : t("group")}
         </span>
         {phase === "settled" ? (
-          <span className="text-emerald-300">
-            ✓ {applied ? pickLocalizedGameText(locale, applied.labelRu, applied.labelEn) : t("done")}
-          </span>
+          isRolling ? null : (
+            <span className={isFailed ? "text-red-300" : "text-emerald-300"}>
+              {isFailed ? "✗" : "✓"} {applied ? pickLocalizedGameText(locale, applied.labelRu, applied.labelEn) : t("done")}
+            </span>
+          )
         ) : phase === "skipped" ? (
           <span className="text-muted">{t("skippedShort")}</span>
         ) : isOnPhones ? (

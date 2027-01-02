@@ -758,7 +758,26 @@
       "failure": "провал",
       "freeHint": "Бросок для того, чего нет в сценарии. Выберите, кто бросает и насколько это трудно. Результат сам ничего не меняет: последствия решаете вы.",
       "chance": "шанс успеха {value}%",
-      "chose": "{player}: «{way}»"
+      "chose": "{player}: «{way}»",
+      "passed": "Успех",
+      "failed": "Провал",
+      "rolled": "Выпало",
+      "needed": "{total}, нужно {dc} или больше",
+      "naturalBest": "Выпало 20: всегда успех",
+      "naturalWorst": "Выпала 1: всегда провал",
+      "sum": "Итого",
+      "rolledBy": "Бросок: {player}",
+      "rolling": "Кубики катятся...",
+      "window": "Бросок кубиков",
+      "closeWindow": "Закрыть",
+      "parts": {
+        "main": "Основной кубик d{sides}",
+        "bonus": "Кубик бонуса d{sides}: {reasons}",
+        "hindrance": "Кубик помехи d{sides}: {reasons}",
+        "help": "Помощь",
+        "standIn": "Замена героя",
+        "weakness": "Слабость"
+      }
     },
     "outcomes": {
       "suggested": "подсказка",

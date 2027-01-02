@@ -19,6 +19,8 @@ export type HostConsoleValue = {
   /** Outcome groups and role checks the host chose to skip in this scene. */
   skippedGroups: ReadonlySet<string>;
   setGroupsSkipped: (groups: string[], skipped: boolean) => void;
+  /** Request ids of the rolls whose dice are still on the move: their results stay covered. */
+  unseenRollIds: readonly string[];
 };
 
 const HostConsoleContext = createContext<HostConsoleValue | null>(null);

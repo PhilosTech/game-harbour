@@ -48,9 +48,9 @@ export function AppliedOutcomeCard({ outcome, eventId, reroll, standIn }: Applie
   const standInPlayer = standIn ? room.players.find((player) => player.id === standIn.playerId) : undefined;
 
   return (
-    <div className="space-y-2 rounded-xl border border-emerald-500/50 bg-background/40 p-3">
+    <div className="space-y-2 rounded-xl border border-border bg-background/40 p-3">
       <p className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="text-emerald-300">{t("applied")}:</span>
+        <span className="text-muted">{t("applied")}:</span>
         <span className="font-semibold">{pickLocalizedGameText(locale, outcome.labelRu, outcome.labelEn)}</span>
         {atLimit.length > 0 ? <span className={limitBadgeClass}>{t("atLimit")}</span> : null}
       </p>
