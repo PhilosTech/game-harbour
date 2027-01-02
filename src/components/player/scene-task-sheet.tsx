@@ -2,10 +2,11 @@
 
 import {
   type PlayerStageTask,
+  type SortedStageTask,
   useTaskSheet,
 } from "@/components/player/use-task-sheet";
 import { HelpOffer, type OfferHelp } from "@/components/player/help-offer";
-import { TaskOptions, type ChooseWay } from "@/components/player/task-options";
+import { TaskOptions, type ChooseWay, type TaskOptionsMode } from "@/components/player/task-options";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
 
@@ -13,8 +14,9 @@ type SceneTaskSheetProps = {
   tasks: PlayerStageTask[];
   ownHeroSlotId?: string;
   claimedHeroSlotIds?: string[];
-  /** Undefined while a roll is on: the ways are only listed. */
+  /** Undefined while this player is asked to roll: the ways are only listed. */
   onChooseWay?: ChooseWay;
+  isWaitingForRoll?: boolean;
   playerId?: string;
   canVote?: boolean;
   onOfferHelp?: OfferHelp;
@@ -26,6 +28,7 @@ export function SceneTaskSheet({
   ownHeroSlotId,
   claimedHeroSlotIds = [],
   onChooseWay,
+  isWaitingForRoll,
   playerId,
   canVote = false,
   onOfferHelp,
@@ -36,7 +39,13 @@ export function SceneTaskSheet({
   const { sortedTasks, isExpanded, toggle } = useTaskSheet(
     tasks,
     ownHeroSlotId,
+    playerId,
   );
+  const modeOf = (task: SortedStageTask): TaskOptionsMode => {
+    const isUnclaimedRole = !task.rollerId && task.heroSlotId && !claimedHeroSlotIds.includes(task.heroSlotId);
+    if (task.isOwn || isUnclaimedRole) return "choose";
+    return canVote && !task.heroSlotId ? "vote" : "list";
+  };
 
   return (
     <section
@@ -67,7 +76,7 @@ export function SceneTaskSheet({
       <ol
         id={listId}
         hidden={!isExpanded}
-        className="max-h-[min(24vh,240px)] space-y-2 overflow-y-auto overscroll-contain px-3 pb-3"
+        className="max-h-[min(42vh,24rem)] space-y-2 overflow-y-auto overscroll-contain px-3 pb-3"
       >
         {sortedTasks.map((task) => (
           <li
@@ -96,13 +105,9 @@ export function SceneTaskSheet({
             {task.isDone ? null : (
               <TaskOptions
                 task={task}
-                isVote={canVote && !task.heroSlotId}
-                onChoose={
-                  task.isOwn ||
-                  (task.heroSlotId ? !claimedHeroSlotIds.includes(task.heroSlotId) : canVote)
-                    ? onChooseWay
-                    : undefined
-                }
+                mode={modeOf(task)}
+                isWaitingForRoll={isWaitingForRoll}
+                onChoose={onChooseWay}
               />
             )}
             {onOfferHelp &&

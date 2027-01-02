@@ -1,14 +1,22 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { RollHelperState } from "@/ecosystems/living-chronicles/hooks/use-roll-helper";
-import { successChance } from "@/ecosystems/living-chronicles/lib/console/console-dice";
+import type { CheckDefinition } from "@/ecosystems/living-chronicles/game-state";
+import { successChance, type RollPreview } from "@/ecosystems/living-chronicles/lib/console/console-dice";
 import { formatSigned as signed, traitLabelFor } from "@/ecosystems/living-chronicles/lib/console/console-labels";
 import { useHostConsole } from "./console-context";
 import { useDiceReasons } from "./use-dice-reasons";
 
+type RollPreviewSource = {
+  sides: number;
+  dc: number | null;
+  traitKey: string | null;
+  check?: CheckDefinition;
+  preview: RollPreview | null;
+};
+
 /** What the server will add before the die is rolled; the server still does the real math. */
-export function RollPreviewLine({ helper }: { helper: RollHelperState }) {
+export function RollPreviewLine({ helper }: { helper: RollPreviewSource }) {
   const t = useTranslations("hostConsole.roll");
   const tDice = useTranslations("diceSession.roll");
   const describeReasons = useDiceReasons();

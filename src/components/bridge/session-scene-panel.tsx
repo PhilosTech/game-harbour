@@ -1,14 +1,11 @@
 "use client";
 
+import { ActiveSceneContent } from "@/components/bridge/active-scene-content";
 import { ScenePreview } from "@/components/bridge/scene-preview";
-import { HostNotes } from "@/ecosystems/living-chronicles/components/console/host-notes";
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
 import type { ActiveSceneState } from "@/types/scene-play-state";
 import type { HostAction } from "@/session-engine/room-host-action-schema";
-import type {
-  SessionSceneData,
-  SessionSceneIllustrationData,
-} from "@/types/session-scene";
+import type { SessionSceneData } from "@/types/session-scene";
 import { SceneType } from "@prisma/client";
 import { useLocale, useTranslations } from "next-intl";
 
@@ -16,6 +13,7 @@ type SessionScenePanelProps = {
   scenes: SessionSceneData[];
   phase: "LOBBY" | "ACTIVE" | "ENDED";
   activeScene: ActiveSceneState | null;
+  completedSceneKeys?: string[];
   isBusy: boolean;
   onHostAction: (event: HostAction) => Promise<unknown>;
   /** Needed only in a running game; null = nothing to show to players. */
@@ -36,6 +34,7 @@ export function SessionScenePanel({
   scenes,
   phase,
   activeScene,
+  completedSceneKeys = [],
   isBusy,
   onHostAction,
   buildStartAction,
@@ -54,265 +53,70 @@ export function SessionScenePanel({
     );
   }
 
-  const isSessionActive = phase === "ACTIVE";
-
-  const isSceneActive = (scene: SessionSceneData) =>
-    Boolean(
-      activeScene &&
-      (activeScene.sceneKey === scene.sceneKey ||
-        activeScene.sceneOrder === scene.order),
-    );
-
-  const startScene = async (scene: SessionSceneData) => {
-    const action = buildStartAction?.(scene);
-    if (action) await onHostAction(action);
-  };
-
-  const isIllustrationVisible = (illustrationId: string) =>
-    activeScene?.visibleIllustrations.some(
-      (item) => item.id === illustrationId,
-    ) ?? false;
+  const isRunning = phase === "ACTIVE";
 
   return (
     <section className="space-y-4 rounded-2xl border border-border bg-card p-5">
       <div className="space-y-1">
         <h2 className="font-semibold">{t("scenes")}</h2>
-        <p className="text-sm text-muted">
-          {t(SCENES_HINT[phase])}
-        </p>
+        <p className="text-sm text-muted">{t(SCENES_HINT[phase])}</p>
       </div>
 
       <ul className="space-y-3">
         {scenes.map((scene) => {
-          const preview = pickLocalizedGameText(
-            locale,
-            scene.contentRu,
-            scene.contentEn,
-          );
           const title = pickLocalizedGameText(locale, scene.titleRu, scene.titleEn);
           const isNote = scene.type === SceneType.NOTE;
-          const active = isSceneActive(scene);
-          const pictureCount = scene.illustrations.filter((item) => item.imageUrl).length;
-          const isClosed = !isNote && !active && isSceneClosed?.(scene);
+          const isActive = !isNote && activeScene?.sceneKey === scene.sceneKey;
+          const isDone = completedSceneKeys.includes(scene.sceneKey);
+          const startAction = isRunning && !isNote && !isActive ? buildStartAction?.(scene) : null;
+          const status = isActive
+            ? t("currentScene")
+            : isDone
+              ? t("sceneDone")
+              : !isNote && isSceneClosed?.(scene)
+                ? tAddOns("sceneClosed")
+                : null;
 
           return (
             <li
               key={scene.id}
-              className={`space-y-3 rounded-xl border p-4 ${
-                active ? "border-accent bg-accent/5" : "border-border"
-              }`}
+              aria-current={isActive ? "true" : undefined}
+              className={`rounded-xl border px-4 ${isActive ? "space-y-4 border-accent bg-accent/5 py-4" : "space-y-1 border-border py-3"}`}
             >
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="min-w-0 flex-1 space-y-1">
-                  <p className="text-base font-semibold">
-                    {t("sceneNumber", { order: scene.order })}
-                    {title ? `. ${title}` : null}
-                    <span className="ml-2 text-sm font-normal text-muted">
-                      {t(`sceneTypes.${scene.type}`)}
-                    </span>
-                    {active ? (
-                      <span className="ml-2 text-sm font-normal text-accent">
-                        {t("currentScene")}
-                      </span>
-                    ) : null}
-                    {isClosed ? (
-                      <span className="ml-2 text-sm font-normal text-muted">
-                        {tAddOns("sceneClosed")}
-                      </span>
-                    ) : null}
-                  </p>
-                  {active && !isNote ? (
-                    <p className="whitespace-pre-wrap text-base leading-relaxed">
-                      {addsText?.(scene) ? activeScene?.text : preview}
-                    </p>
-                  ) : (
-                    <ScenePreview scene={scene} />
-                  )}
-                  {active && !isNote ? (
-                    <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
-                      {scene.imageUrl ? (
-                        <span>{t("sceneHasBackground")}</span>
-                      ) : null}
-                      {pictureCount > 0 ? (
-                        <span>
-                          {t("sceneIllustrationsCount", {
-                            count: pictureCount,
-                          })}
-                        </span>
-                      ) : null}
-                      <span>
-                        {activeScene?.textVisible
-                          ? t("sceneTextVisible")
-                          : t("sceneTextHiddenFromPlayers")}
-                      </span>
-                    </div>
-                  ) : !active ? (
-                    <>
-                      {scene.imageUrl ? (
-                        <p className="text-xs text-muted">
-                          {t("sceneHasBackground")}
-                        </p>
-                      ) : null}
-                      {pictureCount > 0 ? (
-                        <p className="text-xs text-muted">
-                          {t("sceneIllustrationsCount", {
-                            count: pictureCount,
-                          })}
-                        </p>
-                      ) : null}
-                    </>
-                  ) : null}
-                </div>
-                {isSessionActive && !isNote && !active ? (
-                  <button
-                    type="button"
-                    onClick={() => startScene(scene)}
-                    disabled={
-                      isBusy ||
-                      (!preview.trim() &&
-                        !scene.imageUrl &&
-                        !scene.illustrations.some((item) => item.imageUrl) &&
-                        !scene.tasks.some((task) =>
-                          pickLocalizedGameText(
-                            locale,
-                            task.textRu,
-                            task.textEn,
-                          ).trim(),
-                        ))
-                    }
-                    className="min-h-11 shrink-0 rounded-lg bg-accent px-3 text-xs font-semibold text-background disabled:opacity-50"
-                  >
-                    {t("startScene")}
-                  </button>
+              <h3 className={`font-semibold ${isActive ? "text-lg" : "text-base"}`}>
+                {t("sceneNumber", { order: scene.order })}
+                {title ? `. ${title}` : null}
+                <span className="ml-2 text-sm font-normal text-muted">{t(`sceneTypes.${scene.type}`)}</span>
+                {status ? (
+                  <span className={`ml-2 text-sm font-normal ${isActive ? "text-accent" : "text-muted"}`}>{status}</span>
                 ) : null}
-              </div>
-
-              {active && !isNote ? (
-                <div className="space-y-2 border-t border-border pt-3">
-                  <div className="flex flex-wrap gap-2">
+              </h3>
+              {isActive ? (
+                <ActiveSceneContent
+                  scene={scene}
+                  activeScene={activeScene}
+                  hasAddedText={addsText?.(scene) ?? false}
+                  isBusy={isBusy}
+                  onHostAction={onHostAction}
+                />
+              ) : (
+                <ScenePreview scene={scene} isCompact={isRunning && !isNote}>
+                  {startAction ? (
                     <button
                       type="button"
                       disabled={isBusy}
-                      onClick={() =>
-                        onHostAction({
-                          type: "scene_text_visibility",
-                          visible: !activeScene?.textVisible,
-                        })
-                      }
-                      className="min-h-11 rounded-lg border border-border px-3 text-xs hover:border-accent disabled:opacity-50"
+                      onClick={() => void onHostAction(startAction)}
+                      className="min-h-11 rounded-xl border border-border px-3 text-sm hover:border-accent disabled:opacity-50"
                     >
-                      {activeScene?.textVisible
-                        ? t("hideSceneText")
-                        : t("showSceneText")}
+                      {isDone ? t("returnToScene") : t("goToScene")}
                     </button>
-                    <button
-                      type="button"
-                      disabled={isBusy}
-                      onClick={() =>
-                        onHostAction({
-                          type: "scene_ended",
-                          sceneKey: scene.sceneKey,
-                        })
-                      }
-                      className="min-h-11 rounded-lg border border-border px-3 text-xs hover:border-accent disabled:opacity-50"
-                    >
-                      {t("endScene")}
-                    </button>
-                  </div>
-
-                  {scene.illustrations.length > 0 ? (
-                    <ul className="space-y-2">
-                      {scene.illustrations.map((illustration, index) => (
-                        <IllustrationToggleRow
-                          key={illustration.id}
-                          illustration={illustration}
-                          isVisible={isIllustrationVisible(illustration.id)}
-                          isBusy={isBusy}
-                          onToggle={async (visible) => {
-                            if (!illustration.imageUrl) {
-                              return;
-                            }
-                            await onHostAction({
-                              type: "scene_illustration_visibility",
-                              illustrationId: illustration.id,
-                              imageUrl: illustration.imageUrl,
-                              visible,
-                            });
-                          }}
-                          showLabel={t("showIllustration")}
-                          hideLabel={t("hideIllustration")}
-                          illustrationLabel={
-                            pickLocalizedGameText(locale, illustration.labelRu, illustration.labelEn) ||
-                            t("illustrationNumber", { number: index + 1 })
-                          }
-                          emptyLabel={t("illustrationEmpty")}
-                        />
-                      ))}
-                    </ul>
                   ) : null}
-
-                  {scene.hostOnlyNotes ? (
-                    <div className="space-y-2 border-t border-border pt-3">
-                      <h3 className="font-semibold text-accent">{t("hostOnlyNotes")}</h3>
-                      <HostNotes notes={scene.hostOnlyNotes} />
-                    </div>
-                  ) : null}
-                </div>
-              ) : null}
+                </ScenePreview>
+              )}
             </li>
           );
         })}
       </ul>
     </section>
-  );
-}
-
-type IllustrationToggleRowProps = {
-  illustration: SessionSceneIllustrationData;
-  isVisible: boolean;
-  isBusy: boolean;
-  showLabel: string;
-  hideLabel: string;
-  illustrationLabel: string;
-  emptyLabel: string;
-  onToggle: (visible: boolean) => Promise<void>;
-};
-
-function IllustrationToggleRow({
-  illustration,
-  isVisible,
-  isBusy,
-  showLabel,
-  hideLabel,
-  illustrationLabel,
-  emptyLabel,
-  onToggle,
-}: IllustrationToggleRowProps) {
-  return (
-    <li className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 text-xs">
-      <div className="flex min-w-0 flex-1 items-center gap-2">
-        {illustration.imageUrl ? (
-          <img
-            src={illustration.imageUrl}
-            alt=""
-            className="h-10 w-10 shrink-0 rounded-md object-cover"
-          />
-        ) : (
-          <span aria-hidden className="h-10 w-10 shrink-0 rounded-md border border-dashed border-border" />
-        )}
-        <span className="min-w-0">
-          <span className="block font-medium text-foreground">{illustrationLabel}</span>
-          {illustration.imageUrl ? null : <span className="block text-muted">{emptyLabel}</span>}
-        </span>
-      </div>
-      <button
-        type="button"
-        disabled={isBusy || !illustration.imageUrl}
-        onClick={() => onToggle(!isVisible)}
-        className="min-h-11 shrink-0 rounded-lg border border-border px-2.5 hover:border-accent disabled:opacity-50"
-      >
-        {isVisible ? hideLabel : showLabel}
-      </button>
-    </li>
   );
 }

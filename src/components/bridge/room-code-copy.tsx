@@ -23,23 +23,17 @@ export function RoomCodeCopy({ roomCode, label }: RoomCodeCopyProps) {
   }, [roomCode]);
 
   return (
-    <span className="inline-flex flex-wrap items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-sm">
+    <span className="inline-flex flex-wrap items-center gap-2 text-sm">
       {label ? <span className="text-muted">{label}:</span> : null}
       <button
         type="button"
         onClick={copyCode}
-        className="font-mono text-base font-bold tracking-widest hover:text-accent"
-        title={t("copyRoomCode")}
+        className="inline-flex min-h-11 items-center gap-3 rounded-lg border border-border px-3 hover:border-accent focus-visible:outline-2 focus-visible:outline-accent"
       >
-        {roomCode}
-      </button>
-      <button
-        type="button"
-        onClick={copyCode}
-        className="min-h-11 rounded-md border border-border px-2.5 text-xs hover:border-accent"
-        aria-label={t("copyRoomCode")}
-      >
-        {copied ? t("roomCodeCopied") : t("copyRoomCode")}
+        <span className="font-mono text-base font-bold tracking-widest">{roomCode}</span>
+        <span className="text-xs text-muted" aria-live="polite">
+          {copied ? t("roomCodeCopied") : t("copyRoomCode")}
+        </span>
       </button>
     </span>
   );

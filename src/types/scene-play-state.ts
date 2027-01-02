@@ -5,6 +5,12 @@ export type VisibleSceneTask = {
 
   options?: string[];
 
+  /** Checks behind `options`, in the same order. */
+  optionIds?: string[];
+
+  /** Who does the task. Filled only in the state sent to players. */
+  rollerId?: string;
+
   /** Index in `options` picked on a player's phone. */
   chosenOption?: number;
 
@@ -39,6 +45,9 @@ export type ActiveSceneState = {
   text: string;
 
   textVisible: boolean;
+
+  /** Stays true after the host hides the text again. */
+  wasTextShown?: boolean;
 
   visibleTasks: VisibleSceneTask[];
 

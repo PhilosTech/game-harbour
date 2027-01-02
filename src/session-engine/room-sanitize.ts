@@ -2,6 +2,7 @@ import type { VariableValues } from "@/ecosystems/living-chronicles/game-state";
 import type { HeroSheet, RoomState } from "./room-events";
 import { listFoundItems, listGoals } from "./room-add-ons";
 import type { RoomGameData } from "./room-game";
+import { taskRollerId } from "./room-task-roll";
 import { isTaskSettled } from "./room-tasks";
 
 function sanitizeGameData(game: RoomGameData): RoomGameData {
@@ -31,10 +32,12 @@ function toPlayerTasks(state: RoomState, playerId?: string): RoomState["activeSc
   if (!scene) return null;
   return {
     ...scene,
-    visibleTasks: scene.visibleTasks.map(({ votes, ...task }) => {
+    visibleTasks: scene.visibleTasks.map(({ votes, optionIds: _hostOnly, ...task }) => {
+      const rollerId = taskRollerId(state, task);
       const ownVote = playerId ? votes?.[playerId] : undefined;
       return {
         ...task,
+        ...(rollerId ? { rollerId } : {}),
         ...(isTaskSettled(state, scene.sceneKey, task.id) ? { isDone: true } : {}),
         ...(votes
           ? { voteCounts: task.options?.map((_, index) => Object.values(votes).filter((vote) => vote === index).length) }
@@ -86,6 +89,7 @@ export function sanitizeStateForPlayers(state: RoomState, playerId?: string): Ro
     declaredEndingKey: null,
     autoShowTransition: false,
     skippedGroups: [],
+    taskSetups: {},
     hostNotes: {},
     forecast: null,
     heroSheet: playerId ? buildHeroSheet(state, playerId) : null,

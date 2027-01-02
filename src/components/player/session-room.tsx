@@ -116,11 +116,10 @@ export function SessionRoom({
           helplessHeroSlotIds={roomState.heroSheet?.relations.flatMap((relation) =>
             relation.kind === "CONFLICT" ? [relation.heroSlotId] : [],
           )}
-          onChooseWay={
-            roomState.checkPrompt && !hasAddOn(roomState.game, "PAIR_TASKS")
-              ? undefined
-              : submitTaskChoice
-          }
+          onChooseWay={stageContent.ownPrompt ? undefined : submitTaskChoice}
+          isWaitingForRoll={Boolean(
+            hasAddOn(roomState.game, "PAIR_TASKS") ? roomState.pairedPrompt : roomState.checkPrompt,
+          )}
           mainText={stageContent.mainText}
           stateStrip={
             <>

@@ -36,7 +36,7 @@ export function SessionLifecycleControls({ phase, players, run, isBusy }: Sessio
   };
 
   return (
-    <section className="space-y-2">
+    <section>
       <div className="flex flex-wrap gap-3">
         {phase === "LOBBY" ? (
           <HintButton

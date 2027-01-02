@@ -11,10 +11,11 @@ export type SortedStageTask = PlayerStageTask & { isOwn: boolean };
 export function sortTasksOwnFirst(
   tasks: PlayerStageTask[],
   ownHeroSlotId?: string,
+  playerId?: string,
 ): SortedStageTask[] {
   const marked = tasks.map((task) => ({
     ...task,
-    isOwn: Boolean(ownHeroSlotId && task.heroSlotId === ownHeroSlotId),
+    isOwn: task.rollerId ? task.rollerId === playerId : Boolean(ownHeroSlotId && task.heroSlotId === ownHeroSlotId),
   }));
   return [
     ...marked.filter((task) => task.isOwn && !task.isDone),
@@ -23,10 +24,10 @@ export function sortTasksOwnFirst(
   ];
 }
 
-export function useTaskSheet(tasks: PlayerStageTask[], ownHeroSlotId?: string) {
+export function useTaskSheet(tasks: PlayerStageTask[], ownHeroSlotId?: string, playerId?: string) {
   const sortedTasks = useMemo(
-    () => sortTasksOwnFirst(tasks, ownHeroSlotId),
-    [tasks, ownHeroSlotId],
+    () => sortTasksOwnFirst(tasks, ownHeroSlotId, playerId),
+    [tasks, ownHeroSlotId, playerId],
   );
   const [isExpanded, setIsExpanded] = useState(true);
   const [seenCount, setSeenCount] = useState(tasks.length);

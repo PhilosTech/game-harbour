@@ -374,13 +374,14 @@ io.on("connection", (socket: Socket) => {
           payload.playerId,
           String(payload.taskId ?? ""),
           Number(payload.optionIndex),
+          actionContext.newId,
         );
         if (!plan.ok) {
           ack?.({ ok: false, error: plan.error });
           return;
         }
 
-        await persistAndBroadcast(payload.sessionId, [plan.event]);
+        await persistAndBroadcast(payload.sessionId, plan.events);
         await emitRoomState(payload.sessionId);
         ack?.({ ok: true });
       } catch {

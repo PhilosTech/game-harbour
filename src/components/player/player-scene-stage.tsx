@@ -18,6 +18,8 @@ type PlayerSceneStageProps = {
   activeScene: ActiveSceneState | null;
   claimedHeroSlotIds?: string[];
   onChooseWay?: ChooseWay;
+  /** Another hero is rolling, so a choice cannot be confirmed yet. */
+  isWaitingForRoll?: boolean;
   playerId?: string;
   /** Group tasks are put to the vote on the phones. */
   canVote?: boolean;
@@ -46,6 +48,7 @@ export function PlayerSceneStage({
   activeScene,
   claimedHeroSlotIds,
   onChooseWay,
+  isWaitingForRoll,
   playerId,
   canVote,
   onOfferHelp,
@@ -108,6 +111,7 @@ export function PlayerSceneStage({
             ownHeroSlotId={heroSlotId}
             claimedHeroSlotIds={claimedHeroSlotIds}
             onChooseWay={onChooseWay}
+            isWaitingForRoll={isWaitingForRoll}
             playerId={playerId}
             canVote={canVote}
             onOfferHelp={onOfferHelp}

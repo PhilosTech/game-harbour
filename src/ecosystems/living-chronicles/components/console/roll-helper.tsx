@@ -30,7 +30,7 @@ export function RollHelper() {
 function FreeRollForm({ sceneKey }: { sceneKey: string }) {
   const t = useTranslations("hostConsole.roll");
   const { room, locale, run, isBusy } = useHostConsole();
-  const helper = useRollHelper(room, sceneKey, []);
+  const helper = useRollHelper(room, sceneKey);
   const pending = room.pendingCheck;
   const isDisabled = isBusy || !helper.playerId || pending !== null;
 

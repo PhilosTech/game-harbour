@@ -1,8 +1,9 @@
 import type { VisibleSceneTask } from "@/types/scene-play-state";
 import { hasAddOn } from "./room-add-ons";
-import { canHelp, claimedHeroSlotIds } from "./room-checks";
+import { canHelp, planError, type PlanResult } from "./room-checks";
 import type { RoomEventPayload, RoomState } from "./room-events";
 import { findSceneGameData } from "./room-game";
+import { planWayRoll, taskRollerId } from "./room-task-roll";
 
 /** True when one of the task's ways, or its decision, already has an outcome. */
 export function isTaskSettled(state: RoomState, sceneKey: string, taskId: string): boolean {
@@ -15,15 +16,6 @@ export function isTaskSettled(state: RoomState, sceneKey: string, taskId: string
   );
 }
 
-/** With paired rolls only the task being rolled is closed for a choice, otherwise every task. */
-function isBeingRolled(state: RoomState, sceneKey: string, taskId: string): boolean {
-  const requests = [state.pendingCheck, state.pairedCheck].filter((request) => request !== null);
-  if (!hasAddOn(state.game, "PAIR_TASKS")) return requests.length > 0;
-  const scene = findSceneGameData(state.game, sceneKey);
-  const key = scene?.tasks?.find((task) => task.id === taskId)?.key;
-  return requests.some((request) => scene?.checks.find((check) => check.id === request.checkId)?.taskKey === key);
-}
-
 type TaskEventPlan = { ok: true; event: RoomEventPayload } | { ok: false; error: string };
 
 function findOpenTask(state: RoomState, taskId: string): { sceneKey: string; task: VisibleSceneTask } | null {
@@ -32,32 +24,30 @@ function findOpenTask(state: RoomState, taskId: string): { sceneKey: string; tas
   return state.phase === "ACTIVE" && scene && task ? { sceneKey: scene.sceneKey, task } : null;
 }
 
-/** A player picks how to do a task: their own, or one of a role nobody took. In a group task the pick is a vote. */
+/**
+ * The hero of the task (or the one the host picked) confirms a way and gets the roll. Anyone may take
+ * the task of a role nobody has. In a group task the others can only vote.
+ */
 export function planTaskChoice(
   state: RoomState,
   playerId: string,
   taskId: string,
   optionIndex: number,
-): TaskEventPlan {
+  newId: () => string,
+): PlanResult {
   const open = findOpenTask(state, taskId);
-  if (!open) return { ok: false, error: "Task is not open" };
+  if (!open) return planError("Task is not open");
   const { sceneKey, task } = open;
-  if (!Number.isInteger(optionIndex) || !task.options?.[optionIndex]) return { ok: false, error: "Unknown option" };
+  if (!Number.isInteger(optionIndex) || task.options?.[optionIndex] === undefined) return planError("Unknown option");
+  if (isTaskSettled(state, sceneKey, taskId)) return planError("Too late to choose");
 
+  const rollerId = taskRollerId(state, task);
+  const isChooser = rollerId ? rollerId === playerId : task.heroSlotId !== undefined;
+  if (isChooser) return planWayRoll(state, sceneKey, task, optionIndex, playerId, newId);
   if (!task.heroSlotId && hasAddOn(state.game, "PHONE_HELP")) {
-    return isTaskSettled(state, sceneKey, taskId)
-      ? { ok: false, error: "Too late to choose" }
-      : { ok: true, event: { type: "task_voted", taskId, optionIndex, playerId } };
+    return { ok: true, events: [{ type: "task_voted", taskId, optionIndex, playerId }] };
   }
-
-  const ownSlotId = state.players.find((player) => player.id === playerId)?.character?.heroSlotId;
-  const isFree = task.heroSlotId !== undefined && !claimedHeroSlotIds(state).includes(task.heroSlotId);
-  if (!isFree && (!ownSlotId || task.heroSlotId !== ownSlotId)) return { ok: false, error: "Not your task" };
-  if (isBeingRolled(state, sceneKey, taskId) || isTaskSettled(state, sceneKey, taskId)) {
-    return { ok: false, error: "Too late to choose" };
-  }
-
-  return { ok: true, event: { type: "task_way_chosen", taskId, optionIndex, playerId } };
+  return planError("Not your task");
 }
 
 /** A player offers to help with another hero's task; the host decides whether it counts. */

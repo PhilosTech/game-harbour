@@ -1,14 +1,14 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { RollHelperState } from "@/ecosystems/living-chronicles/hooks/use-roll-helper";
+import type { RollControls } from "@/ecosystems/living-chronicles/hooks/use-roll-helper";
 import { hasSkill, skillLabel, sortRollers } from "@/ecosystems/living-chronicles/lib/console/console-dice";
 import { playerLabel } from "@/ecosystems/living-chronicles/lib/console/console-labels";
 import { useHostConsole } from "./console-context";
 import { selectClass } from "./console-styles";
 
 /** Who rolls (or leads a group roll), best suited first. */
-export function RollerSelect({ helper }: { helper: RollHelperState }) {
+export function RollerSelect({ helper }: { helper: RollControls }) {
   const t = useTranslations("hostConsole.roll");
   const tDice = useTranslations("diceSession.roll");
   const { room, locale } = useHostConsole();

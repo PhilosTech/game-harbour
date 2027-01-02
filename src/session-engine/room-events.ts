@@ -16,6 +16,7 @@ import type {
   VariableValue,
   VariableValues,
 } from "@/ecosystems/living-chronicles/game-state";
+import type { TaskRollSetup } from "./room-host-action-schema";
 import { createEmptyRoomGameData, type RoomGameData, type RoomSkillTag } from "./room-game";
 
 export type SessionPhase = "LOBBY" | "ACTIVE" | "ENDED";
@@ -50,9 +51,12 @@ export type RoomEventPayload =
       text: string;
       /** Ways to do the task, already in the host's language. */
       options?: string[];
+      /** Checks behind `options`; absent for a decision without dice. */
+      optionIds?: string[];
       heroSlotId?: string | null;
       visible: boolean;
     }
+  | { type: "task_prepared"; taskId: string; setup: TaskRollSetup }
   | { type: "task_way_chosen"; taskId: string; optionIndex: number; playerId: string }
   | { type: "task_voted"; taskId: string; optionIndex: number; playerId: string }
   | { type: "help_offered"; taskId: string; playerId: string; offered: boolean }
@@ -217,6 +221,8 @@ export type RoomState = {
   autoShowTransition: boolean;
   /** Outcome groups and checks the host skipped in the active scene. */
   skippedGroups: string[];
+  /** Host only: roll conditions by task id for the active scene. */
+  taskSetups: Record<string, TaskRollSetup>;
   hostNotes: HostNotesState;
   forecast: EndingForecast | null;
   /** Filled only in the state sent to one player. */
@@ -240,6 +246,7 @@ export const HOST_ONLY_EVENT_TYPES = new Set<RoomEventPayload["type"]>([
   "ending_declared",
   "host_preferences_updated",
   "group_skipped",
+  "task_prepared",
   "host_notes_updated",
 ]);
 
@@ -279,6 +286,7 @@ export function createInitialRoomState(
     declaredEndingKey: null,
     autoShowTransition: false,
     skippedGroups: [],
+    taskSetups: {},
     hostNotes: {},
     forecast: null,
     heroSheet: null,

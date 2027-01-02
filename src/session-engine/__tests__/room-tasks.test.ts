@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { RoomEventPayload } from "../room-events";
+import type { RoomEventPayload, RoomState } from "../room-events";
 import type { RoomGameData } from "../room-game";
 import { sanitizeStateForPlayers } from "../room-sanitize";
 import { buildRoomState } from "../room-state";
-import { planTaskChoice } from "../room-tasks";
+import { planTaskChoice as planChoice } from "../room-tasks";
 import { game, persisted, players, sceneStarted } from "./fixtures";
 
 const [scene] = game.scenes;
@@ -21,6 +21,8 @@ const shown = (heroSlotId: string | null): RoomEventPayload => ({
 });
 const room = (...events: RoomEventPayload[]) =>
   buildRoomState("s1", "ROOM", "ACTIVE", players, persisted([sceneStarted, ...events]), "", "", taskGame);
+const planTaskChoice = (state: RoomState, playerId: string, taskId: string, index: number) =>
+  planChoice(state, playerId, taskId, index, () => "r1");
 const applied: RoomEventPayload = {
   type: "outcome_applied",
   sceneKey: "terminal",
@@ -35,7 +37,7 @@ describe("choosing a way on the phone", () => {
   it("lets the hero of the task choose and keeps the choice when the task is shown again", () => {
     const plan = planTaskChoice(room(shown("slot-engineer")), "p1", "task-1", 1);
     if (!plan.ok) throw new Error(plan.error);
-    const state = room(shown("slot-engineer"), plan.event, shown("slot-engineer"));
+    const state = room(shown("slot-engineer"), ...plan.events, shown("slot-engineer"));
     expect(state.activeScene?.visibleTasks[0].chosenOption).toBe(1);
   });
 
@@ -56,5 +58,41 @@ describe("choosing a way on the phone", () => {
     expect(sanitizeStateForPlayers(state, "p1").activeScene?.visibleTasks[0].isDone).toBe(true);
     const undone = room(shown("slot-engineer"), applied, { type: "event_undone", eventId: "e3" });
     expect(sanitizeStateForPlayers(undone, "p1").activeScene?.visibleTasks[0].isDone).toBeUndefined();
+  });
+
+  const withDice = (heroSlotId: string | null): RoomEventPayload => ({
+    ...(shown(heroSlotId) as Extract<RoomEventPayload, { type: "scene_task_visibility" }>),
+    options: ["Gently"],
+    optionIds: [scene.checks[0].id],
+  });
+  const prepared = (playerId: string, patch = {}): RoomEventPayload => ({
+    type: "task_prepared",
+    taskId: "task-1",
+    setup: {
+      playerId, isGroupRoll: false, helperPlayerIds: [], weaknessActive: false, help: false, hindrance: false, locale: "en", ...patch,
+    },
+  });
+
+  it("asks for the roll with the host's conditions as soon as the way is confirmed", () => {
+    const state = room(prepared("p1", { weaknessActive: true }), withDice("slot-engineer"));
+    const plan = planTaskChoice(state, "p1", "task-1", 0);
+    if (!plan.ok) throw new Error(plan.error);
+    expect(plan.events.map((event) => event.type)).toEqual(["task_way_chosen", "check_requested"]);
+    expect(plan.events[1]).toMatchObject({
+      request: { requestId: "r1", checkId: scene.checks[0].id, playerId: "p1", weaknessActive: true, rolledByHost: false },
+    });
+
+    const rolling = room(prepared("p1"), withDice("slot-engineer"), ...plan.events);
+    expect(planTaskChoice(rolling, "p1", "task-1", 0).ok).toBe(false);
+  });
+
+  it("gives a group task to the player the host picked and keeps the conditions from players", () => {
+    const state = room(prepared("p2"), withDice(null));
+    expect(planTaskChoice(state, "p1", "task-1", 0).ok).toBe(false);
+    expect(planTaskChoice(state, "p2", "task-1", 0).ok).toBe(true);
+    const seen = sanitizeStateForPlayers(state, "p1");
+    expect(seen.taskSetups).toEqual({});
+    expect(seen.activeScene?.visibleTasks[0].optionIds).toBeUndefined();
+    expect(seen.activeScene?.visibleTasks[0].rollerId).toBe("p2");
   });
 });

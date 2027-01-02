@@ -5,16 +5,13 @@ import { endingTitle, formatMissing } from "@/ecosystems/living-chronicles/lib/c
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
 import { useFlagLabels, useHostConsole } from "./console-context";
 import { ConsolePanel } from "./console-panel";
-import { FinalePanel } from "./finale-panel";
 
-/** Distance to each ending mid-game; at the last scene it turns into the finale. */
+/** Distance to each ending. */
 export function ForecastPanel() {
   const t = useTranslations("hostConsole.forecast");
-  const { room, scene, locale } = useHostConsole();
+  const { room, locale } = useHostConsole();
   const flags = useFlagLabels();
   const forecast = room.forecast;
-
-  if (scene?.isFinalScene && room.game.endings.length > 0) return <FinalePanel />;
 
   const ending = (key: string | null) => room.game.endings.find((item) => item.key === key);
   const title = (key: string | null) => {

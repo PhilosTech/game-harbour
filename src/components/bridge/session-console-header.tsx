@@ -6,6 +6,7 @@ import { RoomCodeCopy } from "@/components/bridge/room-code-copy";
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
 import type { RoomState } from "@/session-engine/room-events";
 import { useLocale, useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 
 type SessionConsoleHeaderProps = {
   roomCode: string;
@@ -16,6 +17,8 @@ type SessionConsoleHeaderProps = {
   isBusy: boolean;
   actionError: string | null;
   onDismissActionError: () => void;
+  /** The button that ends a running game. */
+  children?: ReactNode;
 };
 
 export function SessionConsoleHeader({
@@ -26,33 +29,37 @@ export function SessionConsoleHeader({
   isBusy,
   actionError,
   onDismissActionError,
+  children,
 }: SessionConsoleHeaderProps) {
   const t = useTranslations("session");
   const tc = useTranslations("hostConsole");
   const locale = useLocale();
+  const title = roomState ? pickLocalizedGameText(locale, roomState.gameTitleRu, roomState.gameTitleEn) : "";
 
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap items-center gap-3 text-sm">
-        {/* Before the start the code is part of the first step. */}
-        {roomState?.phase === "LOBBY" ? null : <RoomCodeCopy roomCode={roomCode} label={t("roomCode")} />}
-        <span
-          className={`rounded-lg px-3 py-1 ${isConnected ? "bg-emerald-900/40 text-emerald-200" : "bg-red-900/40 text-red-200"}`}
-        >
-          {isConnected ? t("connected") : t("disconnected")}
-        </span>
-        {roomState ? (
-          <span className="text-muted">
-            {t(`phases.${roomState.phase}`)}
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+        <div className="min-w-0 space-y-1">
+          <p className="text-sm font-medium text-accent">Master Bridge</p>
+          <h1 className="font-display text-3xl leading-tight">{title || t("consoleTitle")}</h1>
+        </div>
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          {isBusy ? <BusyDots className="busy-show text-lg text-accent" /> : null}
+          <span
+            className={`rounded-lg px-3 py-1 ${isConnected ? "bg-emerald-900/40 text-emerald-200" : "bg-red-900/40 text-red-200"}`}
+          >
+            {isConnected ? t("connected") : t("disconnected")}
           </span>
-        ) : null}
-        {roomState ? (
-          <span className="text-lg font-bold text-foreground">
-            {pickLocalizedGameText(locale, roomState.gameTitleRu, roomState.gameTitleEn)}
-          </span>
-        ) : null}
-        {isBusy ? <BusyDots className="busy-show text-lg text-accent" /> : null}
+          {children}
+        </div>
       </div>
+      {roomState ? (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+          <span className="text-muted">{t(`phases.${roomState.phase}`)}</span>
+          {/* Before the start the code is part of the first step; later it lets a player come back. */}
+          {roomState.phase === "ACTIVE" ? <RoomCodeCopy roomCode={roomCode} label={t("roomCode")} /> : null}
+        </div>
+      ) : null}
       {connectionError ? (
         <p className="text-sm text-red-400" role="alert">
           {connectionError}

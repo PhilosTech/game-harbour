@@ -30,7 +30,7 @@ export function PlayersSeeLine() {
 
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-xl bg-background/40 p-3 text-sm" aria-live="polite">
-      <p className="min-w-0 flex-1">
+      <p className="min-w-48 flex-1">
         <span className="text-muted">{t("label")} </span>
         {items.length > 0 ? items.join(", ") : t("nothing")}
       </p>

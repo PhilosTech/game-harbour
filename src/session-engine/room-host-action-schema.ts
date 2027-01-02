@@ -41,6 +41,22 @@ export const checkRequestDraftSchema = z.object({
 
 export type CheckRequestDraft = z.infer<typeof checkRequestDraftSchema>;
 
+/** What the host decided about a task before its hero picks a way; the rest follows from the way. */
+export const taskRollSetupSchema = z.object({
+  playerId: id,
+  isGroupRoll: z.boolean(),
+  helperPlayerIds: z.array(id).max(MAX_HELPERS),
+  weaknessActive: z.boolean(),
+  /** A bonus die on top of what the hero gets anyway. */
+  help: z.boolean(),
+  hindrance: z.boolean(),
+  itemKey: id.optional(),
+  /** The host's language, for the trait label kept in the journal. */
+  locale: z.enum(["ru", "en"]),
+});
+
+export type TaskRollSetup = z.infer<typeof taskRollSetupSchema>;
+
 export const hostNotesSchema = z
   .record(
     id,
@@ -67,9 +83,11 @@ export const hostActionSchema = z.discriminatedUnion("type", [
     taskId: id,
     text: longText,
     options: z.array(shortText).max(8).optional(),
+    optionIds: z.array(id).max(8).optional(),
     heroSlotId: id.nullable().optional(),
     visible: z.boolean(),
   }),
+  z.object({ type: z.literal("task_prepared"), taskId: id, setup: taskRollSetupSchema }),
   z.object({
     type: z.literal("scene_illustration_visibility"),
     illustrationId: id,

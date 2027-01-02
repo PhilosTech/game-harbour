@@ -175,6 +175,13 @@ export function planHostAction(
         : planError("Ending not found");
     case "narration_visibility":
       return planned(action);
+    case "task_prepared": {
+      const known = new Set(state.players.map((player) => player.id));
+      if (!state.activeScene) return planError("Scene is not active");
+      return [action.setup.playerId, ...action.setup.helperPlayerIds].every((id) => known.has(id))
+        ? planned(action)
+        : planError("Player not found");
+    }
     case "group_skipped":
       return state.activeScene?.sceneKey === action.sceneKey
         ? planned(action)

@@ -3,7 +3,7 @@
 import { SceneType } from "@prisma/client";
 import { useTranslations } from "next-intl";
 import { buildSceneStartedAction } from "@/ecosystems/living-chronicles/lib/console/console-actions";
-import { computeNowSteps } from "@/ecosystems/living-chronicles/lib/console/console-steps";
+import { computeNowSteps, countDoneTasks } from "@/ecosystems/living-chronicles/lib/console/console-steps";
 import { listEchoes } from "@/session-engine/room-add-ons";
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
 import type { SessionSceneData } from "@/types/session-scene";
@@ -21,6 +21,7 @@ export function NowCard() {
   const t = useTranslations("hostConsole.now");
   const { room, scenes, scene, locale, run, isBusy, skippedGroups } = useHostConsole();
 
+  const titleOf = (target: SessionSceneData) => pickLocalizedGameText(locale, target.titleRu, target.titleEn);
   const startScene = (target: SessionSceneData) => {
     const action = buildSceneStartedAction(target, locale, listEchoes(room, target.sceneKey));
     if (action) void run(action);
@@ -35,6 +36,7 @@ export function NowCard() {
         {first ? (
           <button type="button" className={primaryButtonClass} disabled={isBusy} onClick={() => startScene(first)}>
             {t("startScene", { order: first.order })}
+            {titleOf(first) ? `. ${titleOf(first)}` : null}
           </button>
         ) : null}
         <PlayersSeeLine />
@@ -43,14 +45,15 @@ export function NowCard() {
   }
 
   const steps = computeNowSteps(scene, room, skippedGroups);
-  const title = pickLocalizedGameText(locale, scene.scene.titleRu, scene.scene.titleEn);
+  const title = titleOf(scene.scene);
+  const progress = countDoneTasks(scene, skippedGroups);
   const nextId = steps.find((step) => !step.done)?.id;
 
   return (
     <ConsolePanel id="console-now" title={t("title")}>
-      <p className="text-sm text-muted">
+      <p className="text-lg font-semibold">
         {t("currentScene", { order: scene.scene.order })}
-        {title ? <span className="text-foreground">. {title}</span> : null}
+        {title ? `. ${title}` : null}
       </p>
       <ol className="space-y-2">
         {steps.map((step, index) => {
@@ -67,10 +70,12 @@ export function NowCard() {
                 {step.done ? "✓" : index + 1}
               </span>
               <span className={`min-w-0 flex-1 ${step.done ? "text-muted" : ""}`}>
-                {t(`steps.${step.id}`)}
+                {step.id === "tasks"
+                  ? t("steps.tasks", progress)
+                  : t(step.id === "next" && !scene.nextScene ? "lastScene" : `steps.${step.id}`)}
                 {step.done ? <span className="sr-only"> ({t("done")})</span> : null}
               </span>
-              <NowStepAction stepId={step.id} onStartScene={startScene} />
+              <NowStepAction stepId={step.id} isNext={isNext} onStartScene={startScene} />
             </li>
           );
         })}
@@ -78,18 +83,6 @@ export function NowCard() {
       <TwistCard sceneKey={scene.scene.sceneKey} />
       <HiddenEventCard sceneKey={scene.scene.sceneKey} />
       <AddOnsStatus />
-      <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
-        <input
-          type="checkbox"
-          className="h-5 w-5 accent-[var(--accent)]"
-          checked={room.autoShowTransition}
-          disabled={isBusy}
-          onChange={(event) =>
-            void run({ type: "host_preferences_updated", autoShowTransition: event.target.checked })
-          }
-        />
-        {t("autoShow")}
-      </label>
       <PlayersSeeLine />
     </ConsolePanel>
   );

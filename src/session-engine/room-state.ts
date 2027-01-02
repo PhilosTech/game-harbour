@@ -88,6 +88,7 @@ export function applyRoomEvent(
       const afterComplete = resetSceneCheckState(completeActiveScene(state));
       return {
         ...afterComplete,
+        taskSetups: {},
         narrations: afterComplete.narrations.map((narration) =>
           narration.kind === "transition" ? { ...narration, visible: false } : narration,
         ),
@@ -121,6 +122,7 @@ export function applyRoomEvent(
         activeScene: {
           ...state.activeScene,
           textVisible: event.visible,
+          ...(event.visible ? { wasTextShown: true } : {}),
         },
       };
     case "scene_task_visibility": {
@@ -138,6 +140,7 @@ export function applyRoomEvent(
               id: event.taskId,
               text: event.text,
               ...(event.options?.length ? { options: event.options } : {}),
+              ...(event.optionIds?.length ? { optionIds: event.optionIds } : {}),
               ...(event.heroSlotId ? { heroSlotId: event.heroSlotId } : {}),
               ...(shown?.chosenOption !== undefined ? { chosenOption: shown.chosenOption } : {}),
               ...(shown?.votes ? { votes: shown.votes } : {}),
@@ -156,6 +159,8 @@ export function applyRoomEvent(
         },
       };
     }
+    case "task_prepared":
+      return { ...state, taskSetups: { ...state.taskSetups, [event.taskId]: event.setup } };
     case "task_way_chosen":
       return withTasks(state, (task) =>
         task.id === event.taskId ? { ...task, chosenOption: event.optionIndex } : task,

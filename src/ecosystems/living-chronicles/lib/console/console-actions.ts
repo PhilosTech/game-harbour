@@ -80,12 +80,15 @@ export function buildApplyOutcomeAction(
   return { type: "outcome_applied", sceneKey, outcomeId: outcome.id, ...(checkEventId ? { checkEventId } : {}) };
 }
 
-/** Ways or decisions of a task that have a name, in the order players see them. */
+/** Ways or named decisions of a task, in the order players see them. */
 export function listTaskChoices({ ways, groups }: ConsoleTask, locale: string): { id: string; label: string }[] {
   const choices = ways.length > 0 ? ways : groups.flatMap((group) => group.outcomes);
   return choices
     .map(({ id, labelRu, labelEn }) => ({ id, label: pickLocalizedGameText(locale, labelRu ?? "", labelEn ?? "").trim() }))
-    .filter((choice) => choice.label)
+    // A way is always offered, or its roll could never be made from the phone.
+    .flatMap((choice, index) =>
+      choice.label ? [choice] : ways.length > 0 ? [{ ...choice, label: ways.length > 1 ? `${index + 1}` : "" }] : [],
+    )
     .slice(0, 8);
 }
 
@@ -94,13 +97,14 @@ export function buildTaskVisibilityAction(item: ConsoleTask, visible: boolean, l
   const { task } = item;
   const text = task ? pickLocalizedGameText(locale, task.textRu, task.textEn).trim() : "";
   if (!task || !text) return null;
-  const options = listTaskChoices(item, locale).map((choice) => choice.label);
+  const choices = listTaskChoices(item, locale);
   return {
     type: "scene_task_visibility",
     taskId: task.id,
     text,
     visible,
-    ...(options.length > 0 ? { options } : {}),
+    ...(choices.length > 0 ? { options: choices.map((choice) => choice.label) } : {}),
+    ...(item.ways.length > 0 ? { optionIds: choices.map((choice) => choice.id) } : {}),
     heroSlotId: task.heroSlotId,
   };
 }

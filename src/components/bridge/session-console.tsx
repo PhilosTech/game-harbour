@@ -94,21 +94,20 @@ export function SessionConsole({ sessionId, hostId, roomCode, scenes, masterNote
         isBusy={runner.isBusy}
         actionError={runner.error}
         onDismissActionError={runner.clearError}
-      />
+      >
+        {phase === "ACTIVE" ? lifecycleControls : null}
+      </SessionConsoleHeader>
 
       {!roomState ? (
         error ? null : <BusyScreen>{t("connecting")}</BusyScreen>
       ) : phase === "ACTIVE" ? (
-        <>
-          <SessionConsoleActive
-            room={roomState}
-            scenes={scenes}
-            run={runner.run}
-            isBusy={runner.isBusy}
-            bottomTabs={bottomTabs}
-          />
-          {lifecycleControls}
-        </>
+        <SessionConsoleActive
+          room={roomState}
+          scenes={scenes}
+          run={runner.run}
+          isBusy={runner.isBusy}
+          bottomTabs={bottomTabs}
+        />
       ) : (
         <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
           <div className="flex min-w-0 flex-col gap-4">

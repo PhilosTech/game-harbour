@@ -114,8 +114,8 @@ describe("computeNowSteps", () => {
     const model = buildConsoleScene(room, scenes)!;
     expect(computeNowSteps(model, room, new Set()).find((step) => !step.done)?.id).toBe("read");
 
-    room.activeScene!.textVisible = true;
-    expect(computeNowSteps(model, room, new Set()).find((step) => !step.done)?.id).toBe("resolve");
+    room.activeScene!.wasTextShown = true;
+    expect(computeNowSteps(model, room, new Set()).find((step) => !step.done)?.id).toBe("tasks");
 
     const skipped = new Set(["roll", "choice"]);
     expect(computeNowSteps(model, room, skipped).find((step) => !step.done)?.id).toBe("next");

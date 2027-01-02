@@ -5,10 +5,18 @@ import { pickLocalizedGameText } from "@/lib/game-content-i18n";
 import type { SessionSceneData } from "@/types/session-scene";
 import { SceneType } from "@prisma/client";
 import { useLocale, useTranslations } from "next-intl";
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
+
+type ScenePreviewProps = {
+  scene: SessionSceneData;
+  /** Only the title stays until the scene is opened. */
+  isCompact?: boolean;
+  /** Actions on the opened scene. */
+  children?: ReactNode;
+};
 
 /** A scene that is not running: its opening lines, and the whole of it on request. */
-export function ScenePreview({ scene }: { scene: SessionSceneData }) {
+export function ScenePreview({ scene, isCompact = false, children }: ScenePreviewProps) {
   const t = useTranslations("session");
   const locale = useLocale();
   const [isOpen, setIsOpen] = useState(false);
@@ -20,12 +28,12 @@ export function ScenePreview({ scene }: { scene: SessionSceneData }) {
     .filter((task) => task.text);
   const notes = scene.hostOnlyNotes?.trim() ?? "";
 
-  if (!text && !notes && tasks.length === 0) return null;
+  if (!text && !notes && tasks.length === 0) return children;
   if (scene.type === SceneType.NOTE && !text) return <HostNotes notes={notes} />;
 
   return (
     <div className="space-y-2">
-      <div id={detailsId} className="space-y-4">
+      <div id={detailsId} hidden={isCompact && !isOpen} className="space-y-4">
         {text ? (
           <p className={`text-base leading-relaxed text-foreground/80 ${isOpen ? "whitespace-pre-wrap" : "line-clamp-3"}`}>
             {text}
@@ -50,12 +58,13 @@ export function ScenePreview({ scene }: { scene: SessionSceneData }) {
           </div>
         ) : null}
       </div>
+      {isOpen ? children : null}
       <button
         type="button"
         aria-expanded={isOpen}
         aria-controls={detailsId}
         onClick={() => setIsOpen(!isOpen)}
-        className="min-h-11 text-sm text-accent underline-offset-4 hover:underline"
+        className="block min-h-11 text-sm text-accent underline-offset-4 hover:underline"
       >
         {isOpen ? t("collapseScene") : t("readScene")}
       </button>

@@ -9,7 +9,7 @@ import { TaskCard } from "./task-card";
 /** The scene's tasks: who does what, how, and what follows. */
 export function TaskCards() {
   const t = useTranslations("hostConsole.tasks");
-  const { scene, room, skippedGroups } = useHostConsole();
+  const { scene, room, run, isBusy, skippedGroups } = useHostConsole();
   if (!scene) return null;
   const items = buildConsoleTasks(scene);
   const standIns = assignStandIns(items, room, skippedGroups);
@@ -22,6 +22,20 @@ export function TaskCards() {
           <TaskCard key={`${scene.scene.sceneKey}:${item.id}`} item={item} standInId={standIns.get(item.id) ?? null} />
         ))}
       </ul>
+      {items.length > 0 ? (
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+          <input
+            type="checkbox"
+            className="h-5 w-5 accent-[var(--accent)]"
+            checked={room.autoShowTransition}
+            disabled={isBusy}
+            onChange={(event) =>
+              void run({ type: "host_preferences_updated", autoShowTransition: event.target.checked })
+            }
+          />
+          {t("autoShow")}
+        </label>
+      ) : null}
     </ConsolePanel>
   );
 }

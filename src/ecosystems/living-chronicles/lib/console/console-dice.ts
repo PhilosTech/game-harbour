@@ -1,16 +1,21 @@
 import {
+  HELP_BONUS,
   NATURAL_FAILURE,
   NATURAL_SUCCESS,
   relationBetween,
+  resolveStandInBonus,
   resolveTraitValue,
   SKILL_DIE_SIDES,
+  STRENGTH_TRAIT_PREFIX,
+  type CheckDefinition,
   type ModifierPlan,
   type RelationKind,
 } from "@/ecosystems/living-chronicles/game-state";
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
 import type { PlayerSnapshot, RoomState } from "@/session-engine/room-events";
-import { buildHeroTraits } from "@/session-engine/room-checks";
-import type { RoomGameData } from "@/session-engine/room-game";
+import { buildHeroTraits, claimedHeroSlotIds, planDraftModifiers } from "@/session-engine/room-checks";
+import type { CheckRequestDraft } from "@/session-engine/room-host-action-schema";
+import { findSceneGameData, type RoomGameData } from "@/session-engine/room-game";
 
 export function hasSkill(player: PlayerSnapshot, game: RoomGameData, tag: string): boolean {
   const slot = game.heroSlots.find((item) => item.id === player.character?.heroSlotId);
@@ -48,6 +53,41 @@ export function successChance(
     }
   }
   return Math.round((wins / (SKILL_DIE_SIDES * bonuses.length * hindrances.length)) * 100);
+}
+
+/** The player a check belongs to: its own hero, or the hero whose strength it is. */
+export function boundRollerId(check: CheckDefinition | undefined, room: RoomState): string | null {
+  const strengthOf = check?.traitKey?.startsWith(STRENGTH_TRAIT_PREFIX)
+    ? check.traitKey.slice(STRENGTH_TRAIT_PREFIX.length)
+    : null;
+  const bound = check?.heroSlotId
+    ? room.players.find((player) => player.character?.heroSlotId === check.heroSlotId)
+    : room.players.find((player) => strengthOf !== null && buildHeroTraits(player, room.game).slotKey === strengthOf);
+  return bound?.id ?? null;
+}
+
+export type RollPreview = {
+  traitValue: number;
+  helpBonus: number;
+  weaknessPenalty: number;
+  standInBonus: number;
+  modifier: number;
+  /** null = flat stage 1 bonuses. */
+  plan: ModifierPlan | null;
+};
+
+/** What the server will add to this roll; null for a scale roll, which has no bonuses. */
+export function previewRoll(room: RoomState, draft: CheckRequestDraft): RollPreview | null {
+  const player = room.players.find((item) => item.id === draft.playerId);
+  if (!player || draft.sides !== SKILL_DIE_SIDES) return null;
+  const plan = planDraftModifiers(draft, room);
+  const check = findSceneGameData(room.game, draft.sceneKey)?.checks.find((item) => item.id === draft.checkId);
+  const traitValue = plan?.strengthAsDie ? 0 : resolveTraitValue(draft.traitKey, buildHeroTraits(player, room.game));
+  const helpBonus = plan ? plan.helpBonus : draft.helperPlayerIds.length > 0 ? HELP_BONUS : 0;
+  const weaknessPenalty = draft.weaknessActive ? (player.character?.weaknessValue ?? 0) : 0;
+  const standInBonus = resolveStandInBonus(check, claimedHeroSlotIds(room));
+  const modifier = traitValue + helpBonus + standInBonus - weaknessPenalty;
+  return { traitValue, helpBonus, weaknessPenalty, standInBonus, modifier, plan };
 }
 
 export function relationKindBetween(room: RoomState, rollerId: string | null, helperId: string): RelationKind | null {

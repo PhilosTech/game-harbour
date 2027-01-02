@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { RollHelperState } from "@/ecosystems/living-chronicles/hooks/use-roll-helper";
+import type { RollControls } from "@/ecosystems/living-chronicles/hooks/use-roll-helper";
 import { relationKindBetween } from "@/ecosystems/living-chronicles/lib/console/console-dice";
 import { playerLabel } from "@/ecosystems/living-chronicles/lib/console/console-labels";
 import { pickLocalizedGameText } from "@/lib/game-content-i18n";
@@ -12,7 +12,7 @@ const checkboxRowClass = "flex min-h-11 cursor-pointer items-center gap-3 text-s
 const checkboxClass = "h-5 w-5 shrink-0 accent-[var(--accent)]";
 
 /** Helpers, the weakness switch and, for a task with its own hero, another roller. */
-export function RollParticipants({ helper }: { helper: RollHelperState }) {
+export function RollParticipants({ helper }: { helper: RollControls }) {
   const t = useTranslations("hostConsole.roll");
   const tDice = useTranslations("diceSession.roll");
   const { room, locale } = useHostConsole();

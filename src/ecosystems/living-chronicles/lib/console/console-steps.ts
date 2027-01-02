@@ -2,9 +2,15 @@ import type { RoomState } from "@/session-engine/room-events";
 import type { ConsoleScene } from "./console-scene";
 import { buildConsoleTasks, isTaskDone } from "./console-tasks";
 
-export type NowStepId = "read" | "tasks" | "resolve" | "next";
+export type NowStepId = "read" | "tasks" | "next";
 
 export type NowStep = { id: NowStepId; done: boolean };
+
+/** How many of the scene's tasks have an outcome or were skipped. */
+export function countDoneTasks(model: ConsoleScene, skippedGroups: ReadonlySet<string>) {
+  const items = buildConsoleTasks(model);
+  return { done: items.filter((item) => isTaskDone(item, skippedGroups)).length, total: items.length };
+}
 
 /** Guide steps for the active scene; nothing is blocked, the first undone step is highlighted. */
 export function computeNowSteps(
@@ -14,11 +20,11 @@ export function computeNowSteps(
 ): NowStep[] {
   const active = room.activeScene;
   const hasText = Boolean(model.scene.contentRu.trim() || model.scene.contentEn.trim());
+  const { done, total } = countDoneTasks(model, skippedGroups);
 
   return [
-    { id: "read", done: !hasText || Boolean(active?.textVisible) },
-    { id: "tasks", done: model.scene.tasks.length === 0 || (active?.visibleTasks.length ?? 0) > 0 },
-    { id: "resolve", done: buildConsoleTasks(model).every((item) => isTaskDone(item, skippedGroups)) },
+    { id: "read", done: !hasText || Boolean(active?.textVisible || active?.wasTextShown) },
+    ...(total > 0 ? [{ id: "tasks" as const, done: done === total }] : []),
     { id: "next", done: false },
   ];
 }

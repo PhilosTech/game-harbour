@@ -369,21 +369,15 @@
     "startSession": "Start game",
     "needPlayersToStart": "At least one player must be in the room.",
     "startConfirmTitle": "Start the game?",
-    "startConfirmBody": "Players in the room: {count}. No one new can join after the start. Begin the first scene with Start scene.",
+    "startConfirmBody": "Players in the room: {count}. Nobody new can join after the start.",
     "startConfirmNotReady": "Not ready yet: {count}.",
     "startConfirmYes": "Yes, start",
     "startConfirmNo": "Cancel",
     "gameStartedWaiting": "Welcome! The host is about to open the first scene - keep an eye on your screen.",
     "endSession": "End game",
     "scenes": "Scenes",
-    "scenesLobbyHint": "Read the scenes in advance; players cannot see them. You will start them right here once the game begins.",
-    "scenesActiveHint": "Start a scene, then reveal text and tasks to players separately.",
-    "startScene": "Start scene",
-    "showSceneText": "Show text",
-    "hideSceneText": "Hide text",
-    "endScene": "End scene",
-    "sceneHasBackground": "Has background",
-    "sceneIllustrationsCount": "Pictures: {count}",
+    "scenesLobbyHint": "Read the scenes in advance: players cannot see them.",
+    "scenesActiveHint": "Everything you need to tell the story. Scenes start on the left, under “Now”.",
     "showIllustration": "Show picture",
     "hideIllustration": "Hide picture",
     "illustrationNumber": "Picture {number}",
@@ -396,8 +390,6 @@
       "done": "Done"
     },
     "activeSceneHost": "Current scene",
-    "sceneTextVisible": "Text visible to players",
-    "sceneTextHiddenFromPlayers": "Text hidden from players",
     "visibleTasksCount": "Tasks on screen: {count}",
     "sceneInProgress": "Scene {order}. Watch your screen - the host is unfolding the story.",
     "openHostNote": "Host note",
@@ -449,7 +441,13 @@
     "sceneNumber": "Scene {order}",
     "sceneTasks": "Tasks",
     "readScene": "Read in full",
-    "collapseScene": "Collapse"
+    "collapseScene": "Collapse",
+    "notesFirst": "Read this yourself first",
+    "readAloud": "Read aloud",
+    "scenePictures": "Pictures",
+    "sceneDone": "played",
+    "goToScene": "Go to this scene",
+    "returnToScene": "Return to this scene"
   },
   "dice": {
     "sceneUnavailable": "3D dice unavailable"
@@ -465,7 +463,7 @@
     "tasksCount": "Tasks: {count}",
     "expandTasks": "Show",
     "collapseTasks": "Hide",
-    "yourTask": "Your role",
+    "yourTask": "Your task",
     "variablesTitle": "Game state",
     "flagOn": "yes",
     "flagOff": "no",
@@ -483,9 +481,12 @@
     "verdictSuccess": "{name} - success",
     "verdictFailure": "{name} - failure",
     "verdictScale": "{name} - roll",
-    "taskOptions": "How to do it is your choice:",
+    "taskOptions": "What do you do? Choose:",
     "taskDone": "Done",
-    "taskChoiceFailed": "Couldn't save your choice. Please try again."
+    "taskChoiceFailed": "Couldn't save your choice. Please try again.",
+    "taskChoiceBack": "Back",
+    "taskChoiceConfirm": "Confirm",
+    "taskChoiceWait": "Another hero is rolling. You can confirm right after them."
   },
   "gameEditor": {
     "stateTitle": "Game state",
@@ -690,30 +691,28 @@
     "tabs": {
       "journal": "Journal",
       "players": "Players and notes",
-      "progress": "Scene progress"
+      "progress": "Scene progress",
+      "state": "State and forecast"
     },
     "now": {
       "title": "Now",
-      "noScene": "No scene has started yet.",
+      "noScene": "The game has started. Open the first scene.",
       "absentHeroes": "Nobody plays today: {names}.",
       "absentHeroesSay": "You could say once at the start: “These heroes are with us, just busy: someone is on watch, someone fell behind. Today we pick up their tasks.”",
       "startScene": "Start scene {order}",
       "currentScene": "Scene {order}",
       "done": "done",
       "steps": {
-        "read": "Read the text",
-        "tasks": "Open the tasks",
-        "next": "Next scene",
-        "resolve": "Settle the tasks (cards below)"
+        "read": "Read the scene text aloud",
+        "tasks": "Tasks: {done} of {total}",
+        "next": "Next scene"
       },
       "showText": "Show to players",
-      "hideText": "Hide text",
-      "lastScene": "This is the last scene - see the finale",
-      "autoShow": "Show transition text automatically",
-      "showTasks": "Show all"
+      "hideText": "Hide from players",
+      "lastScene": "This is the last scene: the finale is below"
     },
     "playersSee": {
-      "label": "Players now see:",
+      "label": "On the players' screens:",
       "nothing": "nothing",
       "background": "background",
       "text": "scene text",
@@ -723,10 +722,10 @@
       "ending": "finale",
       "personal": "personal ending",
       "alternative": "an alternative",
-      "hideAll": "Hide all but the background"
+      "hideAll": "Clear all but the background"
     },
     "roll": {
-      "title": "Roll outside the script",
+      "title": "A player came up with their own action",
       "noPlayers": "No players to roll.",
       "trait": "Trait",
       "noTrait": "no trait",
@@ -741,10 +740,10 @@
       "weakness": "Weakness gets in the way",
       "weaknessNamed": "Weakness gets in the way: {trait} (-{value})",
       "scaleHint": "Outcome scale: no bonuses or difficulty.",
-      "request": "Request roll",
+      "request": "Ask for a roll",
       "rollForPlayer": "Roll for the player",
       "waiting": "Waiting for the roll: {player}",
-      "cancel": "Cancel request",
+      "cancel": "Cancel the choice",
       "rollsInScene": "Rolls in this scene",
       "natural": "d{sides} = {value}",
       "helpPart": "+{value} help",
@@ -754,8 +753,9 @@
       "total": "= {total}",
       "success": "success",
       "failure": "failure",
-      "freeHint": "For actions no task covers. The result changes nothing by itself: you decide what follows.",
-      "chance": "{value}% chance"
+      "freeHint": "A roll for something the script does not have. Choose who rolls and how hard it is. The result changes nothing by itself: you decide what follows.",
+      "chance": "{value}% chance",
+      "chose": "{player}: “{way}”"
     },
     "outcomes": {
       "suggested": "suggested",
@@ -829,20 +829,23 @@
       "unskip": "Bring back",
       "skipped": "Task skipped.",
       "decision": "The group decides without dice. Mark what they chose:",
-      "ways": "How the hero acts is the player's choice:",
-      "way": "What the roll decides:",
+      "ways": "The player chooses. Only you see the dice and the results:",
+      "way": "What the roll decides (only you see this):",
       "wayUnnamed": "Roll",
-      "conditions": "Change the conditions",
-      "otherPending": "Wait for the other roll first, or cancel it.",
+      "conditions": "More conditions",
       "applyByHand": "Or apply an outcome by hand:",
       "unclaimedRole": "Nobody took the role “{role}”. {player} stands in.",
       "standInBonus": "+{value} to the roll.",
       "standInSay": "You could say: “{role} is not with us right now, but this cannot wait. {name}, will you take it on? How would you do it your own way?”",
       "standInSayWish": "You could say: “{role} is far away right now, but everyone remembers this wish. {name}, will you do it for a friend?”",
-      "playerChose": "player's choice",
       "easier": "Help: +d{sides}",
       "harder": "Make it harder: -d6",
-      "harderSkill": "Harder: no “{skill}” skill."
+      "harderSkill": "Harder: no “{skill}” skill.",
+      "autoShow": "Show players how a roll ended straight away",
+      "choosing": "{player} is choosing what to do. You can still change the conditions.",
+      "noPhone": "Is the player's phone not working?",
+      "noPhoneHint": "Ask what they do and roll for them.",
+      "askForRoll": "The scene's roll"
     },
     "noReply": "The server did not answer. Check your connection and whether the action went through before trying again."
   },
@@ -1221,7 +1224,6 @@
       "goalNotMet": "Not yet",
       "goalShow": "Show the result to players",
       "goalHide": "Hide the result",
-      "alongside": "Another roll is in progress. This one can be requested at the same time.",
       "pairWith": "at the same time as: {hero}",
       "voteLine": "{option} - {count}",
       "votes": "Votes: {votes}",

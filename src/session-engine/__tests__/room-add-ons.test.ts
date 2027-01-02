@@ -188,7 +188,8 @@ describe("help and votes from phones", () => {
     heroSlotId,
     visible: true,
   });
-  const single = (plan: { ok: true; event: RoomEventPayload } | { ok: false; error: string }) => {
+  const chosen = (plan: ReturnType<typeof planTaskChoice>) => (plan.ok ? plan.events : []);
+const single = (plan: { ok: true; event: RoomEventPayload } | { ok: false; error: string }) => {
     if (!plan.ok) throw new Error(plan.error);
     return plan.event;
   };
@@ -206,9 +207,9 @@ describe("help and votes from phones", () => {
   it("counts votes on a group task without telling who voted", () => {
     const room = table("PHONE_HELP");
     room.push(shown("task-1", null));
-    room.push(single(planTaskChoice(room.state(), "p1", "task-1", 1)));
-    room.push(single(planTaskChoice(room.state(), "p2", "task-1", 0)));
-    room.push(single(planTaskChoice(room.state(), "p2", "task-1", 1)));
+    room.push(...chosen(planTaskChoice(room.state(), "p1", "task-1", 1, () => "r1")));
+    room.push(...chosen(planTaskChoice(room.state(), "p2", "task-1", 0, () => "r1")));
+    room.push(...chosen(planTaskChoice(room.state(), "p2", "task-1", 1, () => "r1")));
     const [task] = sanitizeStateForPlayers(room.state(), "p1").activeScene?.visibleTasks ?? [];
     expect(task).toMatchObject({ voteCounts: [0, 2], chosenOption: 1 });
     expect(task).not.toHaveProperty("votes");

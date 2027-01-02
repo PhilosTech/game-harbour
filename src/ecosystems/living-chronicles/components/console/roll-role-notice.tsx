@@ -1,23 +1,23 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { RollHelperState } from "@/ecosystems/living-chronicles/hooks/use-roll-helper";
+import type { RollControls } from "@/ecosystems/living-chronicles/hooks/use-roll-helper";
 import { hasSkill, skillLabel } from "@/ecosystems/living-chronicles/lib/console/console-dice";
 import { heroSlotLabel, playerLabel } from "@/ecosystems/living-chronicles/lib/console/console-labels";
 import { useHostConsole } from "./console-context";
 
 /** The hero of the task is not at the table: who stands in and what the host can say about it. */
-export function RollRoleNotice({ helper }: { helper: RollHelperState }) {
+export function RollRoleNotice({ controls, isUnclaimedRole }: { controls: RollControls; isUnclaimedRole: boolean }) {
   const t = useTranslations("hostConsole.tasks");
   const { room, scene, locale } = useHostConsole();
-  const { check } = helper;
-  const player = room.players.find((item) => item.id === helper.playerId);
-  if (!check || !player || !helper.isUnclaimedRole) return null;
+  const { check, playerId, isSkill, preview } = controls;
+  const player = room.players.find((item) => item.id === playerId);
+  if (!check || !player || !isUnclaimedRole) return null;
 
   const role = heroSlotLabel(check.heroSlotId, room.lobby, locale) ?? "";
-  const bonus = helper.preview?.standInBonus ?? 0;
+  const bonus = preview?.standInBonus ?? 0;
   const missingSkill =
-    helper.isSkill && check.requiredTag && !hasSkill(player, room.game, check.requiredTag) ? check.requiredTag : null;
+    isSkill && check.requiredTag && !hasSkill(player, room.game, check.requiredTag) ? check.requiredTag : null;
 
   return (
     <div className="space-y-1 rounded-xl border border-amber-500/50 p-3 text-sm" role="note">

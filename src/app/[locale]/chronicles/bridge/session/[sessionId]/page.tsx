@@ -18,7 +18,6 @@ type Props = {
 export default async function BridgeSessionPage({ params }: Props) {
   const { locale, sessionId } = await params;
   const authSession = await auth();
-  const t = await getTranslations("session");
   const tBridge = await getTranslations("bridge");
 
   if (!authSession?.user?.id) {
@@ -34,18 +33,7 @@ export default async function BridgeSessionPage({ params }: Props) {
 
     return (
       <main className="mx-auto flex min-h-page max-w-[1600px] flex-col gap-4 px-3 pb-[calc(2rem+env(safe-area-inset-bottom))] sm:px-4">
-        <header className="space-y-3">
-          <BridgeBackLink
-            href={routes.chronicles.bridge(locale)}
-            label={tBridge("backToDashboard")}
-          />
-          <div className="space-y-1">
-            <p className="text-sm font-medium text-accent">
-              Master Bridge
-            </p>
-            <h1 className="font-display text-3xl leading-tight">{t("consoleTitle")}</h1>
-          </div>
-        </header>
+        <BridgeBackLink href={routes.chronicles.bridge(locale)} label={tBridge("backToDashboard")} />
         <SessionConsole
           sessionId={liveSession.id}
           hostId={authSession.user.id}
