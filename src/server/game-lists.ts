@@ -1,7 +1,7 @@
 import { GameVisibility, type Prisma } from "@prisma/client";
 import { coverSceneSelect } from "@/ecosystems/living-chronicles/lib/game-cover";
 import { db } from "@/lib/db";
-import { pickGamePage, sortGames, type GameListView } from "@/lib/game-list";
+import { filterGames, pickGamePage, sortGames, type GameListView } from "@/lib/game-list";
 
 const cardInclude = {
   heroSlots: { orderBy: { order: "asc" }, select: { id: true, labelRu: true, labelEn: true } },
@@ -20,20 +20,27 @@ async function listGames(where: Prisma.GameTemplateWhereInput, view: GameListVie
       id: true,
       titleRu: true,
       titleEn: true,
+      visibility: true,
       createdAt: true,
       updatedAt: true,
       _count: { select: { liveSessions: true } },
     },
   });
   const sortable = rows.map(({ _count, ...row }) => ({ ...row, sessionCount: _count.liveSessions }));
-  const { items, ...position } = pickGamePage(sortGames(sortable, view.sort, locale), view.page);
+  const shown = sortGames(filterGames(sortable, view.filter), view, locale);
+  const { items, ...position } = pickGamePage(shown, view.page);
 
   const games = await db.gameTemplate.findMany({
     where: { id: { in: items.map((item) => item.id) } },
     include: cardInclude,
   });
   const byId = new Map(games.map((game) => [game.id, game]));
-  return { ...position, sort: view.sort, games: items.flatMap((item) => byId.get(item.id) ?? []) };
+  return {
+    ...position,
+    /** Before the filter. */
+    total: rows.length,
+    games: items.flatMap((item) => byId.get(item.id) ?? []),
+  };
 }
 
 export type GameListPage = Awaited<ReturnType<typeof listGames>>;

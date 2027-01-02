@@ -12,32 +12,55 @@ type GameListPagesProps = {
   anchor: string;
 };
 
-const itemClass = "inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border px-3 text-sm";
+const arrowClass = "inline-flex h-11 w-11 items-center justify-center rounded-xl border border-border";
 
+/** Shown for a single page too, with both arrows inactive. */
 export async function GameListPages({ listKey, views, page, pageCount, anchor }: GameListPagesProps) {
-  if (pageCount < 2) return null;
-  const t = await getTranslations("bridge");
+  const t = await getTranslations("bridge.list");
   const locale = await getLocale();
-  const href = (target: number) =>
-    `${routes.chronicles.bridge(locale, gameListQuery(views, listKey, { page: target }))}#${anchor}`;
+
+  const arrow = (target: number, label: string, path: string) => {
+    const icon = (
+      <svg
+        viewBox="0 0 24 24"
+        width={20}
+        height={20}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d={path} />
+      </svg>
+    );
+    if (target < 1 || target > pageCount) {
+      return (
+        <span role="link" aria-disabled="true" aria-label={label} className={`${arrowClass} opacity-35`}>
+          {icon}
+        </span>
+      );
+    }
+    const query = gameListQuery(views, listKey, { page: target });
+    return (
+      <Link
+        href={`${routes.chronicles.bridge(locale, query)}#${anchor}`}
+        aria-label={label}
+        className={`${arrowClass} hover:border-accent hover:text-accent`}
+      >
+        {icon}
+      </Link>
+    );
+  };
 
   return (
-    <nav aria-label={t("pagesLabel")} className="flex flex-wrap justify-center gap-2">
-      {Array.from({ length: pageCount }, (_, index) => index + 1).map((number) => (
-        <Link
-          key={number}
-          href={href(number)}
-          aria-label={t("pageNumber", { number })}
-          aria-current={number === page ? "page" : undefined}
-          className={`${itemClass} ${
-            number === page
-              ? "border-accent bg-accent font-semibold text-background"
-              : "border-border hover:border-accent"
-          }`}
-        >
-          {number}
-        </Link>
-      ))}
+    <nav aria-label={t("pagesLabel")} className="flex items-center justify-center gap-4">
+      {arrow(page - 1, t("previousPage"), "M15 5l-7 7 7 7")}
+      <span className={`text-sm ${pageCount === 1 ? "text-muted" : ""}`}>
+        {t("pageOf", { page, pageCount })}
+      </span>
+      {arrow(page + 1, t("nextPage"), "M9 5l7 7-7 7")}
     </nav>
   );
 }

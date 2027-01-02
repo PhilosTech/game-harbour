@@ -249,17 +249,49 @@
     "hide": "Скрыть",
     "lastGame": "Последняя созданная игра",
     "noLastGame": "Игр пока нет",
-    "sortLabel": "Сортировка",
-    "sort": {
-      "updated": "Недавно изменённые",
-      "created": "Новые",
-      "title": "По названию",
-      "played": "Популярные"
-    },
-    "pagesLabel": "Страницы списка",
-    "pageNumber": "Страница {number}",
     "updatedOn": "Обновлена {date}",
-    "createdOn": "Создана {date}"
+    "createdOn": "Создана {date}",
+    "list": {
+      "filterLabel": "Какие игры показать",
+      "filters": {
+        "all": "Все",
+        "private": "Приватные",
+        "public": "Публичные",
+        "ru": "На русском",
+        "en": "На английском"
+      },
+      "filteredOut": "Таких игр нет.",
+      "sortLabel": "Сортировать",
+      "sorts": {
+        "updated": "по изменению",
+        "created": "по созданию",
+        "title": "по названию",
+        "played": "по сыгранным сессиям"
+      },
+      "directions": {
+        "updated": {
+          "usual": "Сначала новые",
+          "reversed": "Сначала старые"
+        },
+        "created": {
+          "usual": "Сначала новые",
+          "reversed": "Сначала старые"
+        },
+        "title": {
+          "usual": "От А до Я",
+          "reversed": "От Я до А"
+        },
+        "played": {
+          "usual": "Сначала больше",
+          "reversed": "Сначала меньше"
+        }
+      },
+      "reverse": "Поменять порядок",
+      "pagesLabel": "Страницы списка",
+      "pageOf": "{page} из {pageCount}",
+      "previousPage": "Предыдущая страница",
+      "nextPage": "Следующая страница"
+    }
   },
   "play": {
     "title": "Вход в игру",

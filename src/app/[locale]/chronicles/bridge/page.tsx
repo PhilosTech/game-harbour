@@ -87,6 +87,7 @@ export default async function BridgePage({ params, searchParams }: Props) {
         title={t("myGames")}
         hint={t("myGamesHint")}
         emptyText={t("noGamesYet")}
+        filteredOutText={t("list.filteredOut")}
         footer={<ArchivedGames games={archivedGames} />}
       >
         {myGames.games.map((game) => (
@@ -115,6 +116,7 @@ export default async function BridgePage({ params, searchParams }: Props) {
         title={t("communityGames")}
         hint={t("communityGamesHint")}
         emptyText={t("noCommunityGames")}
+        filteredOutText={t("list.filteredOut")}
       >
         {communityGames.games.map((game) => (
           <GameCard

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { GameListPages } from "@/components/bridge/game-list-pages";
-import { GameListSort } from "@/components/bridge/game-list-sort";
+import { GameListToolbar } from "@/components/bridge/game-list-toolbar";
 import type { GameListKey, GameListViews } from "@/lib/game-list";
 import type { GameListPage } from "@/server/game-lists";
 
@@ -12,6 +12,8 @@ type GameSectionProps = {
   hint: string;
   /** Shown instead of the grid when there are no games. */
   emptyText: string;
+  /** Shown when there are games, but none pass the filter. */
+  filteredOutText: string;
   children: ReactNode;
   footer?: ReactNode;
 };
@@ -23,6 +25,7 @@ export function GameSection({
   title,
   hint,
   emptyText,
+  filteredOutText,
   children,
   footer,
 }: GameSectionProps) {
@@ -34,21 +37,23 @@ export function GameSection({
         <h2 className="font-display text-3xl leading-tight">{title}</h2>
         <p className="text-sm text-muted">{hint}</p>
       </div>
-      {list.total > 1 ? <GameListSort listKey={listKey} views={views} /> : null}
-      {list.total === 0 ? (
+      {list.total > 0 ? <GameListToolbar listKey={listKey} views={views} /> : null}
+      {list.games.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-muted/40 bg-card/50 p-5 text-sm text-muted">
-          {emptyText}
+          {list.total === 0 ? emptyText : filteredOutText}
         </p>
       ) : (
         <ul className="grid gap-4 md:grid-cols-2">{children}</ul>
       )}
-      <GameListPages
-        listKey={listKey}
-        views={views}
-        page={list.page}
-        pageCount={list.pageCount}
-        anchor={anchor}
-      />
+      {list.games.length > 0 ? (
+        <GameListPages
+          listKey={listKey}
+          views={views}
+          page={list.page}
+          pageCount={list.pageCount}
+          anchor={anchor}
+        />
+      ) : null}
       {footer}
     </section>
   );

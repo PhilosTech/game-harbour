@@ -249,17 +249,49 @@
     "hide": "Hide",
     "lastGame": "Last game you created",
     "noLastGame": "No games yet",
-    "sortLabel": "Sort by",
-    "sort": {
-      "updated": "Recently updated",
-      "created": "Newest",
-      "title": "By title",
-      "played": "Most played"
-    },
-    "pagesLabel": "List pages",
-    "pageNumber": "Page {number}",
     "updatedOn": "Updated {date}",
-    "createdOn": "Created {date}"
+    "createdOn": "Created {date}",
+    "list": {
+      "filterLabel": "Which games to show",
+      "filters": {
+        "all": "All",
+        "private": "Private",
+        "public": "Public",
+        "ru": "In Russian",
+        "en": "In English"
+      },
+      "filteredOut": "No games like that.",
+      "sortLabel": "Sort by",
+      "sorts": {
+        "updated": "last update",
+        "created": "date created",
+        "title": "title",
+        "played": "sessions played"
+      },
+      "directions": {
+        "updated": {
+          "usual": "Newest first",
+          "reversed": "Oldest first"
+        },
+        "created": {
+          "usual": "Newest first",
+          "reversed": "Oldest first"
+        },
+        "title": {
+          "usual": "A to Z",
+          "reversed": "Z to A"
+        },
+        "played": {
+          "usual": "Most first",
+          "reversed": "Fewest first"
+        }
+      },
+      "reverse": "Reverse the order",
+      "pagesLabel": "List pages",
+      "pageOf": "{page} of {pageCount}",
+      "previousPage": "Previous page",
+      "nextPage": "Next page"
+    }
   },
   "play": {
     "title": "Join a game",
